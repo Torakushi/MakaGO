@@ -1,0 +1,15 @@
+target/
+
+*.db-wal
+*.db-shm
+*.db-journal
+
+*.swp
+*.swo
+*~
+
+*.log
+
+.DS_Store
+
+ogs-seed/puzzles.db

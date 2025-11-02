@@ -1,5 +1,6 @@
 mod db;
 mod http;
+mod local;
 mod models;
 
 use std::sync::mpsc;
@@ -23,8 +24,17 @@ const WORKERS: usize = 6;
 
 // cache the collections, then fetch the good ones with a worker pool
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
+    run_with(true)
+}
+
+pub fn run_with(with_local: bool) -> Result<(), Box<dyn std::error::Error>> {
     let conn = db::open(DB_NAME)?;
     db::init_schema(&conn)?;
+
+    if with_local {
+        let local = local::import(&conn)?;
+        eprintln!("{local} local puzzles imported");
+    }
 
     let limiter = Arc::new(Mutex::new(Instant::now()));
     let client = http::build_client()?;
@@ -129,6 +139,14 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         let _ = h.join();
     }
 
+    Ok(())
+}
+
+pub fn run_local_only() -> Result<(), Box<dyn std::error::Error>> {
+    let conn = db::open(DB_NAME)?;
+    db::init_schema(&conn)?;
+    let local = local::import(&conn)?;
+    eprintln!("{local} local puzzles imported");
     Ok(())
 }
 

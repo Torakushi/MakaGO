@@ -1,0 +1,116 @@
+{
+  "collection": {"id": 900000010, "name": "[MakaGO] Life on the Edge", "rating": 5.0, "puzzle_count": 6},
+  "puzzles": [
+    {
+      "id": 900010001,
+      "name": "The three-space eye on the second line",
+      "rank": 6,
+      "description": "White's group lies flat on the second line with three empty points under it. Three in a row makes one eye, not two, if you take the right point. Black to play and kill.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "agahaibgcgdgegfgggghgi", "white": "bhbichdhehfhfi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 8, "correct_answer": true, "text": "Dead. The middle of a three point space is the vital point. White can no longer split the space in two, and one eye never lives."},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "An end point leaves the other two side by side, and White makes an eye out of them.", "branches": [
+            {"x": 3, "y": 8, "text": "White takes the middle and lives."}
+        ]},
+        {"x": 4, "y": 8, "wrong_answer": true, "text": "The other end has the same flaw.", "branches": [
+            {"x": 3, "y": 8, "text": "White takes the middle and lives."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900010002,
+      "name": "Live on the second line",
+      "rank": 6,
+      "description": "Same shape, your colour. Three empty points under your flat group and White all around. The point that killed now saves. Black to play and live.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "bhbichdhehfhfi", "white": "agahaibgcgdgegfgggghgi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 8, "correct_answer": true, "text": "Alive. Filling the middle of your own three point space leaves one empty point on each side. Whoever plays the vital point first owns the group."},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "At the end, the two remaining points stay together and count as a single eye.", "branches": [
+            {"x": 3, "y": 8, "text": "White takes the middle and you are left with one eye."}
+        ]},
+        {"x": 4, "y": 8, "wrong_answer": true, "text": "The other end fails the same way.", "branches": [
+            {"x": 2, "y": 8, "text": "White answers on the point you left open and the space stays a single eye."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900010003,
+      "name": "One eye is not two",
+      "rank": 7,
+      "description": "White already owns a real eye on the left. Stop the space on the right from becoming the second one. Black to play and kill.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "agahaibgcgdgegfgggghgi", "white": "bhbichdhdiehfh"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 8, "correct_answer": true, "text": "Dead. You took the key point on the right, so White keeps the eye it had and never gets another."},
+        {"x": 4, "y": 8, "wrong_answer": true, "text": "One point too far. White answers beside your stone and the right side becomes an eye.", "branches": [
+            {"x": 5, "y": 8, "text": "White makes the second eye and lives."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900010004,
+      "name": "Two eyes out of a broken space",
+      "rank": 7,
+      "description": "You already hold one eye. The space on the right is not an eye yet. One move settles it. Black to play and live.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "bhbichdheheifhgh", "white": "agahaibgcgdgegfggghghhhi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 6, "y": 8, "correct_answer": true, "text": "Alive. That point makes the right hand space a proper eye, and with the one you had, White has nothing left to try."},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "This leaves White the throw-in on the point you needed.", "branches": [
+            {"x": 6, "y": 8, "text": "White throws in and the right side stays one space."}
+        ]},
+        {"x": 3, "y": 8, "wrong_answer": true, "text": "Too far from the weak side, White throws in behind you.", "branches": [
+            {"x": 6, "y": 8, "text": "White throws in and the right side stays one space."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900010005,
+      "name": "The placement beats the reduction",
+      "rank": 8,
+      "description": "White's space looks wide enough for two eyes. Play inside it instead of shaving it from the outside. Black to play and kill.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "agahaibgcgdgegfggghgigihii", "white": "bhchcidhehfhghgihh"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 8, "correct_answer": true, "text": "Dead. The move inside stops the space from ever splitting in two. Reducing from the edge would only have made it smaller."},
+        {"x": 1, "y": 8, "wrong_answer": true, "text": "Filling from the outside: White answers on the point you left and divides the space.", "branches": [
+            {"x": 4, "y": 8, "text": "White splits the space and gets two eyes."}
+        ]},
+        {"x": 3, "y": 8, "wrong_answer": true, "text": "Same idea, same answer: White divides and lives.", "branches": [
+            {"x": 4, "y": 8, "text": "White splits the space and gets two eyes."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900010006,
+      "name": "A long space on the first line",
+      "rank": 8,
+      "description": "A row of empty points along the edge looks like plenty of room. A flat space on the first line is still one eye if you find the point that matters. Black to play and kill.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "agahaibgcgdgegfggghgigihii", "white": "bhchdhdiehfhghhh"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 1, "y": 8, "correct_answer": true, "text": "Dead. A long flat space only becomes two eyes if White divides it, and you took the dividing point first."},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "Not there. White answers on the point you needed.", "branches": [
+            {"x": 1, "y": 8, "text": "White plays the point you left and owns the second eye."}
+        ]},
+        {"x": 4, "y": 8, "wrong_answer": true, "text": "Too far along the edge: White takes the short side.", "branches": [
+            {"x": 1, "y": 8, "text": "White plays the point you left and owns the second eye."}
+        ]}
+      ]}
+    }
+  ]
+}

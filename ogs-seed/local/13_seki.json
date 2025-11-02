@@ -1,0 +1,24 @@
+{
+  "collection": {"id": 900000013, "name": "[MakaGO] Seki - Mutual Life", "rating": 5.0, "puzzle_count": 1},
+  "puzzles": [
+    {
+      "id": 900013001,
+      "name": "Make seki in the bottom",
+      "rank": 9,
+      "description": "Black to play and live in the bottom. Your group sits on the left, locked against White's group. You cannot make two eyes and you are behind in the capturing race - but you can still live by making SEKI. Find the move.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dgdhdiegffghgi", "white": "cgchcidfeffgfhfi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 6, "y": 6, "correct_answer": true, "text": "Seki! By filling White's OUTSIDE liberty you leave both groups sharing the last liberties in the bottom. Now neither side can fill a shared liberty without self-atari, so both groups live together - that is seki, mutual life."},
+        {"x": 4, "y": 8, "wrong_answer": true, "text": "Never fill a shared liberty (here, below and right of your group): it is your own liberty too, so you go into self-atari and White captures your whole group. This is the classic seki mistake.", "branches": [
+            {"x": 4, "y": 7, "text": "White fills your last shared liberty and captures your whole group."}
+        ]},
+        {"x": 4, "y": 7, "wrong_answer": true, "text": "Never fill a shared liberty (here, below and right of your group): it is your own liberty too, so you go into self-atari and White captures your whole group. This is the classic seki mistake.", "branches": [
+            {"x": 4, "y": 8, "text": "White fills your last shared liberty and captures your whole group."}
+        ]}
+      ]}
+    }
+  ]
+}

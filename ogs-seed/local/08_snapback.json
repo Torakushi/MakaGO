@@ -1,0 +1,94 @@
+{
+  "collection": {"id": 900000008, "name": "[MakaGO] Snapback", "rating": 5.0, "puzzle_count": 4},
+  "puzzles": [
+    {
+      "id": 900008001,
+      "name": "Snapback on the square",
+      "rank": 9,
+      "description": "White's square-shaped group in the bottom-left corner looks alive, but you can catch the whole thing with a snapback. Sacrifice one stone as a throw-in on the vital point, let White capture it, then recapture all 5 stones.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "agbgdi", "white": "ahaibhbicgdh"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 2, "y": 7, "text": "The throw-in. You give up one stone right on the vital point of White's square-shaped group in the bottom-left corner. It looks like a blunder - White can take it - but watch.", "branches": [
+            {"x": 2, "y": 8, "text": "White captures your throw-in stone. But taking it fills White's own last outside liberty, so the whole group is now in self-atari - down to one liberty.", "branches": [
+                {"x": 2, "y": 7, "correct_answer": true, "text": "Snapback! You play straight back on the same point and lift off all 5 white stones - 5 captured for the one you sacrificed. That is a snapback."}
+            ]}
+        ]},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "Atari from the outside. It looks natural, but you did not sacrifice anything, so White is never short of liberties and simply lives.", "branches": [
+            {"x": 2, "y": 7, "text": "White connects at the vital point and lives. The throw-in was the only move - the outside atari lets White escape."}
+        ]},
+        {"x": 3, "y": 6, "wrong_answer": true, "text": "This puts none of White's stones in shortage. White answers at the key point and the group is safe.", "branches": [
+            {"x": 2, "y": 7, "text": "White connects and lives. Only the throw-in sacrifice captures this group."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900008005,
+      "name": "Snapback on the bent four",
+      "rank": 9,
+      "description": "White's bent group in the bottom-left corner looks alive, but you can catch the whole thing with a snapback. Sacrifice one stone as a throw-in on the vital point, let White capture it, then recapture all 4 stones.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "agahbgdi", "white": "aibhbicgdh"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 2, "y": 7, "text": "The throw-in. You give up one stone right on the vital point of White's bent group in the bottom-left corner. It looks like a blunder - White can take it - but watch.", "branches": [
+            {"x": 2, "y": 8, "text": "White takes the sacrifice - and the capture fills the bent four's own last liberty. Self-atari.", "branches": [
+                {"x": 2, "y": 7, "correct_answer": true, "text": "Snapback! You play straight back on the same point and lift off all 4 white stones - 4 captured for the one you sacrificed. That is a snapback."}
+            ]}
+        ]},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "The outside atari: no sacrifice, no shortage. White connects and the bent four is safe.", "branches": [
+            {"x": 2, "y": 7, "text": "White connects on the vital point; the bent shape now has liberties to spare."}
+        ]},
+        {"x": 3, "y": 6, "wrong_answer": true, "text": "No white stone comes under pressure from here; White calmly fixes the weakness.", "branches": [
+            {"x": 2, "y": 7, "text": "White connects, and only the throw-in ever caught this shape."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900008009,
+      "name": "Snapback on the lower side",
+      "rank": 9,
+      "description": "The two white stones on the lower side cannot be caught by a plain atari - White would just connect. Offer them a stone instead.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dheigghhhi", "white": "ehfffgghgi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 7, "text": "The throw-in: one stone, offered on the exact point where the white chains fail to connect.", "branches": [
+            {"x": 5, "y": 8, "text": "White captures the sacrifice - and fills its own last outside liberty doing it. The pair is in self-atari now.", "branches": [
+                {"x": 5, "y": 7, "correct_answer": true, "text": "Snapback! Back on the same point, and three white stones come off the board. One stone given, three taken."}
+            ]}
+        ]},
+        {"x": 5, "y": 8, "wrong_answer": true, "text": "Atari from the outside, with nothing sacrificed: White simply connects and the weakness is gone.", "branches": [
+            {"x": 5, "y": 7, "text": "White joins everything into one solid group with four liberties."}
+        ]},
+        {"x": 4, "y": 6, "wrong_answer": true, "text": "This ataris a stone that can defend itself.", "branches": [
+            {"x": 5, "y": 7, "text": "White connects all its chains and stands solid."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900008010,
+      "name": "Snapback in the centre",
+      "rank": 9,
+      "description": "No edge, no corner - a snapback works anywhere a shape is short of liberties. These two white stones cannot be caught by a plain atari, but they can be bought.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dfdgeeehfhgg", "white": "egfdfefggfhf"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 5, "text": "The throw-in, right where the white chains almost connect.", "branches": [
+            {"x": 4, "y": 5, "text": "White takes the stone - and the capture leaves its own chain with a single liberty.", "branches": [
+                {"x": 5, "y": 5, "correct_answer": true, "text": "Snapback in the centre: three stones off the board for the one you gave."}
+            ]}
+        ]},
+        {"x": 4, "y": 5, "wrong_answer": true, "text": "The outside atari: White connects and every weakness disappears.", "branches": [
+            {"x": 5, "y": 5, "text": "One solid white group, seven liberties. Nothing left to attack."}
+        ]}
+      ]}
+    }
+  ]
+}

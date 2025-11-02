@@ -1,0 +1,193 @@
+{
+  "collection": {"id": 900000006, "name": "[MakaGO] Good Shape", "rating": 5.0, "puzzle_count": 9},
+  "puzzles": [
+    {
+      "id": 900006001,
+      "name": "Tiger's mouth in the centre",
+      "rank": 6,
+      "description": "Your two black stones in the centre sit one space apart, with a cutting point in the gap between them. Connect them into one group White can never cut.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "defe", "white": ""},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 3, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides in the centre. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 4, "y": 4, "correct_answer": true, "text": "Solid connection! Filling the cutting point yourself joins your two stones into one strong group in the centre that White can never cut apart."},
+        {"x": 4, "y": 5, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides in the centre. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 2, "y": 4, "wrong_answer": true, "text": "This plays left of the cutting point but leaves the point itself open. White cuts straight through and splits your two stones.", "branches": [
+            {"x": 4, "y": 4, "text": "White cuts at the open point and your two stones are split apart."}
+        ]},
+        {"x": 3, "y": 3, "wrong_answer": true, "text": "This plays above and left of the cutting point but leaves the point itself open. White cuts straight through and splits your two stones.", "branches": [
+            {"x": 4, "y": 4, "text": "White cuts at the open point and your two stones are split apart."}
+        ]},
+        {"x": 3, "y": 5, "wrong_answer": true, "text": "This plays below and left of the cutting point but leaves the point itself open. White cuts straight through and splits your two stones.", "branches": [
+            {"x": 4, "y": 4, "text": "White cuts at the open point and your two stones are split apart."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900006002,
+      "name": "Connect on the third line",
+      "rank": 6,
+      "description": "Your two black stones near the bottom edge sit one space apart, with a cutting point in the gap between them. Connect them into one group White can never cut.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cgeg", "white": ""},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 5, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides near the bottom edge. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 3, "y": 6, "correct_answer": true, "text": "Solid connection! Filling the cutting point yourself joins your two stones into one strong group near the bottom edge that White can never cut apart."},
+        {"x": 3, "y": 7, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides near the bottom edge. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 1, "y": 6, "wrong_answer": true, "text": "One point left of the cut - White still goes through on the third line.", "branches": [
+            {"x": 3, "y": 6, "text": "White cuts on the third line and the two sides are split for good."}
+        ]},
+        {"x": 2, "y": 5, "wrong_answer": true, "text": "The shoulder above connects nothing.", "branches": [
+            {"x": 3, "y": 6, "text": "White cuts on the third line and the two sides are split for good."}
+        ]},
+        {"x": 2, "y": 7, "wrong_answer": true, "text": "Under the cut but not on it: the third-line link is still open.", "branches": [
+            {"x": 3, "y": 6, "text": "White cuts on the third line and the two sides are split for good."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900006003,
+      "name": "Answer the peep",
+      "rank": 6,
+      "description": "White has peeped in the centre at the gap between your two black stones. Answer with the solid shape so the cut can never live.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ddfd", "white": "ee"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 3, "correct_answer": true, "text": "Connected. The only answer to a peep: fill the cutting point before White does."},
+        {"x": 4, "y": 2, "wrong_answer": true, "text": "Directly above the cut, but not on it. Against a peep there is one answer: connect.", "branches": [
+            {"x": 4, "y": 3, "text": "White pushes through exactly where it peeped, and your stones are cut."}
+        ]},
+        {"x": 2, "y": 3, "wrong_answer": true, "text": "Left of the peep's target: White pushes in anyway.", "branches": [
+            {"x": 4, "y": 3, "text": "White pushes through exactly where it peeped, and your stones are cut."}
+        ]},
+        {"x": 3, "y": 2, "wrong_answer": true, "text": "This floats above the cutting point - the peep still goes through.", "branches": [
+            {"x": 4, "y": 3, "text": "White pushes through exactly where it peeped, and your stones are cut."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900006005,
+      "name": "Hold the cut, lower right",
+      "rank": 6,
+      "description": "Your two black stones in the bottom-right sit one space apart, with a cutting point in the gap between them. Connect them into one group White can never cut.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "fghg", "white": ""},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 6, "y": 5, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides in the bottom-right. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 6, "y": 6, "correct_answer": true, "text": "Solid connection! Filling the cutting point yourself joins your two stones into one strong group in the bottom-right that White can never cut apart."},
+        {"x": 6, "y": 7, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides in the bottom-right. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 4, "y": 6, "wrong_answer": true, "text": "Left of the cutting point in the lower right - the cut is still there.", "branches": [
+            {"x": 6, "y": 6, "text": "White takes the cutting point in the lower right and splits you in two."}
+        ]},
+        {"x": 5, "y": 5, "wrong_answer": true, "text": "This looks solid but guards nothing: the cutting point is untouched.", "branches": [
+            {"x": 6, "y": 6, "text": "White takes the cutting point in the lower right and splits you in two."}
+        ]},
+        {"x": 5, "y": 7, "wrong_answer": true, "text": "Below the cut; White goes through above your stone.", "branches": [
+            {"x": 6, "y": 6, "text": "White takes the cutting point in the lower right and splits you in two."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900006006,
+      "name": "Peep from below",
+      "rank": 6,
+      "description": "White has peeped in the centre at the gap between your two black stones. Answer with the solid shape so the cut can never live.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dfff", "white": "eg"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 5, "correct_answer": true, "text": "Connected underneath - the peep now points at a solid wall."},
+        {"x": 4, "y": 4, "wrong_answer": true, "text": "One point above the cut is not a connection - the peep from below still works.", "branches": [
+            {"x": 4, "y": 5, "text": "White cuts from below, just as the peep announced."}
+        ]},
+        {"x": 2, "y": 5, "wrong_answer": true, "text": "Off to the left, and the peeped cut stays open.", "branches": [
+            {"x": 4, "y": 5, "text": "White cuts from below, just as the peep announced."}
+        ]},
+        {"x": 3, "y": 4, "wrong_answer": true, "text": "This ignores the peep: White cuts underneath.", "branches": [
+            {"x": 4, "y": 5, "text": "White cuts from below, just as the peep announced."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900006008,
+      "name": "Two stones on the right",
+      "rank": 6,
+      "description": "Your two black stones on the right side sit one space apart, with a cutting point in the gap between them. Connect them into one group White can never cut.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "gdgf", "white": ""},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 4, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides on the right side. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 6, "y": 4, "correct_answer": true, "text": "Solid connection! Filling the cutting point yourself joins your two stones into one strong group on the right side that White can never cut apart."},
+        {"x": 7, "y": 4, "correct_answer": true, "text": "The tiger's mouth! Your stones now surround the cutting point on three sides on the right side. If White plays inside, the stone is in self-atari and you capture it - so the cut can never work."},
+        {"x": 4, "y": 4, "wrong_answer": true, "text": "Too far from your two stones: the gap between them is still open.", "branches": [
+            {"x": 6, "y": 4, "text": "White cuts between your two stones on the right side."}
+        ]},
+        {"x": 5, "y": 3, "wrong_answer": true, "text": "Above the gap, not in it - White comes through.", "branches": [
+            {"x": 6, "y": 4, "text": "White cuts between your two stones on the right side."}
+        ]},
+        {"x": 5, "y": 5, "wrong_answer": true, "text": "Under the gap, and the cut still works.", "branches": [
+            {"x": 6, "y": 4, "text": "White cuts between your two stones on the right side."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900006009,
+      "name": "Avoid the empty triangle",
+      "rank": 6,
+      "description": "White is pressing your two black stones from the left, in the centre. Add the stone that keeps the MOST liberties for good shape - and never make the empty triangle.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "eeef", "white": "dedf"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 3, "correct_answer": true, "text": "Good shape! You extend into the open and keep the most liberties (6). Efficient stones stay strong and hard to attack."},
+        {"x": 4, "y": 6, "correct_answer": true, "text": "Good shape! You extend into the open and keep the most liberties (6). Efficient stones stay strong and hard to attack."},
+        {"x": 5, "y": 4, "wrong_answer": true, "text": "The empty triangle - the most famous bad shape in Go. It has only 5 liberties instead of 6: three stones bent round an empty point, all crowded together. Never make it."},
+        {"x": 5, "y": 5, "wrong_answer": true, "text": "The empty triangle - the most famous bad shape in Go. It has only 5 liberties instead of 6: three stones bent round an empty point, all crowded together. Never make it."}
+      ]}
+    },
+    {
+      "id": 900006010,
+      "name": "Extend, do not clump",
+      "rank": 6,
+      "description": "White is pressing your two black stones from the top, in the centre. Add the stone that keeps the MOST liberties for good shape - and never make the empty triangle.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dded", "white": "dcec"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 2, "y": 3, "correct_answer": true, "text": "Good shape - the extension keeps six liberties and stays quick. Strong stones do not need to huddle."},
+        {"x": 5, "y": 3, "correct_answer": true, "text": "Good shape - the extension keeps six liberties and stays quick. Strong stones do not need to huddle."},
+        {"x": 3, "y": 4, "wrong_answer": true, "text": "The clump. Three stones bent around an empty point share five liberties - a whole move of work wasted."},
+        {"x": 4, "y": 4, "wrong_answer": true, "text": "The clump. Three stones bent around an empty point share five liberties - a whole move of work wasted."}
+      ]}
+    },
+    {
+      "id": 900006013,
+      "name": "Keep your liberties",
+      "rank": 6,
+      "description": "White is pressing your two black stones from the left, near the bottom edge. Add the stone that keeps the MOST liberties for good shape - and never make the empty triangle.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dfdg", "white": "cfcg"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 4, "correct_answer": true, "text": "Right: extend to open ground and count - six liberties against the clump's five."},
+        {"x": 3, "y": 7, "correct_answer": true, "text": "Right: extend to open ground and count - six liberties against the clump's five."},
+        {"x": 4, "y": 5, "wrong_answer": true, "text": "An empty triangle: five liberties where a straight extension keeps six. A shape tax you never need to pay."},
+        {"x": 4, "y": 6, "wrong_answer": true, "text": "An empty triangle: five liberties where a straight extension keeps six. A shape tax you never need to pay."}
+      ]}
+    }
+  ]
+}

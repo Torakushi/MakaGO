@@ -1,0 +1,181 @@
+{
+  "collection": {"id": 900000005, "name": "[MakaGO] Cut and Connect", "rating": 5.0, "puzzle_count": 8},
+  "puzzles": [
+    {
+      "id": 900005001,
+      "name": "Fix your cutting point",
+      "rank": 5,
+      "description": "Your two black stones touch only corner-to-corner. The empty point between them is a CUTTING POINT - if white plays there, your stones are split. Join them into one group.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ccdd", "white": "cdde"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 2, "correct_answer": true, "text": "Solid connection! Filling the cutting point makes your two stones one strong group that can never be cut apart. When stones touch only at the corner, the point between them is the weak spot - protect it."},
+        {"x": 6, "y": 6, "wrong_answer": true, "text": "You played far away and left your cutting point wide open.", "branches": [
+            {"x": 3, "y": 2, "text": "White cuts right through the gap. Your stones are split into two weak groups, and the lower one is in atari - down to its last liberty."}
+        ]},
+        {"x": 2, "y": 1, "wrong_answer": true, "text": "This strengthens your upper stone, but it does not fill the cutting point between your two stones.", "branches": [
+            {"x": 3, "y": 2, "text": "White cuts. Now you have two separated groups and one of them is in atari."}
+        ]},
+        {"x": 4, "y": 4, "wrong_answer": true, "text": "Adding a stone here does not help: your two stones still only touch at the corner, so the cutting point stays open.", "branches": [
+            {"x": 3, "y": 2, "text": "White cuts through the gap and puts your stone in atari."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900005002,
+      "name": "Connect your two groups",
+      "rank": 5,
+      "description": "You have two black groups, one on top and one on the bottom, not yet joined. White is ready to cut between them. Connect your two groups into one.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cdceeeef", "white": "df"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 4, "correct_answer": true, "text": "Connected! This one point links your top and bottom groups into a single strong group. Two small groups are easy to attack - one big group is safe. Always find the key point that joins them."},
+        {"x": 3, "y": 3, "wrong_answer": true, "text": "This stone touches only your top group. It does not reach the bottom one, so your groups are still apart.", "branches": [
+            {"x": 3, "y": 4, "text": "White plays the real linking point and cuts your two groups apart."}
+        ]},
+        {"x": 4, "y": 3, "wrong_answer": true, "text": "This touches only your bottom group - it does not reach the top one.", "branches": [
+            {"x": 3, "y": 4, "text": "White cuts at the key point and your groups are split."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "You played far from the fight and left the gap between your groups open.", "branches": [
+            {"x": 3, "y": 4, "text": "White wedges in and cuts your two groups apart."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900005003,
+      "name": "The tiger's mouth",
+      "rank": 5,
+      "description": "Your three black stones make a TIGER'S MOUTH - three stones around one empty point. White has just played inside it. A stone in the tiger's mouth is in atari. Capture it.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cdedde", "white": "dd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 2, "correct_answer": true, "text": "Captured! A tiger's mouth is a strong connection: any enemy stone that plays inside has only one liberty, so you simply take it. That is why the cutting point was safe all along."},
+        {"x": 5, "y": 5, "wrong_answer": true, "text": "You looked away and left the white cutting stone alone.", "branches": [
+            {"x": 3, "y": 2, "text": "White extends out of the mouth and escapes. Your stones are cut apart."}
+        ]},
+        {"x": 3, "y": 1, "wrong_answer": true, "text": "This is near white, but it does not fill white's last liberty, which is the point straight below the stone.", "branches": [
+            {"x": 3, "y": 2, "text": "White slides out through its open liberty and lives."}
+        ]},
+        {"x": 2, "y": 2, "wrong_answer": true, "text": "A diagonal point - it takes no liberty from the white stone.", "branches": [
+            {"x": 3, "y": 2, "text": "White escapes through its open liberty and your position is cut in two."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900005004,
+      "name": "Which cutting point?",
+      "rank": 5,
+      "description": "Two of your black stones have been cut off - one on the left, a pair on the right. Both have a cutting point, but only one stone is in real danger. Find it and connect it to safety.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ccddfdgc", "white": "cddeedgd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 2, "correct_answer": true, "text": "Right! Your left stone was in atari - one liberty left. This solid connection joins it to your corner stone and saves it. When two of your groups are weak, always help the one in atari first."},
+        {"x": 5, "y": 2, "wrong_answer": true, "text": "You connected your right stones, but they were not in danger yet - they still had liberties to spare.", "branches": [
+            {"x": 3, "y": 2, "text": "White fills the last liberty and captures your left stone, which was in atari all along."}
+        ]},
+        {"x": 2, "y": 1, "wrong_answer": true, "text": "This touches your left stone but does not fill its cutting point, so it is still in atari.", "branches": [
+            {"x": 3, "y": 2, "text": "White plays the cutting point and captures your stone."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "You played far from the fight while a stone sat in atari.", "branches": [
+            {"x": 3, "y": 2, "text": "White captures the stone you left behind."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900005005,
+      "name": "Cut to capture",
+      "rank": 5,
+      "description": "White's two stones touch only at the corner - a cutting point sits between them. Play there to CUT. The cut attacks both stones at once.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cddefe", "white": "ddee"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 3, "correct_answer": true, "text": "Double atari! Cutting here puts BOTH white stones in atari at the same time, and they cannot join up. White can save only one - you capture the other next move. Cut where it hits two stones at once."},
+        {"x": 3, "y": 2, "wrong_answer": true, "text": "This ataris only the upper white stone, from the outside.", "branches": [
+            {"x": 4, "y": 3, "text": "White simply connects at the cutting point, joining both stones into one safe group."}
+        ]},
+        {"x": 4, "y": 5, "wrong_answer": true, "text": "This ataris only the lower white stone. Pressing one stone from outside is not enough.", "branches": [
+            {"x": 4, "y": 3, "text": "White connects at the cutting point and both stones are safe."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "You played elsewhere and gave white a free move.", "branches": [
+            {"x": 4, "y": 3, "text": "White connects its own cutting point. The two stones are one solid group now - the chance to cut is gone."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900005006,
+      "name": "Don't cut there",
+      "rank": 5,
+      "description": "Protect your own cutting point on the left. White's stones on the right look cuttable - but the point between them is a TIGER'S MOUTH, so cutting there loses. Play the safe move.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cded", "white": "degcgehd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 3, "correct_answer": true, "text": "Correct! This solid connection joins your two stones so white can never cut them. White's stones on the right are already safe in their tiger's mouth, so you leave them alone and fix your own weakness."},
+        {"x": 6, "y": 3, "wrong_answer": true, "text": "You tried to cut white's stones apart - but this point is a tiger's mouth, so your stone has only one liberty.", "branches": [
+            {"x": 5, "y": 3, "text": "White captures your cutting stone. Never play into a tiger's mouth - the cut just dies."}
+        ]},
+        {"x": 2, "y": 4, "wrong_answer": true, "text": "This does not fill your own cutting point.", "branches": [
+            {"x": 3, "y": 3, "text": "White cuts through and splits your two stones apart."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "You left your own cutting point open.", "branches": [
+            {"x": 3, "y": 3, "text": "White cuts right through and separates your stones."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900005007,
+      "name": "Capture the cutters",
+      "rank": 5,
+      "description": "White cut into your position with two stones. Because they touch, they are one group and share their liberties - and they are down to their last one. Capture both to reconnect.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ccdccedebd", "white": "cddd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 3, "correct_answer": true, "text": "Both cutting stones captured! Stones that touch share their liberties and live or die together. Fill their last shared liberty and the whole cut disappears, joining your position back together."},
+        {"x": 3, "y": 1, "wrong_answer": true, "text": "This does not fill white's last liberty, which is on the right side of the two stones.", "branches": [
+            {"x": 4, "y": 3, "text": "White extends out and escapes. Your position stays cut in two."}
+        ]},
+        {"x": 5, "y": 3, "wrong_answer": true, "text": "One point too far - white's last liberty is still open, right next to its stones.", "branches": [
+            {"x": 4, "y": 3, "text": "White pushes out through its liberty and lives."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "Two enemy cutting stones in atari and you play somewhere else?", "branches": [
+            {"x": 4, "y": 3, "text": "White rescues its stones and your groups stay split."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900005008,
+      "name": "The bamboo joint",
+      "rank": 5,
+      "description": "Your four stones make a BAMBOO JOINT - two pairs with a gap between them. It cannot be cut... but white has just played one of the two connecting points. Answer by taking the other one.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ddeddfef", "white": "de"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 4, "correct_answer": true, "text": "Connected! When the opponent plays one point of a bamboo joint, you calmly take the other. Now all four stones are one group - and the white stone that poked in is caught in atari."},
+        {"x": 4, "y": 2, "wrong_answer": true, "text": "This strengthens your top pair but leaves the gap between your groups open.", "branches": [
+            {"x": 4, "y": 4, "text": "White plays the other connecting point and cuts your groups apart."}
+        ]},
+        {"x": 3, "y": 6, "wrong_answer": true, "text": "This adds to your bottom pair but does not close the gap.", "branches": [
+            {"x": 4, "y": 4, "text": "White cuts through the open point and splits you in two."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "You played far away and left the bamboo joint half open.", "branches": [
+            {"x": 4, "y": 4, "text": "White cuts and your two groups are separated."}
+        ]}
+      ]}
+    }
+  ]
+}

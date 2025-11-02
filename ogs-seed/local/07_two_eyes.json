@@ -1,0 +1,263 @@
+{
+  "collection": {"id": 900000007, "name": "[MakaGO] Two Eyes", "rating": 5.0, "puzzle_count": 12},
+  "puzzles": [
+    {
+      "id": 900007001,
+      "name": "Kill the straight three in the top-left corner",
+      "rank": 7,
+      "description": "Black to play. White's group in the top-left corner has a single straight three eye space. Find the vital point that kills it so White can never make two eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "aebecacbcccd", "white": "adbabbbcbd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 1, "correct_answer": true, "text": "The vital point of the straight three. White's eye space is now one big eye that can never be split in two, so the whole group in the top-left corner is dead. The centre of the eye shape is almost always the kill."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "This point, above the vital point, leaves White room to make a second eye. White takes the vital point and lives with two eyes.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the vital point, makes two eyes, and lives."}
+        ]},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "This point, below the vital point, leaves White room to make a second eye. White takes the vital point and lives with two eyes.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the vital point, makes two eyes, and lives."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007003,
+      "name": "Kill the bent three in the top-left corner",
+      "rank": 7,
+      "description": "Black to play. White's group in the top-left corner has a single bent three eye space. Find the vital point that kills it so White can never make two eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "adbdccdadb", "white": "acbbbccacb"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 0, "correct_answer": true, "text": "The vital point of the bent three. White's eye space is now one big eye that can never be split in two, so the whole group in the top-left corner is dead. The centre of the eye shape is almost always the kill."},
+        {"x": 0, "y": 1, "wrong_answer": true, "text": "This end lets White turn the corner point into the second eye.", "branches": [
+            {"x": 0, "y": 0, "text": "White takes the corner point of the bent three and lives."}
+        ]},
+        {"x": 1, "y": 0, "wrong_answer": true, "text": "The bend, not the end: White plays the corner and makes two eyes.", "branches": [
+            {"x": 0, "y": 0, "text": "White takes the corner point of the bent three and lives."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007004,
+      "name": "Kill the bent three in the bottom-right corner",
+      "rank": 7,
+      "description": "Black to play. White's group in the bottom-right corner has a single bent three eye space. Find the vital point that kills it so White can never make two eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "fgfhfigfhfif", "white": "ggghgihgigih"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 7, "y": 8, "correct_answer": true, "text": "The vital point of the bent three. White's eye space is now one big eye that can never be split in two, so the whole group in the bottom-right corner is dead. The centre of the eye shape is almost always the kill."},
+        {"x": 7, "y": 7, "wrong_answer": true, "text": "Not the corner: White takes the bend of the three and owns two eyes.", "branches": [
+            {"x": 7, "y": 8, "text": "White plays the bend and the bent three becomes two eyes."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "The end point - the bent three dies only at its bend.", "branches": [
+            {"x": 7, "y": 8, "text": "White plays the bend and the bent three becomes two eyes."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007006,
+      "name": "Kill the pyramid in the top-left corner",
+      "rank": 7,
+      "description": "Black to play. White's group in the top-left corner has a single pyramid eye space. Find the vital point that kills it so White can never make two eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "aebecddadbdc", "white": "adbabcbdcacbcc"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 1, "correct_answer": true, "text": "The vital point of the pyramid. White's eye space is now one big eye that can never be split in two, so the whole group in the top-left corner is dead. The centre of the eye shape is almost always the kill."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "A wing of the pyramid: the centre still makes two eyes for White.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the centre of the pyramid and owns two eyes."}
+        ]},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "Another wing - the pyramid dies only at its centre.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the centre of the pyramid and owns two eyes."}
+        ]},
+        {"x": 1, "y": 1, "wrong_answer": true, "text": "Next to the centre is not the centre: White takes it and lives.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the centre of the pyramid and owns two eyes."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007008,
+      "name": "Kill the bulky five in the top-left corner",
+      "rank": 7,
+      "description": "Black to play. White's group in the top-left corner has a single bulky five eye space. Find the vital point that kills it so White can never make two eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "aebecddadbdc", "white": "adbcbdcacbcc"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 1, "correct_answer": true, "text": "The vital point of the bulky five. White's eye space is now one big eye that can never be split in two, so the whole group in the top-left corner is dead. The centre of the eye shape is almost always the kill."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "The bulky five dies on the corner square of its own shape - this edge point is not it.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the key square of the bulky five and lives."}
+        ]},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "Still not the key square: White defends it and lives.", "branches": [
+            {"x": 0, "y": 0, "text": "White plays the key square of the bulky five and lives."}
+        ]},
+        {"x": 1, "y": 0, "wrong_answer": true, "text": "This point, above and right of the vital point, leaves White room to make a second eye. White takes the vital point and lives with two eyes.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the key square of the bulky five and lives."}
+        ]},
+        {"x": 1, "y": 1, "wrong_answer": true, "text": "One off the killing square: White takes it and makes two eyes.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the key square of the bulky five and lives."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007009,
+      "name": "Kill the cross in the centre",
+      "rank": 7,
+      "description": "Black to play. White's group in the centre has a single cross eye space. Find the vital point that kills it so White can never make two eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "bdbebfcccgdbdhebehfbfhgcgghdhehf", "white": "cdcecfdcdddfdgecegfcfdfffggdgegf"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 4, "correct_answer": true, "text": "The vital point of the cross. White's eye space is now one big eye that can never be split in two, so the whole group in the centre is dead. The centre of the eye shape is almost always the kill."},
+        {"x": 3, "y": 4, "wrong_answer": true, "text": "This point, left of the vital point, leaves White room to make a second eye. White takes the vital point and lives with two eyes.", "branches": [
+            {"x": 4, "y": 4, "text": "White takes the centre of the cross and lives with an eye on each side."}
+        ]},
+        {"x": 4, "y": 3, "wrong_answer": true, "text": "An arm of the cross: only the very centre kills it.", "branches": [
+            {"x": 4, "y": 4, "text": "White takes the centre of the cross and lives with an eye on each side."}
+        ]},
+        {"x": 4, "y": 5, "wrong_answer": true, "text": "The lower arm - White still gets the centre and two eyes.", "branches": [
+            {"x": 4, "y": 4, "text": "White takes the centre of the cross and lives with an eye on each side."}
+        ]},
+        {"x": 5, "y": 4, "wrong_answer": true, "text": "The right arm; the cross lives or dies on its centre point.", "branches": [
+            {"x": 4, "y": 4, "text": "White takes the centre of the cross and lives with an eye on each side."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007010,
+      "name": "Two eyes with the straight three in the top-left corner",
+      "rank": 7,
+      "description": "Black to play. Your group in the top-left corner is surrounded with a straight three eye space. Find the vital point that makes two eyes and lives.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "adbabbbcbd", "white": "aebecacbcccd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 1, "correct_answer": true, "text": "Two eyes! The vital point splits your straight three eye space into two separate eyes, and a group with two eyes in the top-left corner can never be captured."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "Too slow: the straight three stays one space, and one space is one eye.", "branches": [
+            {"x": 0, "y": 1, "text": "White throws in at the centre of your three: no second eye anymore."}
+        ]},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "From this end nothing is divided - the three points remain a single eye.", "branches": [
+            {"x": 0, "y": 0, "text": "White throws in at the centre of your three: no second eye anymore."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007013,
+      "name": "Two eyes with the bent three in the top-left corner",
+      "rank": 7,
+      "description": "Black to play. Your group in the top-left corner is surrounded with a bent three eye space. Find the vital point that makes two eyes and lives.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "acbbbccacb", "white": "adbdccdadb"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 0, "correct_answer": true, "text": "Two eyes! The vital point splits your bent three eye space into two separate eyes, and a group with two eyes in the top-left corner can never be captured."},
+        {"x": 0, "y": 1, "wrong_answer": true, "text": "This leaves the bend open - the space is still a single eye.", "branches": [
+            {"x": 0, "y": 0, "text": "White throws in at the bend and your eye space is ruined."}
+        ]},
+        {"x": 1, "y": 0, "wrong_answer": true, "text": "Not the bend: your bent three stays one eye.", "branches": [
+            {"x": 0, "y": 0, "text": "White throws in at the bend and your eye space is ruined."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007014,
+      "name": "Two eyes with the bent three in the bottom-right corner",
+      "rank": 7,
+      "description": "Black to play. Your group in the bottom-right corner is surrounded with a bent three eye space. Find the vital point that makes two eyes and lives.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ggghgihgigih", "white": "fgfhfigfhfif"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 7, "y": 8, "correct_answer": true, "text": "Two eyes! The vital point splits your bent three eye space into two separate eyes, and a group with two eyes in the bottom-right corner can never be captured."},
+        {"x": 7, "y": 7, "wrong_answer": true, "text": "The end of the bent three does not divide it: still one eye.", "branches": [
+            {"x": 7, "y": 8, "text": "White throws in at the bend; one big eye, no life."}
+        ]},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "One space, one eye - the bend was the dividing point.", "branches": [
+            {"x": 7, "y": 7, "text": "White throws in at the bend; one big eye, no life."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007016,
+      "name": "Two eyes with the pyramid in the top-left corner",
+      "rank": 7,
+      "description": "Black to play. Your group in the top-left corner is surrounded with a pyramid eye space. Find the vital point that makes two eyes and lives.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "adbabcbdcacbcc", "white": "aebecddadbdc"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 1, "correct_answer": true, "text": "Two eyes! The vital point splits your pyramid eye space into two separate eyes, and a group with two eyes in the top-left corner can never be captured."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "A pyramid wing: only the centre makes the second eye.", "branches": [
+            {"x": 0, "y": 1, "text": "White throws in at the centre of the pyramid: one eye only."}
+        ]},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "Still one big space - the pyramid needs its centre filled by you.", "branches": [
+            {"x": 0, "y": 1, "text": "White throws in at the centre of the pyramid: one eye only."}
+        ]},
+        {"x": 1, "y": 1, "wrong_answer": true, "text": "Beside the centre, and White takes the centre itself.", "branches": [
+            {"x": 0, "y": 1, "text": "White throws in at the centre of the pyramid: one eye only."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007017,
+      "name": "Two eyes with the cross in the centre",
+      "rank": 7,
+      "description": "Black to play. Your group in the centre is surrounded with a cross eye space. Find the vital point that makes two eyes and lives.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cdcecfdcdddfdgecegfcfdfffggdgegf", "white": "bdbebfcccgdbdhebehfbfhgcgghdhehf"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 4, "correct_answer": true, "text": "Two eyes! The vital point splits your cross eye space into two separate eyes, and a group with two eyes in the centre can never be captured."},
+        {"x": 3, "y": 4, "wrong_answer": true, "text": "Too slow - this point left of the vital point does not divide the space, so it stays one big eye and cannot become two.", "branches": [
+            {"x": 4, "y": 4, "text": "White throws in at the centre of the cross and the group is dead inside."}
+        ]},
+        {"x": 4, "y": 3, "wrong_answer": true, "text": "An arm of the cross does not split it: the centre decides.", "branches": [
+            {"x": 4, "y": 4, "text": "White throws in at the centre of the cross and the group is dead inside."}
+        ]},
+        {"x": 4, "y": 5, "wrong_answer": true, "text": "The lower arm changes nothing - one space, one eye.", "branches": [
+            {"x": 4, "y": 4, "text": "White throws in at the centre of the cross and the group is dead inside."}
+        ]},
+        {"x": 5, "y": 4, "wrong_answer": true, "text": "The right arm; without the centre there is no second eye.", "branches": [
+            {"x": 4, "y": 4, "text": "White throws in at the centre of the cross and the group is dead inside."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900007018,
+      "name": "Kill the bulky five on the corner edge",
+      "rank": 8,
+      "description": "Black to play. White's bulky five is stuck in the top-left corner, where there is little room to make eyes. Find the vital point that kills it.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "aebecedadbdcdd", "white": "adbabdcacbcccd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 1, "correct_answer": true, "text": "The vital point. In the top-left corner White has no room for a second eye, so its space stays one big eye and the whole group is dead - the corner gives a group less room to live."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "This point, above the vital point, still gives White room to make its second eye in the corner. White takes the vital point and lives.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the vital point, makes two eyes, and lives in the corner."}
+        ]},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "This point, below the vital point, still gives White room to make its second eye in the corner. White takes the vital point and lives.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the vital point, makes two eyes, and lives in the corner."}
+        ]},
+        {"x": 1, "y": 1, "wrong_answer": true, "text": "This point, right of the vital point, still gives White room to make its second eye in the corner. White takes the vital point and lives.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the vital point, makes two eyes, and lives in the corner."}
+        ]},
+        {"x": 1, "y": 2, "wrong_answer": true, "text": "This point, below and right of the vital point, still gives White room to make its second eye in the corner. White takes the vital point and lives.", "branches": [
+            {"x": 0, "y": 1, "text": "White plays the vital point, makes two eyes, and lives in the corner."}
+        ]}
+      ]}
+    }
+  ]
+}

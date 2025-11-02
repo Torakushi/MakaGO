@@ -1,0 +1,84 @@
+{
+  "collection": {"id": 900000004, "name": "[MakaGO] The Net", "rating": 5.0, "puzzle_count": 5},
+  "puzzles": [
+    {
+      "id": 900004001,
+      "name": "Trap in the corner",
+      "rank": 4,
+      "description": "Black to capture the white stone. Do not touch it: play the loose move that takes away every escape.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "bccb", "white": "bb"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 0, "correct_answer": true, "text": "Yes. From the corner point you cover both escape squares at once: whichever way white runs, it lands in atari."},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "This blocks one road but not the diagonal: white walks out through the gap."},
+        {"x": 2, "y": 0, "wrong_answer": true, "text": "Same flaw on the other side - white slips through the diagonal you left open."}
+      ]}
+    },
+    {
+      "id": 900004005,
+      "name": "Surround on the side",
+      "rank": 4,
+      "description": "Capture white by covering its escape, not by playing in contact with it.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "adbfce", "white": "be"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 1, "y": 2, "correct_answer": true, "text": "Right. You do not touch the stone, you surround it, and it cannot live."},
+        {"x": 0, "y": 5, "wrong_answer": true, "text": "White is not surrounded yet: it pushes toward the lower edge and gets away."},
+        {"x": 2, "y": 5, "wrong_answer": true, "text": "One line too low - white runs through the middle gap and lives."}
+      ]}
+    },
+    {
+      "id": 900004006,
+      "name": "Edge net",
+      "rank": 4,
+      "description": "The white stone wants to run. Play the net move that leaves it no way out.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "gdgehf", "white": "he"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 8, "y": 3, "correct_answer": true, "text": "Yes. The net stone on the edge covers both ways down: white cannot reach open ground on either side."},
+        {"x": 6, "y": 5, "wrong_answer": true, "text": "The downward diagonal stays open and white escapes along it."},
+        {"x": 8, "y": 5, "wrong_answer": true, "text": "Wrong side of the white stone: it slides out through the gap you left."}
+      ]}
+    },
+    {
+      "id": 900004007,
+      "name": "Net along the top",
+      "rank": 4,
+      "description": "Black to capture. The right move surrounds the stone from a distance.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cbecfb", "white": "eb"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 0, "correct_answer": true, "text": "Correct. You surround from a distance and white can no longer escape."},
+        {"x": 3, "y": 2, "wrong_answer": true, "text": "White is still free above: it pushes to the top edge and out."},
+        {"x": 5, "y": 0, "wrong_answer": true, "text": "This covers the wrong diagonal; white crosses the other one and escapes."}
+      ]}
+    },
+    {
+      "id": 900004011,
+      "name": "When the ladder is broken, net",
+      "rank": 4,
+      "description": "The white cutting stone should die in a ladder - but its friend in the far corner breaks every ladder on the board. There is a quieter way.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dfeffdfe", "white": "bbee"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 3, "correct_answer": true, "text": "The net. The corner stone breaks the ladders, but the net does not care: both escape routes now end one liberty short. Read the ladder first - when it is broken, look for the net."},
+        {"x": 4, "y": 3, "wrong_answer": true, "text": "Atari - but this chase runs straight toward the white stone in the corner. The ladder is broken.", "branches": [
+            {"x": 3, "y": 4, "text": "White runs. With the corner stone waiting at the end of the path, you will never catch it."}
+        ]},
+        {"x": 3, "y": 4, "wrong_answer": true, "text": "The other atari fails the same way: the ladder path leads to the white helper.", "branches": [
+            {"x": 4, "y": 3, "text": "White runs toward its corner stone and breaks free."}
+        ]}
+      ]}
+    }
+  ]
+}

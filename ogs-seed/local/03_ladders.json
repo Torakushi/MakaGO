@@ -1,0 +1,101 @@
+{
+  "collection": {"id": 900000003, "name": "[MakaGO] Ladders", "rating": 5.0, "puzzle_count": 4},
+  "puzzles": [
+    {
+      "id": 900003001,
+      "name": "Start the ladder",
+      "rank": 3,
+      "description": "This white stone still has two liberties, so it is not caught yet. Put it in atari and chase it into the corner - a running attack like this is called a ladder. Keep white in atari at every single step. Black to play.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "bfcgch", "white": "bg"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 0, "y": 6, "text": "Atari! You took white's liberty on the left, against the edge, so it has just one liberty left - the point below it. A ladder always begins by driving the stone toward the edge.", "branches": [
+            {"x": 1, "y": 7, "text": "White runs down to its last liberty. The hunted stone keeps running, but it never gets away if you keep chasing.", "branches": [
+                {"x": 1, "y": 8, "text": "Atari again! Take white's new liberty at once. Never let it win back a second liberty.", "branches": [
+                    {"x": 0, "y": 7, "text": "White steps onto the bottom edge - there is no room left to run.", "branches": [
+                        {"x": 0, "y": 8, "correct_answer": true, "text": "Captured! The edge kept stealing white's liberties as it ran. Always chase a ladder toward the edge or the corner, never toward the open board."}
+                    ]}
+                ]}
+            ]}
+        ]},
+        {"x": 2, "y": 5, "wrong_answer": true, "text": "This point only touches white on the diagonal, so it removes no liberty - it is not atari. White still has two liberties.", "branches": [
+            {"x": 0, "y": 6, "text": "White plays its own key point, the edge point on its left, and jumps to three liberties. It escapes up the open edge."}
+        ]},
+        {"x": 4, "y": 4, "wrong_answer": true, "text": "Never look away from a stone you can catch. White has two liberties, so a far-away move just lets it settle.", "branches": [
+            {"x": 0, "y": 6, "text": "White grabs the key edge point on its left and runs out with three liberties. The chance is gone."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900003003,
+      "name": "Choose the right direction",
+      "rank": 3,
+      "description": "White has two liberties, so there are two ways to give atari. One drives white into the corner; the other chases it into the open board, where it escapes. Choose the right direction. Black to play.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cddcbd", "white": "cc"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 2, "y": 1, "text": "Atari from above, driving white toward the corner. Its only escape now leads straight to the edge.", "branches": [
+            {"x": 1, "y": 2, "text": "White runs sideways, but it stays in atari - the corner is getting closer.", "branches": [
+                {"x": 0, "y": 2, "text": "Keep the atari. Every move steals white's new liberty again.", "branches": [
+                    {"x": 1, "y": 1, "text": "White zig-zags upward. This staircase shape is exactly what a ladder looks like.", "branches": [
+                        {"x": 1, "y": 0, "text": "Atari once more.", "branches": [
+                            {"x": 0, "y": 1, "text": "White is pushed onto the edge with nowhere to go.", "branches": [
+                                {"x": 0, "y": 0, "correct_answer": true, "text": "Captured! Two ways to atari, and you chose the one that drives white into the corner. That is the whole secret of the ladder."}
+                            ]}
+                        ]}
+                    ]}
+                ]}
+            ]}
+        ]},
+        {"x": 1, "y": 2, "wrong_answer": true, "text": "Atari, but from the wrong side - you are pushing white toward the open board instead of the corner.", "branches": [
+            {"x": 2, "y": 1, "text": "White runs into the open with three liberties and escapes. The wrong direction is worse than no atari at all."}
+        ]},
+        {"x": 1, "y": 1, "wrong_answer": true, "text": "A diagonal point removes no liberty, so this is not even atari. White still has two liberties.", "branches": [
+            {"x": 2, "y": 1, "text": "White extends out and now has three liberties. Put the stone in atari first."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900003008,
+      "name": "Don't chase a broken ladder",
+      "rank": 3,
+      "description": "Before you start a ladder, look along the diagonal path it will take. A white stone is already sitting on that path - it will rescue the runner, so this ladder is BROKEN. But a lone white stone sits in atari in the top-left corner. Do not chase; take what you really can. Black to play.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "eddebaabcb", "white": "eeffbb"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 1, "y": 2, "correct_answer": true, "text": "Right! The ladder is broken, so you take the move that really helps - capturing the lone white stone in the corner. Never waste moves chasing a ladder that cannot work."},
+        {"x": 5, "y": 4, "wrong_answer": true, "text": "This starts the ladder, but remember there is a white stone waiting on the diagonal.", "branches": [
+            {"x": 4, "y": 5, "text": "White runs and connects to its friend. The joined group has four liberties - completely safe. The broken ladder cost you a move for nothing."}
+        ]},
+        {"x": 4, "y": 5, "wrong_answer": true, "text": "The other atari runs white the same way - straight toward its waiting stone.", "branches": [
+            {"x": 5, "y": 4, "text": "White connects to the diagonal stone and escapes with four liberties. Always check the path before you chase."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900003010,
+      "name": "Chase it away from its friends",
+      "rank": 3,
+      "description": "Two white cutting stones, and two ways to atari them. White has support stones waiting in one direction - drive the pair toward the other one. Black to play and capture.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dgefehgg", "white": "egfefggd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 5, "correct_answer": true, "text": "Caught. Driven downward, away from its two support stones, the pair stays in atari at every step and dies against the edge. Before starting a ladder, look where it ends."},
+        {"x": 5, "y": 7, "wrong_answer": true, "text": "Atari from below - but this drives white straight toward its own stones.", "branches": [
+            {"x": 5, "y": 5, "text": "White runs upward and joins its support. The ladder is broken before it began."}
+        ]},
+        {"x": 4, "y": 4, "wrong_answer": true, "text": "This takes no liberty from the pair; white gets a free move.", "branches": [
+            {"x": 5, "y": 5, "text": "White reaches toward its support stones and is safe."}
+        ]}
+      ]}
+    }
+  ]
+}

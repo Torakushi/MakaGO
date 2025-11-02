@@ -1,0 +1,182 @@
+{
+  "collection": {"id": 900000001, "name": "[MakaGO] Capturing Stones", "rating": 5.0, "puzzle_count": 8},
+  "puzzles": [
+    {
+      "id": 900001001,
+      "name": "Take the last liberty",
+      "rank": 0,
+      "description": "The white stone has only one empty point left next to it - one liberty. Play on that point to capture it and take it off the board.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "eddefe", "white": "ee"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 5, "correct_answer": true, "text": "Capture! A stone needs empty points right next to it - liberties - to stay on the board. You filled white's last one, so the stone is removed. In the middle of the board a stone starts with four liberties."},
+        {"x": 3, "y": 5, "wrong_answer": true, "text": "This point only touches the white stone diagonally. Diagonal points are NOT liberties - only the four points directly beside a stone are. White's last liberty is still open.", "branches": [
+            {"x": 4, "y": 5, "text": "White plays on its last liberty and now has two new ones. The capture is gone."}
+        ]},
+        {"x": 4, "y": 6, "wrong_answer": true, "text": "One point too far. To capture you must play exactly on the last liberty, directly next to the white stone.", "branches": [
+            {"x": 4, "y": 5, "text": "White escapes through the very point you should have taken."}
+        ]},
+        {"x": 2, "y": 4, "wrong_answer": true, "text": "This makes your own stones stronger, but it does not touch white's last liberty. Capturing always means filling the enemy's final liberty.", "branches": [
+            {"x": 4, "y": 5, "text": "White runs out and now has three fresh liberties. Always take the last liberty first."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900001002,
+      "name": "Capture on the side",
+      "rank": 0,
+      "description": "This white stone sits on the edge of the board, so it started with only three liberties. Now just one is left - capture it.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "difi", "white": "ei"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 7, "correct_answer": true, "text": "Captured! On the edge a stone starts with only three liberties - the edge itself blocks the fourth side. That is why the edge is a dangerous place for weak stones."},
+        {"x": 3, "y": 7, "wrong_answer": true, "text": "A diagonal point - it takes no liberty away. White's only liberty was the point straight above the stone.", "branches": [
+            {"x": 4, "y": 7, "text": "White pushes up, away from the edge, and gains two new liberties."}
+        ]},
+        {"x": 4, "y": 6, "wrong_answer": true, "text": "One line too high. You surround white from a distance, but the liberty right above the stone is still empty.", "branches": [
+            {"x": 4, "y": 7, "text": "White slips out through the gap you left and breathes again."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900001003,
+      "name": "Capture in the corner",
+      "rank": 0,
+      "description": "In the corner a stone starts with only two liberties. This white corner stone has just one left - capture it before white connects it to its other stone.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "hi", "white": "iiig"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 8, "y": 7, "correct_answer": true, "text": "Captured! In the corner a stone starts with only two liberties - the two edges block the rest. Corners are the easiest place to capture. You also stopped white from connecting its two stones."},
+        {"x": 7, "y": 7, "wrong_answer": true, "text": "Diagonal - it takes no liberty away. Worse: the two white stones can now join through the empty point between them.", "branches": [
+            {"x": 8, "y": 7, "text": "White connects into one group with two liberties. The corner stone is saved."}
+        ]},
+        {"x": 8, "y": 5, "wrong_answer": true, "text": "You attacked the wrong stone. This one still has three liberties - the stone in real danger was the corner stone with only one.", "branches": [
+            {"x": 8, "y": 7, "text": "White connects everything and escapes. Always help or hit the stone with the fewest liberties."}
+        ]},
+        {"x": 4, "y": 4, "wrong_answer": true, "text": "Never look away from a stone with one liberty! Playing far from the fight gives white time to fix its problem.", "branches": [
+            {"x": 8, "y": 7, "text": "White connects and is safe. The chance is gone."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900001004,
+      "name": "Two stones, one liberty",
+      "rank": 0,
+      "description": "Stones of the same color that touch each other form one group and share their liberties. These two white stones have only one liberty left - capture both with one move.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ecddfddefe", "white": "edee"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 5, "correct_answer": true, "text": "Both stones captured! Connected stones live together and die together: fill the group's last shared liberty and the whole group comes off the board."},
+        {"x": 3, "y": 5, "wrong_answer": true, "text": "Diagonal - no liberty removed. The group's single liberty is the point directly below the white column.", "branches": [
+            {"x": 4, "y": 5, "text": "White extends downward and the group has two liberties again."}
+        ]},
+        {"x": 5, "y": 5, "wrong_answer": true, "text": "Also just a diagonal point. Surrounding loosely is not capturing - only filling the very last liberty removes stones.", "branches": [
+            {"x": 4, "y": 5, "text": "White pushes out through its liberty and breathes again."}
+        ]},
+        {"x": 4, "y": 6, "wrong_answer": true, "text": "Close, but one point too far. The liberty itself is still empty.", "branches": [
+            {"x": 4, "y": 5, "text": "White extends into the gap and gains two new liberties."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900001005,
+      "name": "Before they connect",
+      "rank": 0,
+      "description": "The two white stones on the edge are down to one liberty. Capture them now, before white connects them to the lone white stone nearby.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cidheh", "white": "dieigi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 8, "correct_answer": true, "text": "Captured! The pair had one liberty and you filled it. The lone white stone was waiting to help: one more white move on that same point and everything would have joined into one strong group."},
+        {"x": 5, "y": 7, "wrong_answer": true, "text": "This point is diagonal to both white groups - it takes no liberty from anyone. The pair's last liberty is still open.", "branches": [
+            {"x": 5, "y": 8, "text": "White connects all its stones into one group with two liberties. Nothing can be captured now."}
+        ]},
+        {"x": 6, "y": 7, "wrong_answer": true, "text": "You pressed the healthy stone - it had three liberties. The urgent stones were the pair with only one.", "branches": [
+            {"x": 5, "y": 8, "text": "White connects and the pair is saved."}
+        ]},
+        {"x": 7, "y": 8, "wrong_answer": true, "text": "You blocked on the far side, but blocking is not capturing: the pair's last liberty was still open.", "branches": [
+            {"x": 5, "y": 8, "text": "White connects through its liberty and escapes along the edge."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900001006,
+      "name": "Atari, then capture",
+      "rank": 0,
+      "description": "The white stone still has two liberties. First put it in atari - leave it exactly one liberty - by pushing it toward the edge. Then take that last liberty.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dhfhdi", "white": "eh"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 6, "text": "Atari! White now has exactly one liberty left - that is what atari means. And you pushed white toward the edge, where there is no room to run.", "branches": [
+            {"x": 4, "y": 8, "text": "White runs - but the edge is a wall. The group still has only one liberty.", "branches": [
+                {"x": 5, "y": 8, "correct_answer": true, "text": "Captured, two stones! Driving weak stones toward the edge is the easiest way to capture: the edge takes liberties away for free."}
+            ]}
+        ]},
+        {"x": 4, "y": 8, "wrong_answer": true, "text": "This is atari too, but from the wrong side: white's remaining liberty points toward the open center.", "branches": [
+            {"x": 4, "y": 6, "text": "White escapes into the middle with three liberties. Push weak stones toward the edge, never toward the center."}
+        ]},
+        {"x": 3, "y": 6, "wrong_answer": true, "text": "Diagonal - white still has two liberties, so this is not even atari.", "branches": [
+            {"x": 4, "y": 6, "text": "White calmly walks out into the center."}
+        ]},
+        {"x": 5, "y": 8, "wrong_answer": true, "text": "Too early. This point only matters after white has been pushed onto the edge.", "branches": [
+            {"x": 4, "y": 6, "text": "White runs the other way, into the open center, and is hard to catch."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900001008,
+      "name": "Which stone is in atari?",
+      "rank": 0,
+      "description": "One of the two white stones is in atari - only one liberty left. Count the liberties of each, find that stone, and capture it.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "bccbcdfg", "white": "ccgg"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 2, "correct_answer": true, "text": "Captured! This stone had three of its four liberties filled - it was in atari. The other white stone still had three liberties, so it was in no danger yet. Always count liberties before you attack."},
+        {"x": 7, "y": 6, "wrong_answer": true, "text": "Count the liberties! This stone still has three - touching it changes nothing right now, and the stone that WAS in atari gets time to escape.", "branches": [
+            {"x": 3, "y": 2, "text": "White saves the trapped stone. It now has three liberties again."}
+        ]},
+        {"x": 4, "y": 2, "wrong_answer": true, "text": "One point too far from the trapped stone. Its last liberty is still open.", "branches": [
+            {"x": 3, "y": 2, "text": "White pushes out through its liberty and escapes."}
+        ]},
+        {"x": 3, "y": 1, "wrong_answer": true, "text": "Diagonal to the trapped stone - its last liberty stays open.", "branches": [
+            {"x": 3, "y": 2, "text": "White extends and breathes again with two liberties."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900001009,
+      "name": "Three stones, one move",
+      "rank": 0,
+      "description": "Three white stones, but they are all connected, so they still share only one liberty. Capture the whole group with a single move.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ebdcfcddfddefe", "white": "ecedee"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 5, "correct_answer": true, "text": "Three stones captured with one move! No matter how big a group is, it dies the moment its LAST liberty is filled. Liberties, atari, capture - you now know the heart of Go."},
+        {"x": 3, "y": 5, "wrong_answer": true, "text": "Diagonal - the group's one liberty is still open, directly below the white column.", "branches": [
+            {"x": 4, "y": 5, "text": "White extends and the group has two liberties again."}
+        ]},
+        {"x": 4, "y": 6, "wrong_answer": true, "text": "One point below the real liberty. Fences do not capture - filling the last liberty does.", "branches": [
+            {"x": 4, "y": 5, "text": "White pushes into the gap and escapes the atari."}
+        ]},
+        {"x": 6, "y": 6, "wrong_answer": true, "text": "Three enemy stones in atari and you play somewhere else? A capture this big is always the most urgent move on the board.", "branches": [
+            {"x": 4, "y": 5, "text": "White escapes with three liberties. The chance is gone."}
+        ]}
+      ]}
+    }
+  ]
+}

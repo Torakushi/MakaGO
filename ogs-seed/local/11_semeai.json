@@ -1,0 +1,82 @@
+{
+  "collection": {"id": 900000011, "name": "[MakaGO] Capturing Races", "rating": 5.0, "puzzle_count": 4},
+  "puzzles": [
+    {
+      "id": 900011001,
+      "name": "Two liberties each",
+      "rank": 6,
+      "description": "Black to play. Your group and White's group in the bottom are in a capturing race, each with 2 liberties. Whoever fills the other's last liberty first wins - count carefully and find the winning move.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dhdiegfgggghgi", "white": "bgbhbicgdgehei"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 7, "correct_answer": true, "text": "Yes! You fill one of White's outside liberties. With equal liberties and the move in hand, you reach White's last liberty first and capture the whole group."},
+        {"x": 5, "y": 8, "correct_answer": true, "text": "Yes! You fill one of White's outside liberties. With equal liberties and the move in hand, you reach White's last liberty first and capture the whole group."},
+        {"x": 2, "y": 7, "wrong_answer": true, "text": "This fills your OWN liberty (above and left of your group), putting you a move closer to atari - now White fills your last liberty first and wins.", "branches": [
+            {"x": 2, "y": 8, "text": "White fills your last liberty and captures your whole group."}
+        ]},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "This fills your OWN liberty (below and left of your group), putting you a move closer to atari - now White fills your last liberty first and wins.", "branches": [
+            {"x": 2, "y": 7, "text": "White fills your last liberty and captures your whole group."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900011005,
+      "name": "Three liberties each",
+      "rank": 6,
+      "description": "Black to play. Your group and White's group in the bottom are in a capturing race, each with 3 liberties. Whoever fills the other's last liberty first wins - count carefully and find the winning move.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dgdhdiefffgfggghgi", "white": "bfbgbhbicfdfegehei"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 6, "correct_answer": true, "text": "Yes. Three liberties each and the move is yours: fill from the outside and you stay one step ahead the whole race."},
+        {"x": 5, "y": 7, "correct_answer": true, "text": "Yes. Three liberties each and the move is yours: fill from the outside and you stay one step ahead the whole race."},
+        {"x": 5, "y": 8, "correct_answer": true, "text": "Yes. Three liberties each and the move is yours: fill from the outside and you stay one step ahead the whole race."},
+        {"x": 2, "y": 6, "wrong_answer": true, "text": "A liberty of your OWN group - you just shortened your side of a three-to-three race."},
+        {"x": 2, "y": 7, "wrong_answer": true, "text": "This fills your OWN liberty (left of your group), putting you a move closer to atari - now White fills your last liberty first and wins."},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "Filling your own liberty hands White the tempo: it is now ahead by one."}
+      ]}
+    },
+    {
+      "id": 900011009,
+      "name": "A liberty you share",
+      "rank": 6,
+      "description": "Black to play. Your group and White's group in the bottom are in a capturing race, each with 2 liberties. Whoever fills the other's last liberty first wins - count carefully and find the winning move. One of those liberties is shared between the two groups - fill the outside ones first.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "dhdiehfgghhi", "white": "bhbichdgegfhfi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 6, "y": 8, "correct_answer": true, "text": "Yes! Fill White's OUTSIDE liberty first and keep the shared liberty for last. Now White cannot fill the shared liberty without self-atari, so you win the race."},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "Your own liberty - and in a race with a shared point, one lost tempo is the whole group.", "branches": [
+            {"x": 4, "y": 8, "text": "White takes your last outside liberty; only the shared point is left, and you cannot use it."}
+        ]},
+        {"x": 4, "y": 8, "wrong_answer": true, "text": "Never fill the shared liberty first: it is your own liberty too, so you put yourself in atari and White captures you. Fill White's outside liberty instead.", "branches": [
+            {"x": 2, "y": 8, "text": "White takes your last outside liberty; only the shared point is left, and you cannot use it."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900011013,
+      "name": "The eye wins the race",
+      "rank": 7,
+      "description": "A capturing race in the bottom - but your group has a real eye and White has none. The eye is a liberty White can never fill from outside. Black to play and capture.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "chcidheheifggghgigih", "white": "bgbhbicgdgegfhghgi"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 7, "y": 7, "correct_answer": true, "text": "Yes - an outside liberty first, the shared one last. With the eye on your side White can never turn the tables: the eye is a liberty White cannot take."},
+        {"x": 7, "y": 8, "correct_answer": true, "text": "Yes - fill from the outside. Your eye means White loses this race, as long as you never touch the shared liberty first."},
+        {"x": 5, "y": 8, "wrong_answer": true, "text": "The shared liberty first - now your own group is down to one liberty, the eye, and it is White to play.", "branches": [
+            {"x": 3, "y": 8, "text": "White plays inside your eye and takes everything. The shared liberty is always the last one."}
+        ]},
+        {"x": 3, "y": 8, "wrong_answer": true, "text": "You filled your own eye - the one liberty White could never touch.", "branches": [
+            {"x": 5, "y": 8, "text": "White fills the shared point and your group is gone."}
+        ]}
+      ]}
+    }
+  ]
+}

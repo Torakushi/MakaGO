@@ -1,0 +1,100 @@
+{
+  "collection": {"id": 900000002, "name": "[MakaGO] Saving Stones", "rating": 5.0, "puzzle_count": 5},
+  "puzzles": [
+    {
+      "id": 900002001,
+      "name": "Save your stone",
+      "rank": 1,
+      "description": "Your black stone is in atari - it has only one liberty left. Save it by extending onto that liberty, giving the group new liberties.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ee", "white": "deedef"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 4, "correct_answer": true, "text": "Saved! Extending onto your last liberty turns one stone into a two-stone group with three liberties. To rescue a stone in atari, add a stone and run into open space."},
+        {"x": 5, "y": 5, "wrong_answer": true, "text": "The diagonal below the escape route touches nothing: your stone is still in atari.", "branches": [
+            {"x": 5, "y": 4, "text": "White lands on the one point you needed and the stone comes off the board."}
+        ]},
+        {"x": 5, "y": 3, "wrong_answer": true, "text": "A diagonal above, but diagonals give no liberty - one left, and it is not this one.", "branches": [
+            {"x": 5, "y": 4, "text": "White lands on the one point you needed and the stone comes off the board."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900002002,
+      "name": "Run into the open",
+      "rank": 1,
+      "description": "White surrounds your stone on three sides and it is in atari. Extend toward the open center to escape.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ce", "white": "becdcf"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 4, "correct_answer": true, "text": "Good. You extend away from White into open space and the group now breathes with three liberties."},
+        {"x": 3, "y": 3, "wrong_answer": true, "text": "The diagonal toward the top saves nothing: no new liberty, still atari.", "branches": [
+            {"x": 3, "y": 4, "text": "White fills your escape route and takes the stone."}
+        ]},
+        {"x": 3, "y": 5, "wrong_answer": true, "text": "The diagonal toward the bottom leaves the stone in atari - the way out is straight into the centre.", "branches": [
+            {"x": 3, "y": 4, "text": "White fills your escape route and takes the stone."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900002006,
+      "name": "Save it in the corner",
+      "rank": 1,
+      "description": "This stone is in atari up near the corner. Extend toward the center to give it room.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cc", "white": "bccbcd"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 2, "correct_answer": true, "text": "Saved. You extend into the open and the group breathes again with three liberties."},
+        {"x": 3, "y": 1, "wrong_answer": true, "text": "A diagonal near the corner is no help: the stone keeps a single liberty.", "branches": [
+            {"x": 3, "y": 2, "text": "White plays the only way out and the corner takes your stone."}
+        ]},
+        {"x": 3, "y": 3, "wrong_answer": true, "text": "Still in atari - extend straight out of the corner instead of touching diagonals.", "branches": [
+            {"x": 3, "y": 2, "text": "White plays the only way out and the corner takes your stone."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900002010,
+      "name": "Capture your way out",
+      "rank": 1,
+      "description": "Your stone is in atari - but so is the white stone that traps it. When the hunter is weaker than you, do not run: capture it.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "cgdfeg", "white": "bgbhcfcidg"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 7, "correct_answer": true, "text": "Saved by capturing! The white attacker had only one liberty itself. Taking it off the board frees your stone - always count the liberties of the stone that holds you in atari."},
+        {"x": 2, "y": 7, "wrong_answer": true, "text": "Running is natural, but here the road is blocked: your two stones end with a single liberty again.", "branches": [
+            {"x": 3, "y": 7, "text": "White captures both stones. The attacker had one liberty - capturing it was the way out."}
+        ]},
+        {"x": 3, "y": 8, "wrong_answer": true, "text": "This touches nothing that matters: your stone is still in atari.", "branches": [
+            {"x": 2, "y": 7, "text": "White takes your stone off the board."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900002011,
+      "name": "Run toward your friends",
+      "rank": 1,
+      "description": "This stone is in atari, and two of your stones wait nearby. Extend so that your escape ends on their doorstep.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "defeff", "white": "cedddf"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 4, "y": 4, "correct_answer": true, "text": "Saved. The extension lands right next to your own stones: everything is one group now, and White has nothing left to chase."},
+        {"x": 4, "y": 3, "wrong_answer": true, "text": "A diagonal point is not a liberty - your stone is still in atari.", "branches": [
+            {"x": 4, "y": 4, "text": "White takes the stone on the very point that led to your friends."}
+        ]},
+        {"x": 4, "y": 5, "wrong_answer": true, "text": "This guards the wrong side and leaves the stone in atari.", "branches": [
+            {"x": 4, "y": 4, "text": "White captures, right between your stones."}
+        ]}
+      ]}
+    }
+  ]
+}

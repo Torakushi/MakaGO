@@ -1,0 +1,146 @@
+{
+  "collection": {"id": 900000012, "name": "[MakaGO] Real and False Eyes", "rating": 5.0, "puzzle_count": 6},
+  "puzzles": [
+    {
+      "id": 900012001,
+      "name": "The cutting stone in the corner",
+      "rank": 7,
+      "description": "Black to play in the top-left corner. A white stone has cut into your group, so the eye beside it is a FALSE eye - the point of a real eye must be surrounded by ONE connected chain. Capture the cutting stone to join your stones and make two real eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "abacbacacbcc", "white": "adbbbdcdddeaebeced"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 1, "y": 2, "correct_answer": true, "text": "Yes! You fill the cutting stone's last liberty and capture it. Your two chains become one, the false eye turns into a real eye, and with two true eyes the top-left group can never be captured."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "You filled the false-eye point itself. The white cutting stone still splits your group here, so this is not a real eye - one true eye cannot live, and the group dies.", "branches": [
+            {"x": 1, "y": 2, "text": "White defends the cutting stone; your chains stay split and White captures one of them, so the group dies."}
+        ]},
+        {"x": 3, "y": 0, "wrong_answer": true, "text": "This point above and right of the cut only adds to your own stones; the white cutting stone survives, your group stays split, and it dies with one real eye.", "branches": [
+            {"x": 1, "y": 2, "text": "White defends the cutting stone; your chains stay split and White captures one of them, so the group dies."}
+        ]},
+        {"x": 3, "y": 1, "wrong_answer": true, "text": "This point right of the cut only adds to your own stones; the white cutting stone survives, your group stays split, and it dies with one real eye.", "branches": [
+            {"x": 1, "y": 2, "text": "White defends the cutting stone; your chains stay split and White captures one of them, so the group dies."}
+        ]},
+        {"x": 3, "y": 2, "wrong_answer": true, "text": "This point below and right of the cut only adds to your own stones; the white cutting stone survives, your group stays split, and it dies with one real eye.", "branches": [
+            {"x": 1, "y": 2, "text": "White defends the cutting stone; your chains stay split and White captures one of them, so the group dies."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900012003,
+      "name": "Take the cutter off the board",
+      "rank": 7,
+      "description": "Black to play in the top-right corner. A white stone has cut into your group, so the eye beside it is a FALSE eye - the point of a real eye must be surrounded by ONE connected chain. Capture the cutting stone to join your stones and make two real eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "gagchahcibic", "white": "eaebecedfbfdgdhbhdid"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 6, "y": 1, "correct_answer": true, "text": "Yes! You fill the cutting stone's last liberty and capture it. Your two chains become one, the false eye turns into a real eye, and with two true eyes the top-right group can never be captured."},
+        {"x": 8, "y": 0, "wrong_answer": true, "text": "You filled the false-eye point in the top-right - but the cutting stone still splits your chains there. One real eye is not enough.", "branches": [
+            {"x": 6, "y": 1, "text": "White reinforces the cutter in the top-right; your chains stay apart and one of them dies."}
+        ]},
+        {"x": 5, "y": 0, "wrong_answer": true, "text": "Right beside the white cutting stone, but this does not fill its last liberty, so it lives on and keeps your group split in two - the group dies with only one real eye.", "branches": [
+            {"x": 6, "y": 1, "text": "White reinforces the cutter in the top-right; your chains stay apart and one of them dies."}
+        ]},
+        {"x": 5, "y": 2, "wrong_answer": true, "text": "Right beside the white cutting stone, but this does not fill its last liberty, so it lives on and keeps your group split in two - the group dies with only one real eye.", "branches": [
+            {"x": 6, "y": 1, "text": "White reinforces the cutter in the top-right; your chains stay apart and one of them dies."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900012005,
+      "name": "A corner that only looks like an eye",
+      "rank": 7,
+      "description": "Black to play in the bottom-right corner. A white stone has cut into your group, so the eye beside it is a FALSE eye - the point of a real eye must be surrounded by ONE connected chain. Capture the cutting stone to join your stones and make two real eyes.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "gggihghiigih", "white": "efegeheifffgfhgfhfhhif"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 6, "y": 7, "correct_answer": true, "text": "Yes! You fill the cutting stone's last liberty and capture it. Your two chains become one, the false eye turns into a real eye, and with two true eyes the bottom-right group can never be captured."},
+        {"x": 8, "y": 8, "wrong_answer": true, "text": "The corner point itself - still a false eye: the cutting stone makes your chains meet without joining.", "branches": [
+            {"x": 6, "y": 7, "text": "White backs up the cutting stone; the bottom-right corner never becomes a real eye."}
+        ]},
+        {"x": 5, "y": 8, "wrong_answer": true, "text": "Beside the cutter but not on its liberty: it lives on and keeps the corner false.", "branches": [
+            {"x": 6, "y": 7, "text": "White backs up the cutting stone; the bottom-right corner never becomes a real eye."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900012007,
+      "name": "Join your chains, then live",
+      "rank": 7,
+      "description": "Black to play in the bottom-left corner. Your stones are not yet joined, so the corner point is shared by two separate chains - a FALSE eye. Connect into one chain so both of your eyes are real.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "ahbhbichdi", "white": "afbfcfdfdgefegehei"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 7, "correct_answer": true, "text": "Yes! You connect your stones into a single chain at the weak point. The false eye becomes a real eye, and with two true eyes the bottom-left group can never be captured."},
+        {"x": 0, "y": 8, "wrong_answer": true, "text": "This point left of the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 0, "y": 6, "text": "White blocks the connection; your stones stay in two chains and White captures the weaker one, so the group dies."}
+        ]},
+        {"x": 0, "y": 6, "wrong_answer": true, "text": "This point above and left of the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 3, "y": 7, "text": "White blocks the connection; your stones stay in two chains and White captures the weaker one, so the group dies."}
+        ]},
+        {"x": 1, "y": 6, "wrong_answer": true, "text": "This point above and left of the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 3, "y": 7, "text": "White blocks the connection; your stones stay in two chains and White captures the weaker one, so the group dies."}
+        ]},
+        {"x": 2, "y": 8, "wrong_answer": true, "text": "You filled the false-eye point itself, but your stones still meet here as two separate chains, so it is not a real eye - with only one true eye the group dies.", "branches": [
+            {"x": 0, "y": 6, "text": "White blocks the connection; your stones stay in two chains and White captures the weaker one, so the group dies."}
+        ]},
+        {"x": 2, "y": 6, "wrong_answer": true, "text": "This point above the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 3, "y": 7, "text": "White blocks the connection; your stones stay in two chains and White captures the weaker one, so the group dies."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900012009,
+      "name": "Two chains meeting at a point",
+      "rank": 7,
+      "description": "Black to play in the top-left corner. Your stones are not yet joined, so the corner point is shared by two separate chains - a FALSE eye. Connect into one chain so both of your eyes are real.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "abbabbcbda", "white": "adbdcccddcddeaebeced"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 3, "y": 1, "correct_answer": true, "text": "Yes! You connect your stones into a single chain at the weak point. The false eye becomes a real eye, and with two true eyes the top-left group can never be captured."},
+        {"x": 0, "y": 0, "wrong_answer": true, "text": "This strengthens the outside but never reaches the split-off stone: the top-left eye stays false.", "branches": [
+            {"x": 0, "y": 2, "text": "White wedges between your chains in the top-left; the weaker one is caught."}
+        ]},
+        {"x": 0, "y": 2, "wrong_answer": true, "text": "This point below and left of the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 3, "y": 1, "text": "White wedges between your chains in the top-left; the weaker one is caught."}
+        ]},
+        {"x": 1, "y": 2, "wrong_answer": true, "text": "This point below and left of the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 3, "y": 1, "text": "White wedges between your chains in the top-left; the weaker one is caught."}
+        ]},
+        {"x": 2, "y": 0, "wrong_answer": true, "text": "On the false-eye point itself: two of your chains touch here, they do not connect.", "branches": [
+            {"x": 0, "y": 2, "text": "White wedges between your chains in the top-left; the weaker one is caught."}
+        ]}
+      ]}
+    },
+    {
+      "id": 900012011,
+      "name": "Fill the gap, not the eye",
+      "rank": 7,
+      "description": "Black to play in the top-right corner. Your stones are not yet joined, so the corner point is shared by two separate chains - a FALSE eye. Connect into one chain so both of your eyes are real.",
+      "width": 9,
+      "height": 9,
+      "initial_player": "black",
+      "initial_state": {"black": "fagbhahbib", "white": "eaebecedfcfdgcgdhchdid"},
+      "move_tree": {"x": -1, "y": -1, "branches": [
+        {"x": 5, "y": 1, "correct_answer": true, "text": "Yes! You connect your stones into a single chain at the weak point. The false eye becomes a real eye, and with two true eyes the top-right group can never be captured."},
+        {"x": 8, "y": 0, "wrong_answer": true, "text": "This point right of the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 8, "y": 2, "text": "White cuts the link on the right side and picks off the weaker chain."}
+        ]},
+        {"x": 8, "y": 2, "wrong_answer": true, "text": "This point below and right of the weak point adds to your main group but never reaches the split-off stone, so the corner stays a false eye and the group dies.", "branches": [
+            {"x": 5, "y": 1, "text": "White cuts the link on the right side and picks off the weaker chain."}
+        ]},
+        {"x": 6, "y": 0, "wrong_answer": true, "text": "The point stays false as long as the chains around it are separate - and they still are.", "branches": [
+            {"x": 8, "y": 2, "text": "White cuts the link on the right side and picks off the weaker chain."}
+        ]}
+      ]}
+    }
+  ]
+}

@@ -186,3 +186,13 @@ pub fn run_fix(lang: &str) -> Result<(), Box<dyn std::error::Error>> {
     let mut conn = db::open(DB_NAME)?;
     translate::fix::run(&mut conn, translate::Lang::from_str(lang)?)
 }
+
+// exports one language as a gz pack for the release
+pub fn run_export_pack(lang: &str) -> Result<(), Box<dyn std::error::Error>> {
+    translate::pack::export(DB_NAME, lang)
+}
+
+// the apk db: everything except the pack languages
+pub fn run_vendor() -> Result<(), Box<dyn std::error::Error>> {
+    translate::pack::vendor(DB_NAME)
+}

@@ -22,6 +22,7 @@ cargo run --release -- fix fr           # repair rules alone, translate runs the
 | `norm.rs` | cleans the html and hashes the text |
 | `fix/` | repair rules per language, `fr.rs` and `en.rs` |
 | `store.rs` | source texts, schema, insert |
+| `pack.rs` | the apk db and the language pack files |
 
 ## How a row is stored
 

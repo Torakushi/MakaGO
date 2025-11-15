@@ -1,0 +1,214 @@
+use std::fs;
+use std::io;
+use std::str::FromStr;
+
+use flate2::Compression;
+use flate2::write::GzEncoder;
+use rusqlite::Connection;
+
+use super::models::Lang;
+use super::store;
+
+// languages shipped inside the apk, the others go to release packs
+const EMBEDDED: [&str; 2] = ["en", "fr"];
+
+const VENDOR_GZ: &str = "../app/assets/puzzles.db.gz";
+
+// one language, gzipped, for the release. The app ATTACHes it
+pub fn export(master: &str, lang: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let lang = Lang::from_str(lang)?;
+    let gz = format!("makago-lang-{}.db.gz", lang.code());
+    let rows = export_to(master, lang, &gz)?;
+    eprintln!(
+        "{rows} {} rows -> {gz} ({} KB)",
+        lang.code(),
+        fs::metadata(&gz)?.len() / 1024
+    );
+    Ok(())
+}
+
+// apk db: the master minus the pack languages, gzipped in the assets
+pub fn vendor(master: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let dropped = vendor_to(master, VENDOR_GZ, &EMBEDDED)?;
+    eprintln!(
+        "kept {}, dropped {dropped} pack rows -> {VENDOR_GZ} ({} KB)",
+        EMBEDDED.join("+"),
+        fs::metadata(VENDOR_GZ)?.len() / 1024
+    );
+    Ok(())
+}
+
+fn export_to(master: &str, lang: Lang, gz: &str) -> Result<i64, Box<dyn std::error::Error>> {
+    let conn = Connection::open(master)?;
+    store::init_schema(&conn)?;
+    let rows: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM translations WHERE lang = ?1",
+        [lang.code()],
+        |r| r.get(0),
+    )?;
+    if rows == 0 {
+        return Err(format!(
+            "no {} rows in {master}, run translate {} first",
+            lang.code(),
+            lang.code()
+        )
+        .into());
+    }
+    drop(conn);
+
+    let raw = format!("{gz}.tmp");
+    let _ = fs::remove_file(&raw);
+    let pack = Connection::open(&raw)?;
+    store::init_schema(&pack)?;
+    pack.execute("ATTACH DATABASE ?1 AS master", [master])?;
+    pack.execute(
+        "INSERT INTO translations
+         SELECT lang, hash, translation FROM master.translations WHERE lang = ?1",
+        [lang.code()],
+    )?;
+    pack.execute("DETACH DATABASE master", [])?;
+    drop(pack);
+
+    gzip(&raw, gz)?;
+    fs::remove_file(&raw)?;
+    Ok(rows)
+}
+
+fn vendor_to(master: &str, gz: &str, keep: &[&str]) -> Result<usize, Box<dyn std::error::Error>> {
+    let raw = format!("{gz}.tmp");
+    let _ = fs::remove_file(&raw);
+    fs::copy(master, &raw)?;
+
+    let conn = Connection::open(&raw)?;
+    store::init_schema(&conn)?;
+    let mut langs: Vec<String> = Vec::new();
+    {
+        let mut stmt = conn.prepare("SELECT DISTINCT lang FROM translations")?;
+        let mut rows = stmt.query([])?;
+        while let Some(row) = rows.next()? {
+            langs.push(row.get(0)?);
+        }
+    }
+
+    let mut dropped = 0;
+    for lang in langs {
+        if !keep.contains(&lang.as_str()) {
+            dropped += conn.execute("DELETE FROM translations WHERE lang = ?1", [&lang])?;
+        }
+    }
+    // reclaim the deleted pages
+    conn.execute("VACUUM", [])?;
+    drop(conn);
+
+    gzip(&raw, gz)?;
+    fs::remove_file(&raw)?;
+    Ok(dropped)
+}
+
+fn gzip(src: &str, dst: &str) -> io::Result<()> {
+    let mut src = fs::File::open(src)?;
+    let mut enc = GzEncoder::new(fs::File::create(dst)?, Compression::best());
+    io::copy(&mut src, &mut enc)?;
+    enc.finish()?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp(name: &str) -> String {
+        std::env::temp_dir()
+            .join(format!("ogs-pack-{}-{name}", std::process::id()))
+            .to_str()
+            .unwrap()
+            .to_string()
+    }
+
+    fn master_with(path: &str, rows: &[(&str, &str, &str)]) {
+        let _ = fs::remove_file(path);
+        let conn = Connection::open(path).unwrap();
+        store::init_schema(&conn).unwrap();
+        for (lang, hash, translation) in rows {
+            conn.execute(
+                "INSERT INTO translations (lang, hash, translation) VALUES (?1, ?2, ?3)",
+                (lang, hash, translation),
+            )
+            .unwrap();
+        }
+    }
+
+    fn gunzip(gz: &str, dst: &str) {
+        let mut dec = flate2::read::GzDecoder::new(fs::File::open(gz).unwrap());
+        let mut out = fs::File::create(dst).unwrap();
+        io::copy(&mut dec, &mut out).unwrap();
+    }
+
+    fn count(db: &str, lang: &str) -> i64 {
+        let conn = Connection::open(db).unwrap();
+        conn.query_row(
+            "SELECT COUNT(*) FROM translations WHERE lang = ?1",
+            [lang],
+            |r| r.get(0),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn a_pack_holds_one_language_only() {
+        let master = tmp("export-master.db");
+        let gz = tmp("export-ja.db.gz");
+        let unpacked = tmp("export-ja.db");
+        master_with(
+            &master,
+            &[
+                ("en", "h1", "Capture the stone"),
+                ("fr", "h1", "Capturez la pierre"),
+                ("ja", "h1", "石を取ります"),
+                ("ja", "h2", "コウ"),
+            ],
+        );
+
+        let rows = export_to(&master, Lang::Ja, &gz).unwrap();
+        gunzip(&gz, &unpacked);
+
+        assert_eq!(rows, 2);
+        assert_eq!(count(&unpacked, "ja"), 2);
+        assert_eq!(count(&unpacked, "en"), 0);
+        assert_eq!(count(&unpacked, "fr"), 0);
+    }
+
+    #[test]
+    fn an_empty_language_is_refused() {
+        let master = tmp("empty-master.db");
+        let gz = tmp("empty-ja.db.gz");
+        master_with(&master, &[("fr", "h1", "Capturez la pierre")]);
+
+        let err = export_to(&master, Lang::Ja, &gz).unwrap_err().to_string();
+        assert!(err.contains("no ja rows"), "{err}");
+    }
+
+    #[test]
+    fn vendor_keeps_the_embedded_languages_only() {
+        let master = tmp("vendor-master.db");
+        let gz = tmp("vendor.db.gz");
+        let unpacked = tmp("vendor.db");
+        master_with(
+            &master,
+            &[
+                ("en", "h1", "Capture the stone"),
+                ("fr", "h1", "Capturez la pierre"),
+                ("ja", "h1", "石を取ります"),
+                ("ja", "h2", "コウ"),
+            ],
+        );
+
+        let dropped = vendor_to(&master, &gz, &["en", "fr"]).unwrap();
+        gunzip(&gz, &unpacked);
+
+        assert_eq!(dropped, 2);
+        assert_eq!(count(&unpacked, "en"), 1);
+        assert_eq!(count(&unpacked, "fr"), 1);
+        assert_eq!(count(&unpacked, "ja"), 0);
+    }
+}

@@ -2,6 +2,7 @@ pub mod fix;
 mod guard;
 mod models;
 mod norm;
+pub mod pack;
 mod ollama;
 mod store;
 

@@ -137,7 +137,7 @@ mod tests {
             env!("CARGO_PKG_VERSION")
         );
         let m = server.mock(|when, then| {
-            when.method(GET).path("/p").header("user-agent", &ua);
+            when.method(GET).path("/p").header("user-agent", &ua); // le when MATCHE l'en-tête
             then.status(200).body("ok");
         });
         let client = build_client().unwrap();

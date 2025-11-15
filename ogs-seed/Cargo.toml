@@ -4,11 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-reqwest = { version = "0.12.24", features = ["blocking"] }
+flate2 = "1"
+regex = "1.12.2"
+reqwest = { version = "0.12.24", features = ["blocking", "json"] }
 rusqlite = { version = "0.37.0", features = ["bundled"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.145", features = ["unbounded_depth"] }
 serde_stacker = "0.1"
+sha2 = "0.10.9"
 
 [dev-dependencies]
 httpmock = "0.8.2"

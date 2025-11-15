@@ -9,9 +9,24 @@ This project is also my playground so don't be surprised if the code has too man
 If you want to populate the DB yourself, feel free (but be patient)
 
 ```sh
-cargo run     # crawl and fill puzzles.db
-cargo test    # unit tests
+cargo run              # crawl and fill puzzles.db
+cargo run -- local     # only re-import the hand made tutorials
+cargo test             # unit tests
 ```
+
+## Translations
+
+Puzzle comments are translated once, at db build time, so the app stays
+offline. Needs [ollama](https://ollama.com) running with the base model:
+
+```sh
+ollama pull translategemma:27b
+cargo run -- translate fr    # or ja
+```
+
+Translations go to the `translations` table, keyed by language and by the hash
+of the source text, so a rerun only does what is missing. What a local model
+gets wrong, and what fixed it, in [src/translate/README.md](src/translate/README.md).
 
 ## Data disclaimer
 

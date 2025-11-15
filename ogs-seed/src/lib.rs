@@ -2,6 +2,7 @@ mod db;
 mod http;
 mod local;
 mod models;
+mod translate;
 
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
@@ -170,4 +171,18 @@ fn list_puzzle_ids(
     }
 
     Ok(ids)
+}
+
+// see src/translate/README.md
+pub fn run_translation(lang: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let mut conn = db::open(DB_NAME)?;
+    translate::run(&mut conn, lang)?;
+    Ok(())
+}
+
+// the repair rules alone, translate already runs them at the end
+pub fn run_fix(lang: &str) -> Result<(), Box<dyn std::error::Error>> {
+    use std::str::FromStr;
+    let mut conn = db::open(DB_NAME)?;
+    translate::fix::run(&mut conn, translate::Lang::from_str(lang)?)
 }

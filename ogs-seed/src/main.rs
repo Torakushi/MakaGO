@@ -1,6 +1,7 @@
 // no arg: crawl + local. "local": local only. "crawl": crawl only.
 // "translate <lang>": fill the translations table for that language.
 // "fix <lang>": the repair rules alone (translate already runs them).
+// "lint <lang>": the guards replayed over the stored rows, read-only.
 // "export-pack <lang>": one language as a release pack file.
 // "vendor": the apk db, embedded languages only.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -18,6 +19,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .nth(2)
                 .ok_or("usage: ogs-seed fix <lang>")?;
             ogs_seed::run_fix(&lang)
+        }
+        Some("lint") => {
+            let lang = std::env::args()
+                .nth(2)
+                .ok_or("usage: ogs-seed lint <lang>")?;
+            ogs_seed::run_lint(&lang)
         }
         Some("export-pack") => {
             let lang = std::env::args()

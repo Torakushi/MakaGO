@@ -9,6 +9,7 @@ missing.
 ollama pull translategemma:27b
 cargo run --release -- translate fr     # or ja
 cargo run --release -- fix fr           # repair rules alone, translate runs them too
+cargo run --release -- lint fr          # guards replayed over the stored rows, read-only
 ```
 
 ## The files
@@ -19,6 +20,7 @@ cargo run --release -- fix fr           # repair rules alone, translate runs the
 | `ollama.rs` | the prompt, the request, parsing the numbered answer |
 | `models.rs` | `Lang`: language name, markers, example batch, register |
 | `guard.rs` | refuses a bad answer, one function per reason |
+| `lint.rs` | the guards replayed over the stored table, read-only |
 | `norm.rs` | cleans the html and hashes the text |
 | `fix/` | repair rules per language, `fr.rs` and `en.rs` |
 | `store.rs` | source texts, schema, insert |
@@ -134,6 +136,19 @@ The functions next to the lists are worth more than the lists: they read the
 source to decide. The code letter is copied from it, `级` without `段` is kyu, `Ч` is
 Black. Any translator can get those wrong.
 
+**When to write a rule at all.** Only when the wrong outputs are a short fixed
+list and the source can gate them, like `tsuke()`: the model always writes
+attachement / attacher / attachant, so about twenty regex cover it. When the
+model paraphrases instead, no rule. I measured it on nakade, on the ladder and
+on `симари`, and each time the rule reached a third of the rows or broke as many
+as it fixed. A family half fixed reads worse than one wrong everywhere. A bad
+row costs nothing: delete it, the next run redoes it.
+
+`fix` prints how many rows each rule rewrote. Watch the jumps: a rule that
+goes from a few hits to hundreds is a new model habit or a rule too wide, and
+the unit tests see neither. `lint <lang>` replays the guards over the stored
+rows, so what an older run let in (a vous row, a lost url) shows up without
+rereading the table.
 ## Adding a language
 
 One `Lang` variant in `models.rs`. The compiler then asks for the rest: code,

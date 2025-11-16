@@ -1,5 +1,6 @@
 pub mod fix;
 mod guard;
+pub mod lint;
 mod models;
 mod norm;
 pub mod pack;
@@ -15,8 +16,8 @@ use std::time::{Duration, Instant};
 use rusqlite::Connection;
 
 use crate::translate::guard::{
-    echoes_the_example, in_target_language, lost_invariants, nothing_to_translate,
-    wrong_language, wrong_register,
+    echoes_the_example, in_target_language, lost_invariants, lost_term,
+    nothing_to_translate, wrong_language, wrong_register,
 };
 pub use crate::translate::models::Lang;
 
@@ -240,6 +241,8 @@ fn pair(
             Some("echoed the example")
         } else if lost_invariants(text, translation) {
             Some("lost a url or a coordinate")
+        } else if lost_term(lang, text, translation) {
+            Some("lost a go term")
         } else {
             None
         };

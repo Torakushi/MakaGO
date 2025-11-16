@@ -1,3 +1,7 @@
+use std::sync::LazyLock;
+
+use regex::Regex;
+
 use super::models::{
     ENGLISH, FR_NOT_A_VERB, FR_POLITE, GO_TERMS, Lang, Markers,
 };
@@ -51,6 +55,29 @@ fn shared_words(one: &[String], other: &[String]) -> usize {
     }
     let shared = other.iter().filter(|w| one.contains(w)).count();
     shared * 100 / one.len().max(other.len())
+}
+
+// a term the source names must survive. Without this the nakade and the
+// magari came back flattened
+static TERMS: LazyLock<Vec<(Regex, &'static [&'static str])>> = LazyLock::new(|| {
+    [
+        (r"[0-9０-９一二三四五六]目(中手|ナカデ)", &["nakade"] as &[&str]),
+        (r"隅の(マガリ|曲がり)四目", &["bent four", "quatre courbé"]),
+        (r"征子|축으로", &["ladder", "échelle"]),
+    ]
+    .into_iter()
+    .map(|(pattern, words)| (Regex::new(pattern).unwrap(), words))
+    .collect()
+});
+
+pub fn lost_term(lang: Lang, source: &str, answer: &str) -> bool {
+    if lang == Lang::Ja {
+        return false;
+    }
+    let lower = answer.to_lowercase();
+    TERMS
+        .iter()
+        .any(|(marker, words)| marker.is_match(source) && !words.iter().any(|w| lower.contains(w)))
 }
 
 // a url or a coordinate never translates. All of them gone, wrong text
@@ -293,6 +320,24 @@ mod tests {
             "Play tenuki, the stones are safe",
             "Joue tenuki, les pierres sont sauves"
         ));
+    }
+
+    #[test]
+    fn a_named_term_must_survive() {
+        assert!(lost_term(Lang::Fr, "３目ナカデで２眼作れません",
+                          "Avec ce coup au centre, impossible de faire deux yeux."));
+        assert!(!lost_term(Lang::Fr, "３目ナカデで２眼作れません",
+                           "Avec un nakade de 3 points, impossible de faire deux yeux."));
+        assert!(lost_term(Lang::En, "隅のマガリ四目になり黒死",
+                          "It becomes a four-space bend and Black dies."));
+        assert!(!lost_term(Lang::En, "隅のマガリ四目になり黒死",
+                           "It becomes bent four in the corner and Black dies."));
+        assert!(lost_term(Lang::En, "这样就叫征子！", "This is called a ko!"));
+        assert!(!lost_term(Lang::En, "这样就叫征子！", "This is called a ladder!"));
+        // a source without those terms never triggers
+        assert!(!lost_term(Lang::Fr, "Black to live.", "Noir doit vivre."));
+        // the japanese run keeps its own words
+        assert!(!lost_term(Lang::Ja, "３目ナカデ", "３目ナカデ"));
     }
 
     #[test]

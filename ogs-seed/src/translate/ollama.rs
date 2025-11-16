@@ -54,6 +54,10 @@ Translation rules:
   attachement, coup d'insertion, ramper, serrer.
 - The rest of the english go slang is normal text, translate it: ladder, net,
   liberties, star point, eye shape, endgame, capturing race.
+- CJK terms name go concepts, never translate them word by word: N目ナカデ and
+  N目中手 are an N-point nakade, 隅のマガリ四目 is bent four in the corner,
+  欠け眼 is a false eye, 征子 and 축 are a ladder, 門吃 and 门吃 and 장문 are
+  a net, 押す手なし means no pushing move. The N count stays in points.
 - When the text talks to the reader, keep the register given after these rules.
 - Japanese, chinese and korean items ARE translated like any other: only the
   go terms above stay untouched.";

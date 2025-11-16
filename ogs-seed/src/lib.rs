@@ -187,6 +187,13 @@ pub fn run_fix(lang: &str) -> Result<(), Box<dyn std::error::Error>> {
     translate::fix::run(&mut conn, translate::Lang::from_str(lang)?)
 }
 
+// the guards replayed over the stored rows, read-only
+pub fn run_lint(lang: &str) -> Result<(), Box<dyn std::error::Error>> {
+    use std::str::FromStr;
+    let conn = db::open(DB_NAME)?;
+    translate::lint::run(&conn, translate::Lang::from_str(lang)?)
+}
+
 // exports one language as a gz pack for the release
 pub fn run_export_pack(lang: &str) -> Result<(), Box<dyn std::error::Error>> {
     translate::pack::export(DB_NAME, lang)

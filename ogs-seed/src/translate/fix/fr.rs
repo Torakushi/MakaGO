@@ -1,4 +1,6 @@
 // repair rules for the fr rows
+use std::sync::LazyLock;
+
 use regex::Regex;
 
 // go terms are masculine in french
@@ -18,11 +20,12 @@ const ADJ: [(&str, &str); 6] = [
 
 // how I write go in french. Any model, any run
 static GLOSSARY: &[(&str, &str)] = &[
-        // headers: one label per field, colour letters are notation
-        (r"\bBLACK\b", "NOIR"),
-        (r"\bWHITE\b", "BLANC"),
+        // headers: one label per field, colour letters are notation.
+        // BLACK/WHITE only on a label, never alone in a sentence
+        (r"\bBLACK(\s?[A-ZÀ-Þ+\d ]{0,20}:)", "NOIR${1}"),
+        (r"\bWHITE(\s?[A-ZÀ-Þ+\d ]{0,20}:)", "BLANC${1}"),
         (
-            r"\b(?:RANKING|RANGEMENT|RANQUE|CLASSEMENT|GRADE|NIVEAU|RANK|RANG)(?:\s+D[EU])?\s+(NOIR|BLANC)\b",
+            r"\b(?:RANKING|CLASSEMENT|GRADE|NIVEAU|RANK|RANG)(?:\s+D[EU])?\s+(NOIR|BLANC)\b",
             "RANG ${1}",
         ),
         (r"\b(?:JEUX|GAMES)(\s*:)", "PARTIES${1}"),
@@ -79,12 +82,6 @@ static GLOSSARY: &[(&str, &str)] = &[
         (r"\bœil factice\b", "faux œil"),
         (r"\boeil factice\b", "faux oeil"),
         (r"\byeux factices\b", "faux yeux"),
-        (r"\bl['’]œil illusoire\b", "le faux œil"),
-        (r"\bœil illusoire\b", "faux œil"),
-        (r"\bœil ouvert\b", "faux œil"),
-        (r"\bfausses ouvertures\b", "faux yeux"),
-        (r"\b([Ff])aux point vital\b", "${1}aux œil"),
-        (r"\bfalsifier l['’](œil|oeil)\b", "fausser l'${1}"),
         // eyespace
         (r"\bespaces? oculaires?\b", "espace des yeux"),
         (r"\bespace d['’]œil\b", "espace des yeux"),
@@ -93,12 +90,6 @@ static GLOSSARY: &[(&str, &str)] = &[
         (r"\b([Bb])ent [Ff]our\b", "quatre courbé"),
         (r"\bquatre pliés?\b", "quatre courbé"),
         (r"\b(un|le) pli de quatre\b", "${1} quatre courbé"),
-        (r"\bquart plié\b", "quatre courbé"),
-        (r"\b4 plié\b", "quatre courbé"),
-        (r"\b4 en forme de coude\b", "quatre courbé"),
-        (r"\bquatre en forme de coude\b", "quatre courbé"),
-        (r"\bforme pliée de quatre\b", "quatre courbé"),
-        (r"\bquatre en angle courbé\b", "quatre courbé"),
         (r"\bconnexion (?:en|de) bamboo\b", "joint de bambou"),
         (r"\bconnexion (?:en|de) bambou\b", "joint de bambou"),
         (r"\bjonction en bambou\b", "joint de bambou"),
@@ -116,19 +107,9 @@ static GLOSSARY: &[(&str, &str)] = &[
         (r"\b([Uu])ne petite enceinte\b", "${1}n petit shimari"),
         (r"\bune enceinte\b", "un shimari"),
         (r"\benceintes?\b", "shimari"),
-        (r"\bshima\b", "shimari"),
-        (r"\bsimari\b", "shimari"),
-        (r"\bshimarés\b", "shimari"),
-        (r"\bshimaari\b", "shimari"),
-        (r"\bogaima\b", "ogeima"),
-        (r"\buttegae shi\b", "uttegaeshi"),
-        (r"\butte gaeshi\b", "uttegaeshi"),
         (r"\bpoteau en acier\b", "pilier de fer"),
         (r"\b([Ll])a toile\b([^\n]{0,40}(?:captur|pierre|filet|Blanc|Noir))", "${1}e filet${2}"),
         (r"\btoile(s?)\b([^\n]{0,40}(?:captur|pierre|filet|Blanc|Noir))", "filet${1}${2}"),
-        (r#"\bles "nets"\b"#, "les filets"),
-        (r"\bnet brisant le bambou\b", "filet brisant le bambou"),
-        (r"\bfaire une net\b", "faire un filet"),
         (r"\béchiquier\b", "plateau"),
         // move is coup
         (r"\b([LlCc]e|[UuDd]n|[Cc]et|[Cc]haque|[Pp]remier|[Dd]ernier) mouvement\b", "${1} coup"),
@@ -148,6 +129,29 @@ static GLOSSARY: &[(&str, &str)] = &[
 // slips of translategemma:27b, not rules
 // Other model, other slips: delete this list
 static MODEL_SLIPS: &[(&str, &str)] = &[
+    (r"\b(?:RANGEMENT|RANQUE)(?:\s+D[EU])?\s+(NOIR|BLANC)\b", "RANG ${1}"),
+    (r"\bl['’]œil illusoire\b", "le faux œil"),
+    (r"\bœil illusoire\b", "faux œil"),
+    (r"\bœil ouvert\b", "faux œil"),
+    (r"\bfausses ouvertures\b", "faux yeux"),
+    (r"\b([Ff])aux point vital\b", "${1}aux œil"),
+    (r"\bfalsifier l['’](œil|oeil)\b", "fausser l'${1}"),
+    (r"\bquart plié\b", "quatre courbé"),
+    (r"\b4 plié\b", "quatre courbé"),
+    (r"\b4 en forme de coude\b", "quatre courbé"),
+    (r"\bquatre en forme de coude\b", "quatre courbé"),
+    (r"\bforme pliée de quatre\b", "quatre courbé"),
+    (r"\bquatre en angle courbé\b", "quatre courbé"),
+    (r"\bshima\b", "shimari"),
+    (r"\bsimari\b", "shimari"),
+    (r"\bshimarés\b", "shimari"),
+    (r"\bshimaari\b", "shimari"),
+    (r"\bogaima\b", "ogeima"),
+    (r"\buttegae shi\b", "uttegaeshi"),
+    (r"\butte gaeshi\b", "uttegaeshi"),
+    (r#"\bles "nets"\b"#, "les filets"),
+    (r"\bnet brisant le bambou\b", "filet brisant le bambou"),
+    (r"\bfaire une net\b", "faire un filet"),
     (r"\bagrandant\b", "agrandissant"),
     (r"\bélargant\b", "élargissant"),
     (r"\belargant\b", "elargissant"),
@@ -200,18 +204,26 @@ pub fn rules() -> Vec<(Regex, String)> {
     rules
 }
 
-// rules() is built once by the caller, the rows are many
+// named so fix can count them
+pub const FUNCTIONS: &[(&str, super::Pass)] = &[
+    ("un net", |_, text| un_net(text)),
+    ("task line", instruction),
+    ("tsuke", tsuke),
+    ("code letters", code_letters),
+    ("credit letters", credit_letters),
+    ("killing eyes", killing_eyes),
+    ("from source", from_source),
+    ("russian colours", |source, text| {
+        super::russian_colours(source, text, "Noir", "Blanc")
+    }),
+    ("colours", |_, text| colours(text)),
+    // last: it repairs the articles the swaps above leave behind
+    ("elision", |_, text| elision(text)),
+];
+
+#[cfg(test)]
 pub fn apply(rules: &[(Regex, String)], source: &str, text: &str) -> String {
-    let mut new = text.to_string();
-    for (pattern, repl) in rules {
-        new = pattern.replace_all(&new, repl.as_str()).into_owned();
-    }
-    new = un_net(&new);
-    new = instruction(source, &new);
-    new = tsuke(source, &new);
-    new = code_letters(source, &new);
-    new = killing_eyes(source, &new);
-    colours(&new)
+    super::apply(rules, FUNCTIONS, source, text, &mut Vec::new())
 }
 
 // "Black to live" is a task, "Noir vit" reads as the answer. The source
@@ -229,42 +241,49 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("capture", "capture", "capturer"),
 ];
 
+// the task in the source, then the statement in the answer, then the fix
+static TASK_RULES: LazyLock<Vec<(Regex, Regex, String)>> = LazyLock::new(|| {
+    TASKS
+        .iter()
+        .map(|(english, present, infinitive)| {
+            (
+                Regex::new(&format!(
+                    r"(?i)\b(?:black|white)\s+(?:first\s+)?to\s+{english}\b"
+                ))
+                .unwrap(),
+                // only where the task line sits: at the start of a line, or
+                // right after a heading mark or a colon. Mid sentence it is a
+                // subordinate clause ("si Noir joue à B"), which must not
+                // change
+                Regex::new(&format!(
+                    r"(?m)(^|[#*\s]*[:>]\s*)((?:[Ll]e )?(?:Noir|Blanc|noir|blanc))\s+{present}\b"
+                ))
+                .unwrap(),
+                format!("${{1}}${{2}} doit {infinitive}"),
+            )
+        })
+        .collect()
+});
+
 fn instruction(source: &str, text: &str) -> String {
     let mut fixed = text.to_string();
-    for (english, present, infinitive) in TASKS {
-        let asked = Regex::new(&format!(
-            r"(?i)\b(?:black|white)\s+(?:first\s+)?to\s+{english}\b"
-        ))
-        .unwrap();
+    for (asked, said, doit) in TASK_RULES.iter() {
         if !asked.is_match(source) {
             continue;
         }
-        // only where the task line sits: at the start of a line, or right
-        // after a heading mark or a colon. Mid sentence it is a subordinate
-        // clause ("si Noir joue à B"), which must not change
-        let said = Regex::new(&format!(
-            r"(?m)(^|[#*\s]*[:>]\s*)((?:[Ll]e )?(?:Noir|Blanc|noir|blanc))\s+{present}\b"
-        ))
-        .unwrap();
-        fixed = said
-            .replace_all(&fixed, format!("${{1}}${{2}} doit {infinitive}"))
-            .into_owned();
+        fixed = said.replace_all(&fixed, doit.as_str()).into_owned();
     }
     fixed
 }
 
 // the model writes tsuke for "attaches", but not for "attachment" or
 // "attaching": there it just writes attachement, attachant
-fn tsuke(source: &str, text: &str) -> String {
-    if !Regex::new(r"(?i)\battach(es|ed|ing|ment|ments|s)?\b").unwrap().is_match(source) {
-        return text.to_string();
-    }
-    outside_urls(text, tsuke_words)
-}
+static TSUKE_IN_SOURCE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\battach(es|ed|ing|ment|ments|s)?\b").unwrap());
 
 // nouns first, the verb rules would eat their article
-fn tsuke_words(part: &str) -> String {
-    let swaps = [
+static TSUKE_SWAPS: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
+    [
         (r"\bà l'attachements?\b", "au tsuke"),
         (r"\bde l'attachements?\b", "du tsuke"),
         (r"\b([Ll])'attachements?\b", "${1}e tsuke"),
@@ -289,18 +308,141 @@ fn tsuke_words(part: &str) -> String {
         // same words starting a sentence, they keep the capital
         (r"\bAttachements?\b", "Tsuke"),
         (r"\bAttachment\b", "Tsuke"),
-    ];
+    ]
+    .into_iter()
+    .map(|(pattern, repl)| (Regex::new(pattern).expect(pattern), repl))
+    .collect()
+});
+
+fn tsuke(source: &str, text: &str) -> String {
+    if !TSUKE_IN_SOURCE.is_match(source) {
+        return text.to_string();
+    }
+    outside_urls(text, tsuke_words)
+}
+
+fn tsuke_words(part: &str) -> String {
     let mut fixed = part.to_string();
-    for (pattern, repl) in swaps {
-        fixed = Regex::new(pattern).unwrap().replace_all(&fixed, repl).into_owned();
+    for (pattern, repl) in TSUKE_SWAPS.iter() {
+        fixed = pattern.replace_all(&fixed, *repl).into_owned();
+    }
+    fixed
+}
+
+// the source names the thing, so the french word is not a guess
+const FROM_SOURCE: &[(&str, &[(&str, &str)])] = &[
+    ("Making Life", &[(
+        r"Section (\d+) - (?:Créer la vie|Création de vie|Création de la vie|Créer une vie|Créer de la vie|Se faire la vie|Créer une forme vivante|Créer un territoire vivant|Créer un groupe vivant|Se créer une base|Créer une base|Faire la vie|Se faire vivre|Faire vivre un groupe|Faire vivre des groupes)",
+        "Section ${1} - Faire vivre",
+    )]),
+    ("Destroying Eyes", &[(r"Destruction des yeux", "Détruire les yeux")]),
+    ("Killing Eyes", &[
+        (r"Les yeux qui tuent", "Tuer les yeux"),
+        (r"Tuer les yeux tueurs", "Tuer les yeux"),
+        (r"Killing Eyes", "Tuer les yeux"),
+    ]),
+    (r"Failure \d", &[(r"\b(?:Erreur|Défaite|Problème|Échec au lancer) (\d+)\.", "Échec ${1}.")]),
+    (r"Black's move\s*$", &[
+        (r"\bAu tour des Noirs de jouer\b", "Le coup de Noir"),
+        (r"\bMouvement de Noir\b", "Le coup de Noir"),
+        (r"\bLe coup de noir\b", "Le coup de Noir"),
+    ]),
+    // marked with a triangle, not triangle-shaped. Longest forms first
+    (r"(?i)triangl", &[
+        (r"\b([Pp])ierres(( blanches| noires)?) (?:triangulaires|triangulées) marquées\b", "${1}ierres${2} marquées d'un triangle"),
+        (r"\b([Pp])ierre(( blanche| noire)?) (?:triangulaire|triangulée) marquée\b", "${1}ierre${2} marquée d'un triangle"),
+        (r"\b([Pp])ierres(( blanches| noires)?) (?:triangulaires|triangulées)\b", "${1}ierres${2} marquées d'un triangle"),
+        (r"\b([Pp])ierre(( blanche| noire)?) (?:triangulaire|triangulée)\b", "${1}ierre${2} marquée d'un triangle"),
+        (r"\bpositions (?:triangulées|triangulaires)\b", "positions marquées d'un triangle"),
+        (r"\bposition (?:triangulée|triangulaire)\b", "position marquée d'un triangle"),
+        (r"\bpoint (?:triangulaire|triangulé)\b", "point marqué d'un triangle"),
+        (r"\bcoup (?:triangulaire|triangulé)\b", "coup marqué d'un triangle"),
+    ]),
+    // no "groupe carré": a square-shaped group really is one
+    (r"(?i)squared?", &[
+        (r"\bpierres carrées\b", "pierres marquées d'un carré"),
+        (r"\blibertés carrées\b", "libertés marquées d'un carré"),
+    ]),
+    (r"(?i)\bgame\b", &[
+        (r"\bjeu (\d+)\b", "partie ${1}"),
+        (r"\bfin du jeu\b", "fin de la partie"),
+        (r"\b([Ll])e jeu est terminé\b", "${1}a partie est terminée"),
+    ]),
+    // a nakade is counted in points
+    (r"[0-9０-９一二三四五六]目(中手|ナカデ)", &[(
+        r"\bnakade (?:à|de|en|des|avec) (\d+|un|deux|trois|quatre|cinq|six) (?:yeux|œil|oeil|espaces?|mailles?|pierres?|cases?)",
+        "nakade de ${1} points",
+    )]),
+    (r"隅の(マガリ|曲がり)四目", &[
+        (r"magari (?:à |de |en )?quatre (?:yeux|points)(?: dans le coin)?", "quatre courbé dans le coin"),
+        (r"hane (?:de |en )quatre points dans le coin", "quatre courbé dans le coin"),
+    ]),
+    // the korean life-and-death labels, whole row each time, like in en.rs
+    (r"^흑선백사$", &[(r"(?s)^.*$", "Noir joue, Blanc meurt.")]),
+    (r"^백선흑사$", &[(r"(?s)^.*$", "Blanc joue, Noir meurt.")]),
+    (r"^흑선활$", &[(r"(?s)^.*$", "Noir joue et vit.")]),
+    (r"^흑선패$", &[(r"(?s)^.*$", "Noir joue, ko.")]),
+    (r"^백선패$", &[(r"(?s)^.*$", "Blanc joue, ko.")]),
+];
+
+type Swaps = Vec<(Regex, &'static str)>;
+
+static FROM_SOURCE_RULES: LazyLock<Vec<(Regex, Swaps)>> = LazyLock::new(|| {
+    FROM_SOURCE
+        .iter()
+        .map(|(marker, swaps)| {
+            (
+                Regex::new(marker).unwrap(),
+                swaps
+                    .iter()
+                    .map(|(pattern, repl)| (Regex::new(pattern).expect(pattern), *repl))
+                    .collect(),
+            )
+        })
+        .collect()
+});
+
+fn from_source(source: &str, text: &str) -> String {
+    let mut fixed = text.to_string();
+    for (marker, swaps) in FROM_SOURCE_RULES.iter() {
+        if !marker.is_match(source) {
+            continue;
+        }
+        for (pattern, repl) in swaps {
+            fixed = pattern.replace_all(&fixed, *repl).into_owned();
+        }
+    }
+    fixed
+}
+
+// the swaps above leave the elided article behind, "l'échiquier" gave "l'plateau"
+const OURS: &str = "plateau|tsuke|shimari|filet|cavalier|joint";
+
+static ELISION: LazyLock<Vec<(Regex, String)>> = LazyLock::new(|| {
+    [
+        (format!(r"\b([Ll])['’](\s*«\s*)?({OURS})\b"), "${1}e ${2}${3}"),
+        (format!(r"\bd['’]({OURS})\b"), "de ${1}"),
+        (format!(r"\bà le ({OURS})\b"), "au ${1}"),
+        (format!(r"\bde le ({OURS})\b"), "du ${1}"),
+    ]
+    .into_iter()
+    .map(|(pattern, repl)| (Regex::new(&pattern).expect(&pattern), repl.to_string()))
+    .collect()
+});
+
+fn elision(text: &str) -> String {
+    let mut fixed = text.to_string();
+    for (pattern, repl) in ELISION.iter() {
+        fixed = pattern.replace_all(&fixed, repl.as_str()).into_owned();
     }
     fixed
 }
 
 // "un net" becomes "un filet", but "un net." ends an english sentence
+static UN_NET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bun net\b(.?)").unwrap());
+
 fn un_net(text: &str) -> String {
-    let re = Regex::new(r"\bun net\b(.?)").unwrap();
-    re.replace_all(text, |caps: &regex::Captures| {
+    UN_NET.replace_all(text, |caps: &regex::Captures| {
         if &caps[1] == "." {
             caps[0].to_string()
         } else {
@@ -311,8 +453,11 @@ fn un_net(text: &str) -> String {
 }
 
 // the model flips W and B in result codes, take the letters from the source
+static RESULT_CODE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\b([WB])(\s?\+\s?)([RT]|\d+\.?\d*)").unwrap());
+
 fn code_letters(source: &str, text: &str) -> String {
-    let code = Regex::new(r"\b([WB])(\s?\+\s?)([RT]|\d+\.?\d*)").unwrap();
+    let code = &*RESULT_CODE;
 
     let mut want: Vec<String> = Vec::new();
     for caps in code.captures_iter(source) {
@@ -340,24 +485,57 @@ fn code_letters(source: &str, text: &str) -> String {
     fixed
 }
 
+// "Takagawa (w) vs Shimamura (b)": the letter says who had white, the model
+// flips them. Recopied from the source, like the result codes
+static CREDIT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"([A-Z][\w.'-]+(?: [\w.'-]+){0,3})\s*\(([wb])\)").unwrap());
+
+fn credit_letters(source: &str, text: &str) -> String {
+    let mut fixed = text.to_string();
+    for caps in CREDIT.captures_iter(source) {
+        let (name, letter) = (&caps[1], &caps[2]);
+        let wrong = if letter == "w" { "b" } else { "w" };
+        let pattern = format!(r"{}\s*\({wrong}\)", regex::escape(name));
+        let re = Regex::new(&pattern).unwrap();
+        fixed = re.replace_all(&fixed, format!("{name} ({letter})")).into_owned();
+    }
+    fixed
+}
+
 // a "Killing Eyes" section is about killing, not making eyes
+static MAKING_EYES: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)\b(?:Cré(?:ation|er)|Faire|Former|Formation|Compter|Comptage)[^\n]{0,12}(?:d[eu']s? ?|les )?(?:yeux|œil|oeil)",
+    )
+    .unwrap()
+});
+
 fn killing_eyes(source: &str, text: &str) -> String {
     if !source.to_lowercase().contains("killing eyes") {
         return text.to_string();
     }
-    let making = Regex::new(
-        r"(?i)\b(?:Cré(?:ation|er)|Faire|Former|Formation|Compter|Comptage)[^\n]{0,12}(?:d[eu']s? ?|les )?(?:yeux|œil|oeil)",
-    )
-    .unwrap();
-    making.replace_all(text, "Tuer les yeux").into_owned()
+    MAKING_EYES.replace_all(text, "Tuer les yeux").into_owned()
 }
 
 // english colour words in a french row. Urls stay as they are
+static ENGLISH_WORDS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)\b(the|is|are|and|with|this|that|you|your|of|to|not|but|if|it|will)\b")
+        .unwrap()
+});
+static FRENCH_WORDS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)\b(le|la|les|un|une|des|du|de|est|et|ne|pas|avec|dans|pour|sur|que|qui|joue|tu|ton)\b")
+        .unwrap()
+});
+static COLOUR_WORDS: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
+    [("Black", "Noir"), ("White", "Blanc"), ("black", "noir"), ("white", "blanc")]
+        .into_iter()
+        .map(|(from, to)| (Regex::new(&format!(r"\b{from}\b")).unwrap(), to))
+        .collect()
+});
+
 fn colours(text: &str) -> String {
-    let english = Regex::new(r"(?i)\b(the|is|are|and|with|this|that|you|your|of|to|not|but|if|it|will)\b").unwrap();
-    let french = Regex::new(r"(?i)\b(le|la|les|un|une|des|du|de|est|et|ne|pas|avec|dans|pour|sur|que|qui|joue|tu|ton)\b").unwrap();
     // skip english rows, the guard handles them
-    if english.find_iter(text).count() > 2 || !french.is_match(text) {
+    if ENGLISH_WORDS.find_iter(text).count() > 2 || !FRENCH_WORDS.is_match(text) {
         return text.to_string();
     }
 
@@ -365,11 +543,12 @@ fn colours(text: &str) -> String {
 }
 
 // a url is data: "gomagic.org/lessons/attaching-is-bad" must survive
+static URL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https?://\S+").unwrap());
+
 fn outside_urls(text: &str, rewrite: fn(&str) -> String) -> String {
-    let url = Regex::new(r"https?://\S+").unwrap();
     let mut out = String::new();
     let mut last = 0;
-    for found in url.find_iter(text) {
+    for found in URL.find_iter(text) {
         out.push_str(&rewrite(&text[last..found.start()]));
         out.push_str(found.as_str());
         last = found.end();
@@ -380,9 +559,8 @@ fn outside_urls(text: &str, rewrite: fn(&str) -> String) -> String {
 
 fn colour_words(part: &str) -> String {
     let mut done = part.to_string();
-    for (from, to) in [("Black", "Noir"), ("White", "Blanc"), ("black", "noir"), ("white", "blanc")] {
-        let re = Regex::new(&format!(r"\b{from}\b")).unwrap();
-        done = re.replace_all(&done, to).into_owned();
+    for (pattern, to) in COLOUR_WORDS.iter() {
+        done = pattern.replace_all(&done, *to).into_owned();
     }
     done
 }
@@ -409,6 +587,18 @@ mod tests {
         assert_eq!(apply("PLACE : Japon"), "LIEU : Japon");
         assert_eq!(apply("NOIR A GAGNE : 44 %"), "NOIR A GAGNÉ : 44 %");
         assert_eq!(apply("RANG NOIR : 6k"), "RANG NOIR : 6k");
+        assert_eq!(apply("RANQUE NOIR : 6k"), "RANG NOIR : 6k");
+    }
+
+    #[test]
+    fn english_colours_change_on_a_header_only() {
+        // a label still feeds the header rules
+        assert_eq!(apply("RANK BLACK : 6k"), "RANG NOIR : 6k");
+        assert_eq!(apply("WHITE RANK: 2d"), "BLANC RANK: 2d");
+        assert_eq!(apply("BLACK WINS : 44 %"), "NOIR WINS : 44 %");
+        // the bare word is left alone, the guard drops english rows
+        assert_eq!(apply("BLACK TO PLAY"), "BLACK TO PLAY");
+        assert_eq!(apply("BLACK is dead: see A"), "BLACK is dead: see A");
     }
 
     #[test]
@@ -439,6 +629,116 @@ mod tests {
         assert_eq!(apply("la joseki"), "le joseki");
         assert_eq!(apply("une belle tesuji"), "un beau tesuji");
         assert_eq!(apply("Une bonne hane"), "Un bon hane");
+    }
+
+    #[test]
+    fn recurring_headers_get_one_rendering() {
+        assert_eq!(
+            apply_with("Section 1 - Making Life. 117 problems.",
+                       "Section 1 - Création de vie. 117 problèmes."),
+            "Section 1 - Faire vivre. 117 problèmes."
+        );
+        assert_eq!(
+            apply_with("Section 1 - Making Life.", "Section 1 - Se créer une base."),
+            "Section 1 - Faire vivre."
+        );
+        assert_eq!(apply_with("Failure 4. Ko", "Problème 4. Ko"), "Échec 4. Ko");
+        assert_eq!(apply_with("Section 3 - Killing Eyes", "Section 3 - Les yeux qui tuent"),
+                   "Section 3 - Tuer les yeux");
+        // no marker in the source, nothing moves
+        assert_eq!(apply_with("Problem 4. Ko", "Problème 4. Ko"), "Problème 4. Ko");
+    }
+
+    #[test]
+    fn russian_colour_letters_come_back_in_french() {
+        assert_eq!(
+            apply_with("Ход Ч.1 — критический пункт", "Le coup C.1 est le point critique"),
+            "Le coup Noir 1 est le point critique"
+        );
+        assert_eq!(
+            apply_with("Ч.1 предотвращает атаку Б.А", "C.1 empêche l'attaque en B.A"),
+            "Noir 1 empêche l'attaque en Blanc A"
+        );
+        // no marker in the source: B2 stays a coordinate
+        assert_eq!(apply_with("Black plays B2", "Noir joue en B2"), "Noir joue en B2");
+    }
+
+    #[test]
+    fn marked_stones_are_not_triangle_shaped() {
+        assert_eq!(
+            apply_with("the two triangled White stones", "les deux pierres blanches triangulaires"),
+            "les deux pierres blanches marquées d'un triangle"
+        );
+        assert_eq!(
+            apply_with("The triangled position", "La position triangulée"),
+            "La position marquée d'un triangle"
+        );
+        assert_eq!(
+            apply_with("after the square liberties are filled", "après que les libertés carrées"),
+            "après que les libertés marquées d'un carré"
+        );
+        assert_eq!(
+            apply_with("the triangle marked stone", "la pierre triangulaire marquée"),
+            "la pierre marquée d'un triangle"
+        );
+        assert_eq!(
+            apply_with("an empty triangle is bad shape", "un triangle vide est une mauvaise forme"),
+            "un triangle vide est une mauvaise forme"
+        );
+        assert_eq!(
+            apply_with("White's square-shaped group looks alive", "le groupe carré de Blanc semble vivant"),
+            "le groupe carré de Blanc semble vivant"
+        );
+    }
+
+    #[test]
+    fn a_played_game_is_une_partie() {
+        assert_eq!(apply_with("vs AlphaGo Master, game 11", "contre AlphaGo Master, jeu 11"),
+                   "contre AlphaGo Master, partie 11");
+        assert_eq!(apply_with("This is the end of the game.", "Ceci est la fin du jeu."),
+                   "Ceci est la fin de la partie.");
+        // "jeu" without a game in the source is left alone
+        assert_eq!(apply_with("White's play is solid", "Le jeu de Blanc est solide"),
+                   "Le jeu de Blanc est solide");
+    }
+
+    #[test]
+    fn a_nakade_is_counted_in_points() {
+        assert_eq!(
+            apply_with("４目ナカデになり２眼作れません", "Cela crée un nakade de 4 yeux."),
+            "Cela crée un nakade de 4 points."
+        );
+        assert_eq!(
+            apply_with("３目中手で２眼作れません", "Impossible avec un nakade à 3 cases."),
+            "Impossible avec un nakade de 3 points."
+        );
+        // an english source talking points is already right
+        assert_eq!(
+            apply_with("a three-point nakade", "un nakade de trois points"),
+            "un nakade de trois points"
+        );
+        assert_eq!(
+            apply_with("隅のマガリ四目になり黒死", "Échec avec magari quatre yeux dans le coin"),
+            "Échec avec quatre courbé dans le coin"
+        );
+        assert_eq!(
+            apply_with("隅のマガリ四目で白死", "un magari de quatre points dans le coin"),
+            "un quatre courbé dans le coin"
+        );
+    }
+
+    #[test]
+    fn the_article_follows_the_word_we_put_in() {
+        // the rule replaces the word, the elided article has to go with it
+        assert_eq!(apply("un coup sur l'échiquier"), "un coup sur le plateau");
+        assert_eq!(apply("le bord de l’échiquier"), "le bord du plateau");
+        assert_eq!(apply("en partant de l'enclos"), "en partant du shimari");
+        assert_eq!(apply_with("attachment", "Réponds à l’attachement"), "Réponds au tsuke");
+        assert_eq!(apply_with("attachment", "une dette sur l'« attachement »"),
+                   "une dette sur le « tsuke »");
+        // a word the rules did not put there keeps its elision
+        assert_eq!(apply("l'échelle de Noir"), "l'échelle de Noir");
+        assert_eq!(apply("l'aji reste"), "l'aji reste");
     }
 
     #[test]
@@ -531,6 +831,25 @@ mod tests {
             apply_with(src, "Voir https://gomagic.org/lessons/attachement-1 pour la suite"),
             "Voir https://gomagic.org/lessons/attachement-1 pour la suite"
         );
+    }
+
+    #[test]
+    fn credit_letters_follow_the_source() {
+        assert_eq!(
+            apply_with("Takagawa (w) vs. Shimamura (b)", "Takagawa (b) contre Shimamura (w)"),
+            "Takagawa (w) contre Shimamura (b)"
+        );
+        // already right, untouched
+        assert_eq!(
+            apply_with("Rin Kaiho (w) vs Kudo (b)", "Rin Kaiho (w) contre Kudo (b)"),
+            "Rin Kaiho (w) contre Kudo (b)"
+        );
+    }
+
+    #[test]
+    fn korean_labels_come_from_the_dictionary() {
+        assert_eq!(apply_with("흑선백사", "Heixianbaisha"), "Noir joue, Blanc meurt.");
+        assert_eq!(apply_with("백선패", "Blanc perd."), "Blanc joue, ko.");
     }
 
     #[test]

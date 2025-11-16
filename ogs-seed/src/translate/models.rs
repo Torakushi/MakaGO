@@ -60,7 +60,8 @@ pub const EXAMPLE: &str = "1|Capture the white stone\n\
     6|Try again! You can catch White in a ladder.\n\
     7|Black wins the capturing race by one liberty\n\
     8|White attaches at A, and the attachment is severe.\n\
-    9|Black throws in at 1, then bends at 3.";
+    9|Black throws in at 1, then bends at 3.\n\
+    10|外ダメが詰まると５目ナカデか隅のマガリ四目になり失敗";
 
 pub const ENGLISH: [&str; 21] = [
     " the ", " is ", " and ", " with ", " this ", " that ", " you ", " are ",
@@ -193,7 +194,8 @@ impl Lang {
                  6|Try again! You can catch White in a ladder.\n\
                  7|Black wins the capturing race by one liberty\n\
                  8|White attaches at A, and the attachment is severe.\n\
-                 9|Black throws in at 1, then bends at 3."
+                 9|Black throws in at 1, then bends at 3.\n\
+                 10|If the outside liberties are filled, it becomes a 5-point nakade or bent four in the corner and fails."
             }
             // tutoiement everywhere
             Lang::Fr => {
@@ -205,7 +207,8 @@ impl Lang {
                  6|Réessaie ! Tu peux capturer Blanc dans une échelle.\n\
                  7|Noir gagne le semeai d'une liberté\n\
                  8|Blanc joue tsuke en A, et ce tsuke est sévère.\n\
-                 9|Noir joue horikomi en 1, puis magari en 3."
+                 9|Noir joue horikomi en 1, puis magari en 3.\n\
+                 10|Si les libertés extérieures se remplissent, cela devient un nakade de 5 points ou un quatre courbé dans le coin et échoue."
             }
             Lang::Ja => {
                 "1|白石を取ります\n\
@@ -216,7 +219,8 @@ impl Lang {
                  6|もう一度どうぞ！シチョウで白を取れます。\n\
                  7|黒は一手差でセメアイに勝ちます\n\
                  8|白はAにツケ、そのツケは厳しいです。\n\
-                 9|黒は1にホウリコミ、次に3にマガリます。"
+                 9|黒は1にホウリコミ、次に3にマガリます。\n\
+                 10|外ダメが詰まると５目ナカデか隅のマガリ四目になり失敗"
             }
         }
     }

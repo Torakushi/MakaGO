@@ -1,0 +1,128 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'package:makago/data/puzzle_repository.dart';
+import 'package:makago/data/user_repository.dart';
+import 'package:makago/goban/goban_view.dart';
+import 'package:makago/main.dart';
+
+import 'fixtures/test_db.dart';
+
+void main() {
+  late PuzzleRepository repo;
+  late UserRepository user;
+
+  setUpAll(() async {
+    repo = PuzzleRepository(await openFixtureDb());
+  });
+
+  setUp(() async {
+    user = await UserRepository.open(
+      dbFactory: databaseFactoryFfi,
+      dbPath: inMemoryDatabasePath,
+    );
+  });
+
+  tearDown(() => user.db.close());
+
+  Future<void> settleReal(WidgetTester tester) async {
+    for (var i = 0; i < 5; i++) {
+      await tester
+          .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> pumpApp(WidgetTester tester, {bool onboarded = true}) async {
+    if (onboarded) await tester.runAsync(() => user.setRating(15));
+    await tester.pumpWidget(
+        MakaGoApp(repo: repo, user: user, onboarded: onboarded));
+    await settleReal(tester);
+  }
+
+  Future<void> openFirstPuzzle(WidgetTester tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining('2021vs'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining('No'));
+    await settleReal(tester);
+  }
+
+  Offset emptySpot(WidgetTester tester) {
+    final finder = find.byType(GobanView);
+    final view = tester.widget<GobanView>(finder);
+    final region = view.board.regionOfInterest();
+    final cols = region.right - region.left + 1;
+    final rows = region.bottom - region.top + 1;
+    final size = tester.getSize(finder);
+    final topLeft = tester.getTopLeft(finder);
+    final cell = min(size.width / cols, size.height / rows);
+    return Offset(
+      topLeft.dx + (size.width - cell * cols) / 2 + 0.5 * cell,
+      topLeft.dy + (size.height - cell * rows) / 2 + 0.5 * cell,
+    );
+  }
+
+  testWidgets('first launch shows the onboarding, picking a level lands home',
+      (tester) async {
+    await pumpApp(tester, onboarded: false);
+    expect(find.text('How strong are you at Go?'), findsOneWidget);
+
+    await tester.tap(find.text('Casual (15k)'));
+    await settleReal(tester);
+
+    expect(find.text('Quick Play'), findsOneWidget);
+    expect(find.text('~15k'), findsOneWidget);
+  });
+
+  testWidgets('home shows the rating and the two entries', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('~15k'), findsOneWidget);
+    expect(find.text('Quick Play'), findsOneWidget);
+    expect(find.text('Collections'), findsOneWidget);
+  });
+
+  testWidgets('browse down to a puzzle shows the goban', (tester) async {
+    await openFirstPuzzle(tester);
+    expect(find.byType(GobanView), findsOneWidget);
+    expect(find.text('White to play'), findsOneWidget);
+  });
+
+  testWidgets('solving in browse records progress without touching rating',
+      (tester) async {
+    await openFirstPuzzle(tester);
+
+    final target = emptySpot(tester);
+    await tester.tapAt(target);
+    await tester.pump();
+    await tester.tapAt(target);
+    await settleReal(tester);
+
+    expect(find.text('Solved!'), findsOneWidget);
+    final progress = await tester.runAsync(() => user.progressOf(19357));
+    expect(progress!.status, ProgressStatus.solved);
+    expect(await tester.runAsync(() => user.rating()), 15);
+  });
+
+  testWidgets('quick play plays a session puzzle and moves the rating',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+
+    expect(find.textContaining('1/10'), findsOneWidget);
+    expect(find.byType(GobanView), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await settleReal(tester);
+
+    expect(find.textContaining('Wrong'), findsOneWidget);
+    final rating = await tester.runAsync(() => user.rating());
+    expect(rating, lessThan(15));
+  });
+}

@@ -4,12 +4,21 @@ Tsumego on my phone, offline, no account, no ads: go life and death problems
 with the progress kept on the device. I wanted that and could not find it, so
 here it is.
 
-The app is not written yet. For now there is only the part that builds its
-puzzle database.
-
+- `app/`: the flutter app, goban painted by hand, puzzle engine on the OGS move
+  trees.
 - `ogs-seed/`: rust crawler that downloads the puzzles from online-go.com into
   a sqlite file.
-- `app/`: the flutter app, later.
+
+## Build
+
+```sh
+cd app
+flutter test
+flutter build apk --release --target-platform android-arm64
+```
+
+arm64 only. The apk carries the puzzle database, so the app works with the
+plane mode on.
 
 ## The crawl
 

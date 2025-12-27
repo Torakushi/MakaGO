@@ -1,0 +1,342 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../data/models.dart';
+import '../data/puzzle_repository.dart';
+import '../data/user_repository.dart';
+import '../domain/quick_play.dart';
+import '../domain/rating.dart';
+import '../engine/puzzle_engine.dart';
+import '../goban/goban_view.dart';
+import '../widgets/notes_panel.dart';
+
+const sessionLength = 10;
+
+enum _Phase { loading, playing, solved, failed, recap, empty }
+
+class QuickPlayScreen extends StatefulWidget {
+  final PuzzleRepository repo;
+  final UserRepository user;
+
+  const QuickPlayScreen({super.key, required this.repo, required this.user});
+
+  @override
+  State<QuickPlayScreen> createState() => _QuickPlayScreenState();
+}
+
+class _QuickPlayScreenState extends State<QuickPlayScreen> {
+  late final QuickPlayPicker _picker;
+
+  _Phase _phase = _Phase.loading;
+  Puzzle? _puzzle;
+  PuzzleEngine? _engine;
+  Point<int>? _lastMove;
+  Point<int>? _hintZone;
+  bool _hintUsed = false;
+  bool _firstAttempt = true;
+  bool _zoomed = true;
+
+  double _rating = 0;
+  double _sessionStartRating = 0;
+  double? _lastDelta;
+  int _played = 0;
+  int _solvedCount = 0;
+  final Set<int> _sessionIds = {};
+  final Set<int> _countedIds = {};
+  List<String> _notes = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _picker = QuickPlayPicker(puzzles: widget.repo, user: widget.user);
+    _startSession();
+  }
+
+  Future<void> _startSession() async {
+    _rating = (await widget.user.rating()) ?? 15;
+    _sessionStartRating = _rating;
+    _played = 0;
+    _solvedCount = 0;
+    _sessionIds.clear();
+    _countedIds.clear();
+    await _loadNext();
+  }
+
+  Future<void> _loadNext() async {
+    setState(() => _phase = _Phase.loading);
+    final summary = await _picker.next(_rating, excluded: _sessionIds);
+    if (!mounted) return;
+    if (summary == null) {
+      setState(() => _phase = _Phase.empty);
+      return;
+    }
+    final puzzle = await widget.repo.puzzle(summary.id);
+    final progress = await widget.user.progressOf(summary.id);
+    if (!mounted) return;
+    setState(() {
+      _puzzle = puzzle;
+      _engine = PuzzleEngine(
+        root: puzzle.root,
+        board: puzzle.board,
+        playerColor: puzzle.toPlay,
+      );
+      _sessionIds.add(puzzle.id);
+      _firstAttempt = (progress?.attempts ?? 0) == 0;
+      _hintUsed = false;
+      _hintZone = null;
+      _lastMove = null;
+      _lastDelta = null;
+      _notes = [];
+      _phase = _Phase.playing;
+    });
+  }
+
+  Future<void> _finish({required bool solved}) async {
+    if (_countedIds.add(_puzzle!.id)) {
+      _played += 1;
+      if (solved) _solvedCount += 1;
+    }
+    if (_firstAttempt && _puzzle!.rank != null) {
+      final updated = updatedRating(
+        _rating,
+        _puzzle!.rank!,
+        solved: solved,
+        hintUsed: _hintUsed,
+      );
+      _lastDelta = updated - _rating;
+      _rating = updated;
+      await widget.user.setRating(updated);
+    } else {
+      _lastDelta = null;
+    }
+    await widget.user.recordAttempt(_puzzle!.id, solved: solved);
+    if (!mounted) return;
+    setState(() => _phase = solved ? _Phase.solved : _Phase.failed);
+  }
+
+  void _onPlay(Point<int> p) {
+    final result = _engine!.play(p);
+    setState(() {
+      _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;
+      _notes = [..._notes, ...result.notes];
+    });
+    switch (result.outcome) {
+      case PlayOutcome.solved:
+        _finish(solved: true);
+      case PlayOutcome.wrong:
+        _finish(solved: false);
+      case PlayOutcome.advanced:
+        break;
+    }
+  }
+
+  void _hint() {
+    final moves = _engine!.solution();
+    if (moves.isEmpty) return;
+    setState(() {
+      _hintUsed = true;
+      _hintZone = moves.first.$1;
+    });
+  }
+
+  Future<void> _retry() async {
+    final puzzle = await widget.repo.puzzle(_puzzle!.id);
+    if (!mounted) return;
+    setState(() {
+      _puzzle = puzzle;
+      _engine = PuzzleEngine(
+        root: puzzle.root,
+        board: puzzle.board,
+        playerColor: puzzle.toPlay,
+      );
+      _firstAttempt = false;
+      _hintZone = null;
+      _lastMove = null;
+      _notes = [];
+      _phase = _Phase.playing;
+    });
+  }
+
+  void _next() {
+    if (_played >= sessionLength) {
+      setState(() => _phase = _Phase.recap);
+    } else {
+      _loadNext();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Quick Play • ${ratingLabel(_rating)}'),
+      ),
+      body: SafeArea(child: _body(context)),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    switch (_phase) {
+      case _Phase.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _Phase.empty:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'No puzzle available around your level right now. '
+              'Come back after the solved ones cool down!',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        );
+      case _Phase.recap:
+        return _recap(context);
+      case _Phase.playing:
+      case _Phase.solved:
+      case _Phase.failed:
+        return _puzzleBody(context);
+    }
+  }
+
+  Widget _puzzleBody(BuildContext context) {
+    final puzzle = _puzzle!;
+    final engine = _engine!;
+    final goban = GobanView(
+      board: engine.board,
+      toPlay: puzzle.toPlay,
+      lastMove: _lastMove,
+      hintZone: _hintZone,
+      zoomed: _zoomed,
+      onPlay: _phase == _Phase.playing ? _onPlay : null,
+    );
+
+    final controls = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${_played < sessionLength ? _played + 1 : sessionLength}/$sessionLength'
+          '${puzzle.rank == null ? '' : ' • ${rankLabel(puzzle.rank!)}'}',
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        _StatusLine(phase: _phase, delta: _lastDelta),
+        NotesPanel(description: puzzle.description, notes: _notes),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            IconButton(
+              tooltip: _zoomed ? 'Full board' : 'Zoom region',
+              icon: Icon(_zoomed ? Icons.zoom_out_map : Icons.zoom_in_map),
+              onPressed: () => setState(() => _zoomed = !_zoomed),
+            ),
+            if (_phase == _Phase.playing) ...[
+              IconButton(
+                tooltip: 'Hint (halves the gain)',
+                icon: const Icon(Icons.lightbulb_outline),
+                onPressed: _hintUsed ? null : _hint,
+              ),
+              IconButton(
+                tooltip: 'Give up',
+                icon: const Icon(Icons.flag_outlined),
+                onPressed: () => _finish(solved: false),
+              ),
+            ] else ...[
+              IconButton(
+                tooltip: 'Retry (no rating change)',
+                icon: const Icon(Icons.replay),
+                onPressed: _retry,
+              ),
+              IconButton(
+                tooltip: 'Next',
+                icon: const Icon(Icons.arrow_forward),
+                onPressed: _next,
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        if (orientation == Orientation.portrait) {
+          return Column(
+            children: [
+              Padding(padding: const EdgeInsets.all(12), child: goban),
+              controls,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(
+                child: Padding(padding: const EdgeInsets.all(12), child: goban)),
+            SizedBox(width: 220, child: controls),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _recap(BuildContext context) {
+    final delta = _rating - _sessionStartRating;
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('Session done!',
+              style: Theme.of(context).textTheme.headlineMedium),
+          const SizedBox(height: 12),
+          Text('$_solvedCount / $_played solved'),
+          Text(
+            'Rating: ${ratingLabel(_sessionStartRating)} → ${ratingLabel(_rating)}'
+            ' (${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)})',
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: _startSession,
+            child: const Text('Play again'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Home'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  final _Phase phase;
+  final double? delta;
+
+  const _StatusLine({required this.phase, required this.delta});
+
+  @override
+  Widget build(BuildContext context) {
+    final (text, color) = switch (phase) {
+      _Phase.solved => (
+          'Solved!${delta == null ? '' : ' (+${delta!.toStringAsFixed(1)})'}',
+          Colors.green
+        ),
+      _Phase.failed => (
+          'Wrong${delta == null ? '' : ' (${delta!.toStringAsFixed(1)})'}',
+          Colors.red
+        ),
+      _ => ('Your move', Theme.of(context).colorScheme.onSurface),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        text,
+        style: Theme.of(context)
+            .textTheme
+            .titleMedium
+            ?.copyWith(color: color, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}

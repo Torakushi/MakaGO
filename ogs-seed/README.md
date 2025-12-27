@@ -1,6 +1,6 @@
 # ogs-seed
 
-Small rust crawler. It downloads go puzzles from [online-go.com](https://online-go.com) into a local sqlite file, `puzzles.db`. It lists all the puzzle collections, keeps the ones rated 3.0 or more with at least 20 votes, then downloads their puzzles. It waits about one second between requests, and backs off when the server answers 429 or 5xx. The db is for MakaGO, the tsumego app, which is not written yet.
+Small rust crawler. It downloads go puzzles from [online-go.com](https://online-go.com) into a local sqlite file, `puzzles.db`. It lists all the puzzle collections, keeps the ones rated 3.0 or more with at least 20 votes, then downloads their puzzles. It waits about one second between requests, and backs off when the server answers 429 or 5xx. The db is for MakaGO, the tsumego app.
 
 This project is also my playground so don't be surprised if the code has too many comments or if some functions can be seen as overkill for their benefit :)
 

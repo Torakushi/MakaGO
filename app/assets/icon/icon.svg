@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E8C57A"/>
+      <stop offset="0.5" stop-color="#DCB35C"/>
+      <stop offset="1" stop-color="#C89B45"/>
+    </linearGradient>
+    <radialGradient id="stone" cx="0.35" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#5a5a5a"/>
+      <stop offset="0.4" stop-color="#222222"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.6" stop-color="#000000" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#wood)"/>
+  <rect y="80" width="1024" height="14" fill="#B08A3E" opacity="0.25"/>
+  <rect y="300" width="1024" height="20" fill="#B08A3E" opacity="0.18"/>
+  <rect y="640" width="1024" height="16" fill="#B08A3E" opacity="0.22"/>
+  <rect y="900" width="1024" height="12" fill="#B08A3E" opacity="0.2"/>
+  <g stroke="#4a3b1f" stroke-width="14">
+    <line x1="256" y1="0" x2="256" y2="1024"/>
+    <line x1="608" y1="0" x2="608" y2="1024"/>
+    <line x1="960" y1="0" x2="960" y2="1024"/>
+    <line x1="0" y1="256" x2="1024" y2="256"/>
+    <line x1="0" y1="608" x2="1024" y2="608"/>
+    <line x1="0" y1="960" x2="1024" y2="960"/>
+  </g>
+  <circle cx="960" cy="256" r="26" fill="#4a3b1f"/>
+  <circle cx="256" cy="960" r="26" fill="#4a3b1f"/>
+  <ellipse cx="620" cy="632" rx="230" ry="215" fill="url(#shadow)"/>
+  <circle cx="608" cy="608" r="215" fill="url(#stone)"/>
+  <ellipse cx="530" cy="520" rx="90" ry="60" fill="#ffffff" opacity="0.18" transform="rotate(-25 530 520)"/>
+</svg>

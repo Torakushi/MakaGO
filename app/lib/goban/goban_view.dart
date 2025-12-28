@@ -11,6 +11,7 @@ class GobanView extends StatefulWidget {
   final Point<int>? lastMove;
   final Point<int>? hintZone;
   final bool zoomed;
+  final bool tapDirect;
   final void Function(Point<int>)? onPlay;
 
   const GobanView({
@@ -20,6 +21,7 @@ class GobanView extends StatefulWidget {
     this.lastMove,
     this.hintZone,
     this.zoomed = true,
+    this.tapDirect = false,
     this.onPlay,
   });
 
@@ -72,6 +74,11 @@ class _GobanViewState extends State<GobanView> {
               if (x < region.left || x > region.right) return;
               if (y < region.top || y > region.bottom) return;
               if (widget.board.stones.containsKey(p)) return;
+              if (widget.tapDirect) {
+                HapticFeedback.lightImpact();
+                widget.onPlay?.call(p);
+                return;
+              }
               if (_ghost == p) {
                 HapticFeedback.lightImpact();
                 widget.onPlay?.call(p);

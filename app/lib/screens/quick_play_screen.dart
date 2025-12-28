@@ -36,6 +36,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _hintUsed = false;
   bool _firstAttempt = true;
   bool _zoomed = true;
+  bool _autoNext = false;
+  bool _tapDirect = false;
 
   double _rating = 0;
   double _sessionStartRating = 0;
@@ -54,6 +56,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   }
 
   Future<void> _startSession() async {
+    _autoNext = await widget.user
+        .boolSetting(UserRepository.settingAutoNext, fallback: false);
+    _tapDirect = await widget.user
+        .boolSetting(UserRepository.settingTapDirect, fallback: false);
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
     _played = 0;
@@ -112,7 +118,13 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     }
     await widget.user.recordAttempt(_puzzle!.id, solved: solved);
     if (!mounted) return;
-    setState(() => _phase = solved ? _Phase.solved : _Phase.failed);
+    final shown = solved ? _Phase.solved : _Phase.failed;
+    setState(() => _phase = shown);
+    if (_autoNext) {
+      final id = _puzzle!.id;
+      await Future.delayed(const Duration(milliseconds: 1200));
+      if (mounted && _phase == shown && _puzzle!.id == id) _next();
+    }
   }
 
   void _onPlay(Point<int> p) {
@@ -210,6 +222,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       lastMove: _lastMove,
       hintZone: _hintZone,
       zoomed: _zoomed,
+      tapDirect: _tapDirect,
       onPlay: _phase == _Phase.playing ? _onPlay : null,
     );
 

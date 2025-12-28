@@ -50,13 +50,39 @@ void main() {
   });
 
   test('empty pool returns null', () async {
-    for (final id in [19357, 91331, 100569, 102435]) {
+    for (final id in [19357, 91331, 100569, 102435, 900001001]) {
       await user.recordAttempt(id, solved: true);
     }
     expect(await picker.next(15), isNull);
   });
 
-  test('rank 0 is quarantined from matchmaking', () async {
+  test('an old solved puzzle comes back only with spaced repetition on',
+      () async {
+    final old = DateTime.now()
+        .subtract(const Duration(days: 8))
+        .millisecondsSinceEpoch;
+    await user.db.insert('progress', {
+      'puzzle_id': 91331,
+      'status': 'solved',
+      'attempts': 1,
+      'last_seen_at': old,
+      'solved_at': old,
+    });
+    expect((await picker.next(15))!.id, 91331);
+
+    await user.setBoolSetting(UserRepository.settingSpacedRepetition, false);
+    final pick = await picker.next(15);
+    expect(pick, isNotNull);
+    expect(pick!.id, isNot(91331));
+  });
+
+  test('ogs rank 0 is quarantined, tutorial rank 0 is served', () async {
+    final pick = await picker.next(0);
+    expect(pick!.id, 900001001);
+  });
+
+  test('ogs rank 0 stays out once the tutorial is solved', () async {
+    await user.recordAttempt(900001001, solved: true);
     final pick = await picker.next(0);
     expect(pick!.id, 100569);
   });

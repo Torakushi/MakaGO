@@ -66,5 +66,31 @@ Future<Database> openFixtureDb() async {
       'rank': puzzle['puzzle_rank'],
     });
   }
+
+  await db.insert('collections', {
+    'id': 900000001,
+    'name': '[MakaGO] Capturing Stones',
+    'puzzle_count': 1,
+    'rating': 5.0,
+    'rating_count': 1,
+  });
+  await db.insert('puzzles', {
+    'id': 900001001,
+    'collection_id': 900000001,
+    'name': 'Capture in atari',
+    'width': 9,
+    'height': 9,
+    'initial_player': 'black',
+    'description': 'The white stone has one liberty left.',
+    'initial_state': jsonEncode({'black': 'cbbccd', 'white': 'cc'}),
+    'move_tree': jsonEncode({
+      'branches': [
+        {'x': 3, 'y': 2, 'correct_answer': true},
+      ],
+    }),
+    'rating': 5.0,
+    'rating_count': 1,
+    'rank': 0,
+  });
   return db;
 }

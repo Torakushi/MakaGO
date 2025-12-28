@@ -80,11 +80,26 @@ void main() {
     expect(find.text('~15k'), findsOneWidget);
   });
 
-  testWidgets('home shows the rating and the two entries', (tester) async {
+  testWidgets('home shows the rating and the three entries', (tester) async {
     await pumpApp(tester);
     expect(find.text('~15k'), findsOneWidget);
     expect(find.text('Quick Play'), findsOneWidget);
     expect(find.text('Collections'), findsOneWidget);
+    expect(find.text('Learn'), findsOneWidget);
+  });
+
+  testWidgets('learn lists the tutorials with a progress badge',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Learn'));
+    await settleReal(tester);
+
+    expect(find.text('Capturing Stones'), findsOneWidget);
+    expect(find.text('0/1 solved'), findsOneWidget);
+
+    await tester.tap(find.text('Capturing Stones'));
+    await settleReal(tester);
+    expect(find.text('Capture in atari'), findsOneWidget);
   });
 
   testWidgets('browse down to a puzzle shows the goban', (tester) async {
@@ -107,6 +122,42 @@ void main() {
     final progress = await tester.runAsync(() => user.progressOf(19357));
     expect(progress!.status, ProgressStatus.solved);
     expect(await tester.runAsync(() => user.rating()), 15);
+  });
+
+  testWidgets('collections search filters the list', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    expect(find.textContaining('2021vs'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'no such collection');
+    await settleReal(tester);
+    expect(find.textContaining('2021vs'), findsNothing);
+  });
+
+  testWidgets('settings toggles persist in the user db', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await settleReal(tester);
+
+    expect(find.text('Auto next in Quick Play'), findsOneWidget);
+    await tester.tap(find.text('Direct stone placement'));
+    await settleReal(tester);
+
+    final direct = await tester.runAsync(() => user
+        .boolSetting(UserRepository.settingTapDirect, fallback: false));
+    expect(direct, isTrue);
+  });
+
+  testWidgets('direct placement plays with a single tap', (tester) async {
+    await tester.runAsync(
+        () => user.setBoolSetting(UserRepository.settingTapDirect, true));
+    await openFirstPuzzle(tester);
+
+    await tester.tapAt(emptySpot(tester));
+    await settleReal(tester);
+
+    expect(find.text('Solved!'), findsOneWidget);
   });
 
   testWidgets('quick play plays a session puzzle and moves the rating',

@@ -34,6 +34,10 @@ class PuzzleProgress {
 }
 
 class UserRepository {
+  static const settingAutoNext = 'auto_next';
+  static const settingTapDirect = 'tap_direct';
+  static const settingSpacedRepetition = 'spaced_repetition';
+
   final Database db;
 
   UserRepository(this.db);
@@ -84,6 +88,18 @@ class UserRepository {
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
 
+
+  Future<bool> boolSetting(String key, {required bool fallback}) async {
+    final rows = await db.query('kv', where: 'key = ?', whereArgs: [key]);
+    if (rows.isEmpty) return fallback;
+    return rows.single['value'] == 'true';
+  }
+
+  Future<void> setBoolSetting(String key, bool value) => db.insert(
+        'kv',
+        {'key': key, 'value': '$value'},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
 
   Future<PuzzleProgress?> progressOf(int puzzleId) async {
     final rows = await db

@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+
+import '../data/models.dart';
+import '../data/puzzle_repository.dart';
+import '../data/user_repository.dart';
+import 'puzzle_list_screen.dart';
+
+class LearnScreen extends StatefulWidget {
+  final PuzzleRepository repo;
+  final UserRepository user;
+
+  const LearnScreen({super.key, required this.repo, required this.user});
+
+  @override
+  State<LearnScreen> createState() => _LearnScreenState();
+}
+
+class _TutorialEntry {
+  final PuzzleCollection collection;
+  final int solved;
+  final int total;
+
+  const _TutorialEntry(this.collection, this.solved, this.total);
+}
+
+class _LearnScreenState extends State<LearnScreen> {
+  List<_TutorialEntry>? _entries;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final collections = await widget.repo.tutorialCollections();
+    final progress = await widget.user.allProgress();
+    final entries = <_TutorialEntry>[];
+    for (final c in collections) {
+      final puzzles = await widget.repo.puzzlesOf(c.id);
+      final solved = puzzles
+          .where((p) => progress[p.id]?.status == ProgressStatus.solved)
+          .length;
+      entries.add(_TutorialEntry(c, solved, puzzles.length));
+    }
+    if (mounted) setState(() => _entries = entries);
+  }
+
+  String _title(String name) =>
+      name.replaceFirst(RegExp(r'^\[MakaGO\]\s*'), '');
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = _entries;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Learn')),
+      body: entries == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, i) {
+                final entry = entries[i];
+                final done = entry.total > 0 && entry.solved == entry.total;
+                return ListTile(
+                  leading: CircleAvatar(child: Text('${i + 1}')),
+                  title: Text(
+                    _title(entry.collection.name),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text('${entry.solved}/${entry.total} solved'),
+                  trailing: done
+                      ? Icon(Icons.check_circle,
+                          color: Theme.of(context).colorScheme.primary)
+                      : const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PuzzleListScreen(
+                          repo: widget.repo,
+                          user: widget.user,
+                          collection: entry.collection,
+                        ),
+                      ),
+                    );
+                    _load();
+                  },
+                );
+              },
+            ),
+    );
+  }
+}

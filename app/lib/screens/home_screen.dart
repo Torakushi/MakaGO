@@ -4,7 +4,9 @@ import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/rating.dart';
 import 'collections_screen.dart';
+import 'learn_screen.dart';
 import 'quick_play_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final PuzzleRepository repo;
@@ -33,7 +35,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('MakaGO')),
+      appBar: AppBar(
+        title: const Text('MakaGO'),
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => SettingsScreen(user: widget.user),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: Column(
@@ -71,6 +87,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 icon: const Icon(Icons.collections_bookmark_outlined),
                 label: const Text('Collections'),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        LearnScreen(repo: widget.repo, user: widget.user),
+                  ),
+                ),
+                icon: const Icon(Icons.school_outlined),
+                label: const Text('Learn'),
               ),
             ],
           ),

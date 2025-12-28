@@ -39,6 +39,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   _Phase _phase = _Phase.playing;
   Point<int>? _lastMove;
   bool _zoomed = true;
+  bool _tapDirect = false;
   Timer? _replayTimer;
   List<String> _notes = [];
 
@@ -58,6 +59,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   Future<void> _load() async {
     _replayTimer?.cancel();
+    _tapDirect = await widget.user
+        .boolSetting(UserRepository.settingTapDirect, fallback: false);
     final puzzle = await widget.repo.puzzle(_puzzleId);
     if (!mounted) return;
     setState(() {
@@ -138,6 +141,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       toPlay: puzzle.toPlay,
       lastMove: _lastMove,
       zoomed: _zoomed,
+      tapDirect: _tapDirect,
       onPlay: _phase == _Phase.playing ? _onPlay : null,
     );
 

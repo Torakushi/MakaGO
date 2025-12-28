@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
@@ -6,6 +8,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'models.dart';
+
+const int tutorialCollectionsStart = 900000001;
 
 class PuzzleRepository {
   final Database db;
@@ -30,7 +34,22 @@ class PuzzleRepository {
   }
 
   Future<List<PuzzleCollection>> collections() async {
-    final rows = await db.query('collections', orderBy: 'rating DESC');
+    final rows = await db.query(
+      'collections',
+      where: 'id < ?',
+      whereArgs: [tutorialCollectionsStart],
+      orderBy: 'rating DESC',
+    );
+    return rows.map(PuzzleCollection.fromRow).toList();
+  }
+
+  Future<List<PuzzleCollection>> tutorialCollections() async {
+    final rows = await db.query(
+      'collections',
+      where: 'id >= ?',
+      whereArgs: [tutorialCollectionsStart],
+      orderBy: 'id',
+    );
     return rows.map(PuzzleCollection.fromRow).toList();
   }
 
@@ -45,6 +64,37 @@ class PuzzleRepository {
     return rows.map(PuzzleSummary.fromRow).toList();
   }
 
+  Future<Map<int, double>> collectionAvgRanks() async {
+    final rows = await db.rawQuery(
+      'SELECT collection_id, AVG(rank) AS avg_rank FROM puzzles '
+      'WHERE rank IS NOT NULL GROUP BY collection_id',
+    );
+    return {
+      for (final r in rows)
+        if (r['avg_rank'] != null)
+          r['collection_id'] as int: (r['avg_rank'] as num).toDouble()
+    };
+  }
+
+  Future<Map<int, int>> solvedCounts(Set<int> solvedIds) async {
+    final counts = <int, int>{};
+    final ids = solvedIds.toList();
+    for (var i = 0; i < ids.length; i += 500) {
+      final chunk = ids.sublist(i, min(i + 500, ids.length));
+      final marks = List.filled(chunk.length, '?').join(',');
+      final rows = await db.rawQuery(
+        'SELECT collection_id, COUNT(*) AS n FROM puzzles '
+        'WHERE id IN ($marks) GROUP BY collection_id',
+        chunk,
+      );
+      for (final r in rows) {
+        final id = r['collection_id'] as int;
+        counts[id] = (counts[id] ?? 0) + (r['n'] as int);
+      }
+    }
+    return counts;
+  }
+
   Future<Puzzle> puzzle(int id) async {
     final rows = await db.query('puzzles', where: 'id = ?', whereArgs: [id]);
     return Puzzle.fromRow(rows.single);
@@ -55,8 +105,8 @@ class PuzzleRepository {
     final rows = await db.query(
       'puzzles',
       columns: ['id', 'name', 'rank'],
-      where: 'rank BETWEEN ? AND ? AND rank >= 1',
-      whereArgs: [minRank, maxRank],
+      where: 'rank BETWEEN ? AND ? AND (rank >= 1 OR collection_id >= ?)',
+      whereArgs: [minRank, maxRank, tutorialCollectionsStart],
       orderBy: 'RANDOM()',
       limit: limit,
     );

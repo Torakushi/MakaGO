@@ -17,12 +17,15 @@ class QuickPlayPicker {
   Future<PuzzleSummary?> next(double rating,
       {Set<int> excluded = const {}}) async {
     final progress = await user.allProgress();
+    final spaced = await user
+        .boolSetting(UserRepository.settingSpacedRepetition, fallback: true);
     final now = DateTime.now();
 
     bool eligible(PuzzleSummary p) {
       if (excluded.contains(p.id)) return false;
       final seen = progress[p.id];
       if (seen == null || seen.status != ProgressStatus.solved) return true;
+      if (!spaced) return false;
       final solvedAt = seen.solvedAt;
       return solvedAt != null && now.difference(solvedAt) > solvedCooldown;
     }

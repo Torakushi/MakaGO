@@ -10,12 +10,14 @@ class PuzzleListScreen extends StatelessWidget {
   final PuzzleRepository repo;
   final UserRepository user;
   final PuzzleCollection collection;
+  final AttemptMode mode;
 
   const PuzzleListScreen(
       {super.key,
       required this.repo,
       required this.user,
-      required this.collection});
+      required this.collection,
+      this.mode = AttemptMode.browse});
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +45,7 @@ class PuzzleListScreen extends StatelessWidget {
                       user: user,
                       playlist: puzzles.map((s) => s.id).toList(),
                       index: i,
+                      mode: mode,
                     ),
                   ),
                 ),

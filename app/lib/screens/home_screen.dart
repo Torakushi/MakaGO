@@ -7,6 +7,7 @@ import 'collections_screen.dart';
 import 'learn_screen.dart';
 import 'quick_play_screen.dart';
 import 'settings_screen.dart';
+import 'stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final PuzzleRepository repo;
@@ -38,6 +39,17 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('MakaGO'),
         actions: [
+          IconButton(
+            tooltip: 'Stats',
+            icon: const Icon(Icons.show_chart),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    StatsScreen(repo: widget.repo, user: widget.user),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined),

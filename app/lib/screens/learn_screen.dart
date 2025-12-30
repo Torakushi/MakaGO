@@ -81,6 +81,7 @@ class _LearnScreenState extends State<LearnScreen> {
                           repo: widget.repo,
                           user: widget.user,
                           collection: entry.collection,
+                          mode: AttemptMode.learn,
                         ),
                       ),
                     );

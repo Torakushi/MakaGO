@@ -42,6 +42,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _load();
   }
 
+  Future<void> _confirmResetStats() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset statistics?'),
+        content: const Text(
+            'The whole attempts history will be deleted. Your rating and '
+            'your solved puzzles are kept. This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await widget.user.resetStats();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Statistics reset')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final loaded =
@@ -74,6 +101,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: _spacedRepetition!,
                   onChanged: (v) =>
                       _set(UserRepository.settingSpacedRepetition, v),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Icon(Icons.delete_outline,
+                      color: Theme.of(context).colorScheme.error),
+                  title: const Text('Reset statistics'),
+                  subtitle: const Text(
+                      'Clears the attempts history behind the stats. '
+                      'Rating and solved puzzles are kept'),
+                  onTap: _confirmResetStats,
                 ),
               ],
             ),

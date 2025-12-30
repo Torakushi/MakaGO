@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../engine/puzzle_engine.dart';
+import '../domain/attempt_clock.dart';
 import '../domain/rating.dart' show rankLabel;
 import '../goban/board.dart';
 import '../goban/goban_view.dart';
@@ -20,6 +21,7 @@ class PuzzleScreen extends StatefulWidget {
   final UserRepository user;
   final List<int> playlist;
   final int index;
+  final AttemptMode mode;
 
   const PuzzleScreen({
     super.key,
@@ -27,6 +29,7 @@ class PuzzleScreen extends StatefulWidget {
     required this.user,
     required this.playlist,
     this.index = 0,
+    this.mode = AttemptMode.browse,
   });
 
   @override
@@ -42,6 +45,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   bool _tapDirect = false;
   Timer? _replayTimer;
   List<String> _notes = [];
+  final AttemptClock _clock = AttemptClock();
 
   int get _puzzleId => widget.playlist[widget.index];
 
@@ -54,6 +58,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   @override
   void dispose() {
     _replayTimer?.cancel();
+    _clock.dispose();
     super.dispose();
   }
 
@@ -74,6 +79,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _lastMove = null;
       _notes = [];
     });
+    _clock.restart();
   }
 
   void _onPlay(Point<int> p) {
@@ -86,11 +92,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         case PlayOutcome.solved:
           _phase = _Phase.solved;
           HapticFeedback.mediumImpact();
-          widget.user.recordAttempt(_puzzleId, solved: true);
+          widget.user.recordAttempt(_puzzleId,
+              solved: true, mode: widget.mode, durationMs: _clock.stop());
         case PlayOutcome.wrong:
           _phase = _Phase.failed;
           HapticFeedback.heavyImpact();
-          widget.user.recordAttempt(_puzzleId, solved: false);
+          widget.user.recordAttempt(_puzzleId,
+              solved: false, mode: widget.mode, durationMs: _clock.stop());
         case PlayOutcome.advanced:
           break;
       }
@@ -123,7 +131,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
             repo: widget.repo,
             user: widget.user,
             playlist: widget.playlist,
-            index: index),
+            index: index,
+            mode: widget.mode),
       ),
     );
   }

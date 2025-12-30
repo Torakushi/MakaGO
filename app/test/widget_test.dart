@@ -160,10 +160,14 @@ void main() {
     expect(find.text('Solved!'), findsOneWidget);
   });
 
-  testWidgets('quick play plays a session puzzle and moves the rating',
+  testWidgets('quick play ranked plays a session puzzle and moves the rating',
       (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+
+    expect(find.text('Ranked'), findsOneWidget);
+    await tester.tap(find.text('Ranked'));
     await settleReal(tester);
 
     expect(find.textContaining('1/10'), findsOneWidget);
@@ -175,5 +179,46 @@ void main() {
     expect(find.textContaining('Wrong'), findsOneWidget);
     final rating = await tester.runAsync(() => user.rating());
     expect(rating, lessThan(15));
+
+    final attempts =
+        await tester.runAsync(() => user.db.query('attempts'));
+    expect(attempts!.single['mode'], 'ranked');
+    expect(attempts.single['duration_ms'], isNotNull);
+  });
+
+  testWidgets('stats screen shows the played games', (tester) async {
+    await tester.runAsync(() => user.recordAttempt(19357,
+        solved: true,
+        mode: AttemptMode.ranked,
+        durationMs: 30000,
+        ratingAfter: 15.3));
+    await pumpApp(tester);
+    await tester.tap(find.byIcon(Icons.show_chart));
+    await settleReal(tester);
+
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('attempts'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('30k-20k'), findsOneWidget);
+    expect(find.text('30s'), findsNWidgets(2));
+  });
+
+  testWidgets('training session never touches the rating', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+
+    await tester.tap(find.textContaining('Training'));
+    await settleReal(tester);
+
+    expect(find.textContaining('1/10'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await settleReal(tester);
+
+    expect(find.textContaining('Wrong'), findsOneWidget);
+    expect(await tester.runAsync(() => user.rating()), 15);
+    final attempts =
+        await tester.runAsync(() => user.db.query('attempts'));
+    expect(attempts!.single['mode'], 'training');
   });
 }

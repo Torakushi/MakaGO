@@ -5,6 +5,8 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 enum ProgressStatus { unseen, solved, failed }
 
+enum AttemptMode { ranked, training, browse, learn }
+
 class PuzzleProgress {
   final int puzzleId;
   final ProgressStatus status;
@@ -53,7 +55,7 @@ class UserRepository {
     final db = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 3,
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE progress (
@@ -68,11 +70,32 @@ class UserRepository {
               key   TEXT PRIMARY KEY,
               value TEXT NOT NULL
             )''');
+          await _createAttemptsTable(db);
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await _createAttemptsTable(db);
+          } else if (oldVersion < 3) {
+            await db
+                .execute('ALTER TABLE attempts ADD COLUMN rating_after REAL');
+          }
         },
       ),
     );
     return UserRepository(db);
   }
+
+  static Future<void> _createAttemptsTable(Database db) => db.execute('''
+        CREATE TABLE attempts (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          puzzle_id   INTEGER NOT NULL,
+          at          INTEGER NOT NULL,
+          solved      INTEGER NOT NULL,
+          duration_ms INTEGER,
+          hint_used   INTEGER NOT NULL DEFAULT 0,
+          mode        TEXT    NOT NULL,
+          rating_after REAL
+        )''');
 
 
   Future<double?> rating() async {
@@ -114,7 +137,14 @@ class UserRepository {
     };
   }
 
-  Future<void> recordAttempt(int puzzleId, {required bool solved}) async {
+  Future<void> recordAttempt(
+    int puzzleId, {
+    required bool solved,
+    AttemptMode mode = AttemptMode.browse,
+    int? durationMs,
+    bool hintUsed = false,
+    double? ratingAfter,
+  }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final previous = await progressOf(puzzleId);
     final wasSolved = previous?.status == ProgressStatus.solved;
@@ -133,5 +163,46 @@ class UserRepository {
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+    await db.insert('attempts', {
+      'puzzle_id': puzzleId,
+      'at': now,
+      'solved': solved ? 1 : 0,
+      'duration_ms': durationMs,
+      'hint_used': hintUsed ? 1 : 0,
+      'mode': mode.name,
+      'rating_after': ratingAfter,
+    });
   }
+
+  Future<List<Map<String, Object?>>> allAttempts() =>
+      db.query('attempts', orderBy: 'at, id');
+
+  Future<bool> hasRankedAttempt(int puzzleId) async {
+    final rows = await db.query(
+      'attempts',
+      columns: ['id'],
+      where: 'puzzle_id = ? AND mode = ?',
+      whereArgs: [puzzleId, AttemptMode.ranked.name],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  // attempts but no journal: played before a stats reset, stays out of the
+  // rating
+  Future<bool> countsForRating(int puzzleId) async {
+    if (await hasRankedAttempt(puzzleId)) return false;
+    final previous = await progressOf(puzzleId);
+    if (previous == null || previous.attempts == 0) return true;
+    final rows = await db.query(
+      'attempts',
+      columns: ['id'],
+      where: 'puzzle_id = ?',
+      whereArgs: [puzzleId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  Future<void> resetStats() => db.delete('attempts');
 }

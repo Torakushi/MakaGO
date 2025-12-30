@@ -95,6 +95,24 @@ class PuzzleRepository {
     return counts;
   }
 
+  Future<Map<int, int>> ranksOf(Set<int> puzzleIds) async {
+    final ranks = <int, int>{};
+    final ids = puzzleIds.toList();
+    for (var i = 0; i < ids.length; i += 500) {
+      final chunk = ids.sublist(i, min(i + 500, ids.length));
+      final marks = List.filled(chunk.length, '?').join(',');
+      final rows = await db.rawQuery(
+        'SELECT id, rank FROM puzzles WHERE id IN ($marks) '
+        'AND rank IS NOT NULL',
+        chunk,
+      );
+      for (final r in rows) {
+        ranks[r['id'] as int] = r['rank'] as int;
+      }
+    }
+    return ranks;
+  }
+
   Future<Puzzle> puzzle(int id) async {
     final rows = await db.query('puzzles', where: 'id = ?', whereArgs: [id]);
     return Puzzle.fromRow(rows.single);

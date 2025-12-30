@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
+import '../domain/attempt_clock.dart';
 import '../domain/quick_play.dart';
 import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
@@ -13,7 +14,7 @@ import '../widgets/notes_panel.dart';
 
 const sessionLength = 10;
 
-enum _Phase { loading, playing, solved, failed, recap, empty }
+enum _Phase { pick, loading, playing, solved, failed, recap, empty }
 
 class QuickPlayScreen extends StatefulWidget {
   final PuzzleRepository repo;
@@ -27,8 +28,10 @@ class QuickPlayScreen extends StatefulWidget {
 
 class _QuickPlayScreenState extends State<QuickPlayScreen> {
   late final QuickPlayPicker _picker;
+  final AttemptClock _clock = AttemptClock();
+  AttemptMode _mode = AttemptMode.ranked;
 
-  _Phase _phase = _Phase.loading;
+  _Phase _phase = _Phase.pick;
   Puzzle? _puzzle;
   PuzzleEngine? _engine;
   Point<int>? _lastMove;
@@ -52,7 +55,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   void initState() {
     super.initState();
     _picker = QuickPlayPicker(puzzles: widget.repo, user: widget.user);
-    _startSession();
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
   }
 
   Future<void> _startSession() async {
@@ -78,7 +86,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       return;
     }
     final puzzle = await widget.repo.puzzle(summary.id);
-    final progress = await widget.user.progressOf(summary.id);
+    final countsForRating = await widget.user.countsForRating(summary.id);
     if (!mounted) return;
     setState(() {
       _puzzle = puzzle;
@@ -88,7 +96,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         playerColor: puzzle.toPlay,
       );
       _sessionIds.add(puzzle.id);
-      _firstAttempt = (progress?.attempts ?? 0) == 0;
+      _firstAttempt = _mode == AttemptMode.ranked && countsForRating;
       _hintUsed = false;
       _hintZone = null;
       _lastMove = null;
@@ -96,9 +104,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _notes = [];
       _phase = _Phase.playing;
     });
+    _clock.restart();
   }
 
   Future<void> _finish({required bool solved}) async {
+    final durationMs = _clock.stop();
     if (_countedIds.add(_puzzle!.id)) {
       _played += 1;
       if (solved) _solvedCount += 1;
@@ -116,7 +126,14 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     } else {
       _lastDelta = null;
     }
-    await widget.user.recordAttempt(_puzzle!.id, solved: solved);
+    await widget.user.recordAttempt(
+      _puzzle!.id,
+      solved: solved,
+      mode: _mode,
+      durationMs: durationMs,
+      hintUsed: _hintUsed,
+      ratingAfter: _lastDelta == null ? null : _rating,
+    );
     if (!mounted) return;
     final shown = solved ? _Phase.solved : _Phase.failed;
     setState(() => _phase = shown);
@@ -168,6 +185,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _notes = [];
       _phase = _Phase.playing;
     });
+    _clock.restart();
   }
 
   void _next() {
@@ -180,16 +198,21 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final title = switch (_phase) {
+      _Phase.pick => 'Quick Play',
+      _ when _mode == AttemptMode.training => 'Training',
+      _ => 'Quick Play • ${ratingLabel(_rating)}',
+    };
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Quick Play • ${ratingLabel(_rating)}'),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: SafeArea(child: _body(context)),
     );
   }
 
   Widget _body(BuildContext context) {
     switch (_phase) {
+      case _Phase.pick:
+        return _modePicker(context);
       case _Phase.loading:
         return const Center(child: CircularProgressIndicator());
       case _Phase.empty:
@@ -211,6 +234,36 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       case _Phase.failed:
         return _puzzleBody(context);
     }
+  }
+
+  Widget _modePicker(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('How do you want to play?',
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () {
+              _mode = AttemptMode.ranked;
+              _startSession();
+            },
+            icon: const Icon(Icons.trending_up),
+            label: const Text('Ranked'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () {
+              _mode = AttemptMode.training;
+              _startSession();
+            },
+            icon: const Icon(Icons.fitness_center),
+            label: const Text('Training — no rating'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _puzzleBody(BuildContext context) {
@@ -303,10 +356,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
               style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 12),
           Text('$_solvedCount / $_played solved'),
-          Text(
-            'Rating: ${ratingLabel(_sessionStartRating)} → ${ratingLabel(_rating)}'
-            ' (${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)})',
-          ),
+          if (_mode == AttemptMode.ranked)
+            Text(
+              'Rating: ${ratingLabel(_sessionStartRating)} → ${ratingLabel(_rating)}'
+              ' (${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)})',
+            ),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _startSession,

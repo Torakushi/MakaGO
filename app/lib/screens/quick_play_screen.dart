@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/attempt_clock.dart';
+import '../domain/calibration.dart';
 import '../domain/quick_play.dart';
 import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
@@ -27,13 +28,15 @@ class QuickPlayScreen extends StatefulWidget {
 }
 
 class _QuickPlayScreenState extends State<QuickPlayScreen> {
-  late final QuickPlayPicker _picker;
+  QuickPlayPicker? _picker;
+  Calibration? _calibration;
   final AttemptClock _clock = AttemptClock();
   AttemptMode _mode = AttemptMode.ranked;
 
   _Phase _phase = _Phase.pick;
   Puzzle? _puzzle;
   PuzzleEngine? _engine;
+  double? _effectiveRank;
   Point<int>? _lastMove;
   Point<int>? _hintZone;
   bool _hintUsed = false;
@@ -52,18 +55,15 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   List<String> _notes = [];
 
   @override
-  void initState() {
-    super.initState();
-    _picker = QuickPlayPicker(puzzles: widget.repo, user: widget.user);
-  }
-
-  @override
   void dispose() {
     _clock.dispose();
     super.dispose();
   }
 
   Future<void> _startSession() async {
+    _calibration = await Calibration.load(widget.user);
+    _picker = QuickPlayPicker(
+        puzzles: widget.repo, user: widget.user, calibration: _calibration);
     _autoNext = await widget.user
         .boolSetting(UserRepository.settingAutoNext, fallback: false);
     _tapDirect = await widget.user
@@ -79,7 +79,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   Future<void> _loadNext() async {
     setState(() => _phase = _Phase.loading);
-    final summary = await _picker.next(_rating, excluded: _sessionIds);
+    final summary = await _picker!.next(_rating, excluded: _sessionIds);
     if (!mounted) return;
     if (summary == null) {
       setState(() => _phase = _Phase.empty);
@@ -96,6 +96,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         playerColor: puzzle.toPlay,
       );
       _sessionIds.add(puzzle.id);
+      _effectiveRank = puzzle.rank == null
+          ? null
+          : _calibration!.effectiveRank(
+              puzzleId: puzzle.id,
+              collectionId: puzzle.collectionId,
+              rank: puzzle.rank!);
       _firstAttempt = _mode == AttemptMode.ranked && countsForRating;
       _hintUsed = false;
       _hintZone = null;
@@ -114,15 +120,24 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       if (solved) _solvedCount += 1;
     }
     if (_firstAttempt && _puzzle!.rank != null) {
+      final playerBefore = _rating;
       final updated = updatedRating(
         _rating,
-        _puzzle!.rank!,
+        _effectiveRank!,
         solved: solved,
         hintUsed: _hintUsed,
       );
       _lastDelta = updated - _rating;
       _rating = updated;
       await widget.user.setRating(updated);
+      await _calibration!.recordRankedResult(
+        puzzleId: _puzzle!.id,
+        collectionId: _puzzle!.collectionId,
+        rank: _puzzle!.rank!,
+        playerRating: playerBefore,
+        solved: solved,
+        durationMs: durationMs,
+      );
     } else {
       _lastDelta = null;
     }
@@ -284,7 +299,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       children: [
         Text(
           '${_played < sessionLength ? _played + 1 : sessionLength}/$sessionLength'
-          '${puzzle.rank == null ? '' : ' • ${rankLabel(puzzle.rank!)}'}',
+          '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}',
           style: Theme.of(context).textTheme.labelLarge,
         ),
         _StatusLine(phase: _phase, delta: _lastDelta),

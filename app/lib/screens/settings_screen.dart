@@ -1,3 +1,5 @@
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../data/user_repository.dart';
@@ -40,6 +42,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _set(String key, bool value) async {
     await widget.user.setBoolSetting(key, value);
     _load();
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _export() async {
+    final stamp = DateTime.now().toIso8601String().substring(0, 10);
+    final location =
+        await getSaveLocation(suggestedName: 'makago-backup-$stamp.db');
+    if (location == null) return;
+    try {
+      final bytes = await widget.user.exportBytes();
+      await XFile.fromData(bytes, mimeType: 'application/octet-stream')
+          .saveTo(location.path);
+      _toast('Backup saved');
+    } catch (e) {
+      _toast('Export failed: $e');
+    }
+  }
+
+  Future<void> _confirmImport() async {
+    final file = await openFile(acceptedTypeGroups: [
+      const XTypeGroup(label: 'MakaGO backup', extensions: ['db'])
+    ]);
+    if (file == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Import backup?'),
+        content: const Text(
+            'Your current rating, progress and history will be REPLACED by '
+            'the backup. This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Import'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await widget.user.importBytes(await file.readAsBytes());
+      _toast('Backup imported');
+      _load();
+    } on FormatException {
+      _toast('This file is not a MakaGO backup');
+    } catch (e) {
+      _toast('Import failed: $e');
+    }
   }
 
   Future<void> _confirmResetStats() async {
@@ -102,6 +161,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onChanged: (v) =>
                       _set(UserRepository.settingSpacedRepetition, v),
                 ),
+                if (!kIsWeb) ...[
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.upload_outlined),
+                    title: const Text('Export progress'),
+                    subtitle: const Text(
+                        'Saves rating, progress and history to a backup file'),
+                    onTap: _export,
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.download_outlined),
+                    title: const Text('Import progress'),
+                    subtitle: const Text(
+                        'Replaces everything with a backup file'),
+                    onTap: _confirmImport,
+                  ),
+                ],
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.delete_outline,

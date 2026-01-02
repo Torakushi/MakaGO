@@ -30,13 +30,19 @@ class PuzzleCollection {
 
 class PuzzleSummary {
   final int id;
+  final int collectionId;
   final String name;
   final int? rank;
 
-  const PuzzleSummary({required this.id, required this.name, this.rank});
+  const PuzzleSummary(
+      {required this.id,
+      required this.collectionId,
+      required this.name,
+      this.rank});
 
   factory PuzzleSummary.fromRow(Map<String, Object?> row) => PuzzleSummary(
         id: row['id'] as int,
+        collectionId: row['collection_id'] as int,
         name: row['name'] as String,
         rank: row['rank'] as int?,
       );
@@ -44,6 +50,7 @@ class PuzzleSummary {
 
 class Puzzle {
   final int id;
+  final int collectionId;
   final String name;
   final int? rank;
   final String? description;
@@ -53,6 +60,7 @@ class Puzzle {
 
   const Puzzle({
     required this.id,
+    required this.collectionId,
     required this.name,
     required this.rank,
     required this.description,
@@ -66,6 +74,7 @@ class Puzzle {
         jsonDecode(row['initial_state'] as String) as Map<String, dynamic>;
     return Puzzle(
       id: row['id'] as int,
+      collectionId: row['collection_id'] as int,
       name: row['name'] as String,
       rank: row['rank'] as int?,
       description: row['description'] as String?,

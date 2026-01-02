@@ -7,12 +7,12 @@ String rankLabel(int rank) => rank < 30 ? '${30 - rank}k' : '${rank - 29}d';
 
 String ratingLabel(double rating) => '~${rankLabel(rating.round())}';
 
-double expectedScore(double rating, int puzzleRank) =>
+double expectedScore(double rating, double puzzleRank) =>
     1 / (1 + pow(10, (puzzleRank - rating) / 4));
 
 double updatedRating(
   double rating,
-  int puzzleRank, {
+  double puzzleRank, {
   required bool solved,
   bool hintUsed = false,
   double k = 1.2,

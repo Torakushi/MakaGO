@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, Uint8List;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
@@ -6,6 +6,13 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 enum ProgressStatus { unseen, solved, failed }
 
 enum AttemptMode { ranked, training, browse, learn }
+
+class RatingSample {
+  final double value;
+  final int games;
+
+  const RatingSample(this.value, this.games);
+}
 
 class PuzzleProgress {
   final int puzzleId;
@@ -40,9 +47,11 @@ class UserRepository {
   static const settingTapDirect = 'tap_direct';
   static const settingSpacedRepetition = 'spaced_repetition';
 
-  final Database db;
+  Database db;
+  final DatabaseFactory? _factory;
+  final String? _path;
 
-  UserRepository(this.db);
+  UserRepository(this.db, [this._factory, this._path]);
 
   static Future<UserRepository> open(
       {DatabaseFactory? dbFactory, String? dbPath}) async {
@@ -52,10 +61,15 @@ class UserRepository {
         (kIsWeb
             ? 'user.db'
             : p.join(await factory.getDatabasesPath(), 'user.db'));
-    final db = await factory.openDatabase(
+    final db = await _openDb(factory, path);
+    return UserRepository(db, factory, path);
+  }
+
+  static Future<Database> _openDb(DatabaseFactory factory, String path) {
+    return factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 3,
+        version: 4,
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE progress (
@@ -71,6 +85,7 @@ class UserRepository {
               value TEXT NOT NULL
             )''');
           await _createAttemptsTable(db);
+          await _createCalibrationTables(db);
         },
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) {
@@ -79,10 +94,10 @@ class UserRepository {
             await db
                 .execute('ALTER TABLE attempts ADD COLUMN rating_after REAL');
           }
+          if (oldVersion < 4) await _createCalibrationTables(db);
         },
       ),
     );
-    return UserRepository(db);
   }
 
   static Future<void> _createAttemptsTable(Database db) => db.execute('''
@@ -96,6 +111,21 @@ class UserRepository {
           mode        TEXT    NOT NULL,
           rating_after REAL
         )''');
+
+  static Future<void> _createCalibrationTables(Database db) async {
+    await db.execute('''
+        CREATE TABLE puzzle_ratings (
+          puzzle_id INTEGER PRIMARY KEY,
+          rating    REAL    NOT NULL,
+          games     INTEGER NOT NULL DEFAULT 0
+        )''');
+    await db.execute('''
+        CREATE TABLE collection_bias (
+          collection_id INTEGER PRIMARY KEY,
+          bias          REAL    NOT NULL,
+          samples       INTEGER NOT NULL DEFAULT 0
+        )''');
+  }
 
 
   Future<double?> rating() async {
@@ -205,4 +235,79 @@ class UserRepository {
   }
 
   Future<void> resetStats() => db.delete('attempts');
+
+  Future<Map<int, RatingSample>> puzzleRatings() async {
+    final rows = await db.query('puzzle_ratings');
+    return {
+      for (final r in rows)
+        r['puzzle_id'] as int: RatingSample(
+          (r['rating'] as num).toDouble(),
+          r['games'] as int,
+        )
+    };
+  }
+
+  Future<void> setPuzzleRating(int puzzleId, double rating, int games) =>
+      db.insert(
+        'puzzle_ratings',
+        {'puzzle_id': puzzleId, 'rating': rating, 'games': games},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+
+  Future<Map<int, RatingSample>> collectionBiases() async {
+    final rows = await db.query('collection_bias');
+    return {
+      for (final r in rows)
+        r['collection_id'] as int: RatingSample(
+          (r['bias'] as num).toDouble(),
+          r['samples'] as int,
+        )
+    };
+  }
+
+  Future<void> setCollectionBias(int collectionId, double bias, int samples) =>
+      db.insert(
+        'collection_bias',
+        {'collection_id': collectionId, 'bias': bias, 'samples': samples},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+
+  Future<Uint8List> exportBytes() async {
+    final (factory, path) = _backupTarget();
+    await db.close();
+    final bytes = await factory.readDatabaseBytes(path);
+    db = await _openDb(factory, path);
+    return bytes;
+  }
+
+  Future<void> importBytes(Uint8List bytes) async {
+    final (factory, path) = _backupTarget();
+    final checkPath = '$path.import_check';
+    await factory.writeDatabaseBytes(checkPath, bytes);
+    try {
+      final check = await factory.openDatabase(checkPath,
+          options: OpenDatabaseOptions(readOnly: true));
+      final tables = await check.query('sqlite_master',
+          columns: ['name'], where: "type = 'table'");
+      final names = tables.map((r) => r['name']).toSet();
+      await check.close();
+      if (!names.contains('progress') || !names.contains('kv')) {
+        throw const FormatException('not a MakaGO backup');
+      }
+    } finally {
+      await factory.deleteDatabase(checkPath);
+    }
+    await db.close();
+    await factory.writeDatabaseBytes(path, bytes);
+    db = await _openDb(factory, path);
+  }
+
+  (DatabaseFactory, String) _backupTarget() {
+    final factory = _factory;
+    final path = _path;
+    if (factory == null || path == null) {
+      throw StateError('backup needs a repository created with open()');
+    }
+    return (factory, path);
+  }
 }

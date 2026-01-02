@@ -56,7 +56,7 @@ class PuzzleRepository {
   Future<List<PuzzleSummary>> puzzlesOf(int collectionId) async {
     final rows = await db.query(
       'puzzles',
-      columns: ['id', 'name', 'rank'],
+      columns: ['id', 'collection_id', 'name', 'rank'],
       where: 'collection_id = ?',
       whereArgs: [collectionId],
       orderBy: 'id',
@@ -119,10 +119,10 @@ class PuzzleRepository {
   }
 
   Future<List<PuzzleSummary>> candidates(int minRank, int maxRank,
-      {int limit = 50}) async {
+      {int limit = 150}) async {
     final rows = await db.query(
       'puzzles',
-      columns: ['id', 'name', 'rank'],
+      columns: ['id', 'collection_id', 'name', 'rank'],
       where: 'rank BETWEEN ? AND ? AND (rank >= 1 OR collection_id >= ?)',
       whereArgs: [minRank, maxRank, tutorialCollectionsStart],
       orderBy: 'RANDOM()',

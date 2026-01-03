@@ -8,6 +8,7 @@ import 'package:makago/data/puzzle_repository.dart';
 import 'package:makago/data/user_repository.dart';
 import 'package:makago/goban/goban_view.dart';
 import 'package:makago/main.dart';
+import 'package:makago/widgets/mascot.dart';
 
 import 'fixtures/test_db.dart';
 
@@ -122,6 +123,32 @@ void main() {
     final progress = await tester.runAsync(() => user.progressOf(19357));
     expect(progress!.status, ProgressStatus.solved);
     expect(await tester.runAsync(() => user.rating()), 15);
+  });
+
+  testWidgets('maka reacts when a puzzle is solved', (tester) async {
+    await openFirstPuzzle(tester);
+    final target = emptySpot(tester);
+    await tester.tapAt(target);
+    await tester.pump();
+    await tester.tapAt(target);
+    await settleReal(tester);
+
+    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.byType(MascotAvatar), findsOneWidget);
+  });
+
+  testWidgets('maka can be turned off', (tester) async {
+    await tester.runAsync(
+        () => user.setBoolSetting(UserRepository.settingShowMascot, false));
+    await openFirstPuzzle(tester);
+    final target = emptySpot(tester);
+    await tester.tapAt(target);
+    await tester.pump();
+    await tester.tapAt(target);
+    await settleReal(tester);
+
+    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.byType(MascotAvatar), findsNothing);
   });
 
   testWidgets('collections search filters the list', (tester) async {

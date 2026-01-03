@@ -46,6 +46,7 @@ class UserRepository {
   static const settingAutoNext = 'auto_next';
   static const settingTapDirect = 'tap_direct';
   static const settingSpacedRepetition = 'spaced_repetition';
+  static const settingShowMascot = 'show_mascot';
 
   Database db;
   final DatabaseFactory? _factory;

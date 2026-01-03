@@ -17,6 +17,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool? _autoNext;
   bool? _tapDirect;
   bool? _spacedRepetition;
+  bool? _showMascot;
 
   @override
   void initState() {
@@ -31,11 +32,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         .boolSetting(UserRepository.settingTapDirect, fallback: false);
     final spaced = await widget.user
         .boolSetting(UserRepository.settingSpacedRepetition, fallback: true);
+    final mascot = await widget.user
+        .boolSetting(UserRepository.settingShowMascot, fallback: true);
     if (!mounted) return;
     setState(() {
       _autoNext = autoNext;
       _tapDirect = tapDirect;
       _spacedRepetition = spaced;
+      _showMascot = mascot;
     });
   }
 
@@ -130,8 +134,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loaded =
-        _autoNext != null && _tapDirect != null && _spacedRepetition != null;
+    final loaded = _autoNext != null &&
+        _tapDirect != null &&
+        _spacedRepetition != null &&
+        _showMascot != null;
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: !loaded
@@ -160,6 +166,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: _spacedRepetition!,
                   onChanged: (v) =>
                       _set(UserRepository.settingSpacedRepetition, v),
+                ),
+                SwitchListTile(
+                  title: const Text('Show Maka'),
+                  subtitle: const Text(
+                      'The mascot reacts to your results and comments '
+                      'the tutorials'),
+                  value: _showMascot!,
+                  onChanged: (v) => _set(UserRepository.settingShowMascot, v),
                 ),
                 if (!kIsWeb) ...[
                   const Divider(),

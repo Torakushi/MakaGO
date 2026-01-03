@@ -12,6 +12,7 @@ import '../domain/attempt_clock.dart';
 import '../domain/rating.dart' show rankLabel;
 import '../goban/board.dart';
 import '../goban/goban_view.dart';
+import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
 
 enum _Phase { playing, solved, failed }
@@ -43,6 +44,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   Point<int>? _lastMove;
   bool _zoomed = true;
   bool _tapDirect = false;
+  bool _showMascot = true;
   Timer? _replayTimer;
   List<String> _notes = [];
   final AttemptClock _clock = AttemptClock();
@@ -66,6 +68,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _replayTimer?.cancel();
     _tapDirect = await widget.user
         .boolSetting(UserRepository.settingTapDirect, fallback: false);
+    _showMascot = await widget.user
+        .boolSetting(UserRepository.settingShowMascot, fallback: true);
     final puzzle = await widget.repo.puzzle(_puzzleId);
     if (!mounted) return;
     setState(() {
@@ -158,7 +162,19 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _StatusBanner(phase: _phase, toPlay: puzzle.toPlay),
+        _StatusBanner(
+          phase: _phase,
+          toPlay: puzzle.toPlay,
+          face: !_showMascot
+              ? null
+              : switch (_phase) {
+                  _Phase.solved => MascotFace.happy,
+                  _Phase.failed => MascotFace.sad,
+                  _Phase.playing => widget.mode == AttemptMode.learn
+                      ? MascotFace.teaching2
+                      : null,
+                },
+        ),
         NotesPanel(description: puzzle.description, notes: _notes),
         Wrap(
           alignment: WrapAlignment.center,
@@ -225,8 +241,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 class _StatusBanner extends StatelessWidget {
   final _Phase phase;
   final Stone toPlay;
+  final MascotFace? face;
 
-  const _StatusBanner({required this.phase, required this.toPlay});
+  const _StatusBanner(
+      {required this.phase, required this.toPlay, this.face});
 
   @override
   Widget build(BuildContext context) {
@@ -240,12 +258,23 @@ class _StatusBanner extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
-        text,
-        style: Theme.of(context)
-            .textTheme
-            .titleMedium
-            ?.copyWith(color: color, fontWeight: FontWeight.w600),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (face != null) ...[
+            MascotAvatar(face: face!, size: 36),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }

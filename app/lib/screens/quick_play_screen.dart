@@ -11,6 +11,7 @@ import '../domain/quick_play.dart';
 import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
 import '../goban/goban_view.dart';
+import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
 
 const sessionLength = 10;
@@ -44,6 +45,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _zoomed = true;
   bool _autoNext = false;
   bool _tapDirect = false;
+  bool _showMascot = true;
+  bool _surprise = false;
 
   double _rating = 0;
   double _sessionStartRating = 0;
@@ -68,6 +71,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         .boolSetting(UserRepository.settingAutoNext, fallback: false);
     _tapDirect = await widget.user
         .boolSetting(UserRepository.settingTapDirect, fallback: false);
+    _showMascot = await widget.user
+        .boolSetting(UserRepository.settingShowMascot, fallback: true);
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
     _played = 0;
@@ -115,6 +120,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   Future<void> _finish({required bool solved}) async {
     final durationMs = _clock.stop();
+    _surprise = solved &&
+        _effectiveRank != null &&
+        expectedScore(_rating, _effectiveRank!) < 0.3;
     if (_countedIds.add(_puzzle!.id)) {
       _played += 1;
       if (solved) _solvedCount += 1;
@@ -302,7 +310,18 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}',
           style: Theme.of(context).textTheme.labelLarge,
         ),
-        _StatusLine(phase: _phase, delta: _lastDelta),
+        _StatusLine(
+          phase: _phase,
+          delta: _lastDelta,
+          face: !_showMascot
+              ? null
+              : switch (_phase) {
+                  _Phase.solved =>
+                    _surprise ? MascotFace.surprised : MascotFace.happy,
+                  _Phase.failed => MascotFace.sad,
+                  _ => null,
+                },
+        ),
         NotesPanel(description: puzzle.description, notes: _notes),
         Wrap(
           alignment: WrapAlignment.center,
@@ -394,8 +413,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 class _StatusLine extends StatelessWidget {
   final _Phase phase;
   final double? delta;
+  final MascotFace? face;
 
-  const _StatusLine({required this.phase, required this.delta});
+  const _StatusLine(
+      {required this.phase, required this.delta, this.face});
 
   @override
   Widget build(BuildContext context) {
@@ -412,12 +433,23 @@ class _StatusLine extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
-        text,
-        style: Theme.of(context)
-            .textTheme
-            .titleMedium
-            ?.copyWith(color: color, fontWeight: FontWeight.w600),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (face != null) ...[
+            MascotAvatar(face: face!, size: 36),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }

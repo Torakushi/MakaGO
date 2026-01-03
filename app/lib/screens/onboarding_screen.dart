@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/rating.dart';
+import '../widgets/mascot.dart';
 import 'home_screen.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -29,8 +30,12 @@ class OnboardingScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              const MascotAvatar(face: MascotFace.neutral, size: 96),
+              const SizedBox(height: 12),
               Text('Welcome!',
                   style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              const Text("Woof! I'm Maka, your Go tutor."),
               const SizedBox(height: 8),
               const Text('How strong are you at Go?'),
               const SizedBox(height: 24),

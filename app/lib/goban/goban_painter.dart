@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+import '../engine/move_tree.dart';
 import 'board.dart';
 
 class GobanPainter extends CustomPainter {
@@ -9,6 +10,7 @@ class GobanPainter extends CustomPainter {
   final Point<int>? lastMove;
   final Point<int>? ghost;
   final Point<int>? hintZone;
+  final List<BoardMark> marks;
   final Stone toPlay;
 
   static const _wood = Color(0xFFDCB35C);
@@ -21,6 +23,7 @@ class GobanPainter extends CustomPainter {
     this.lastMove,
     this.ghost,
     this.hintZone,
+    this.marks = const [],
     this.toPlay = Stone.black,
   });
 
@@ -73,8 +76,59 @@ class GobanPainter extends CustomPainter {
       );
     }
 
+    for (final mark in marks) {
+      final p = mark.point;
+      if (p.x < region.left || p.x > region.right) continue;
+      if (p.y < region.top || p.y > region.bottom) continue;
+      _paintMark(canvas, center(p.x, p.y), cell, mark);
+    }
+
     if (ghost != null && !board.stones.containsKey(ghost)) {
       _paintGhost(canvas, center(ghost!.x, ghost!.y), cell);
+    }
+  }
+
+  void _paintMark(Canvas canvas, Offset c, double cell, BoardMark mark) {
+    final stone = board.stones[mark.point];
+    final color = stone == Stone.black ? Colors.white : const Color(0xFF7A2E12);
+    if (mark.isLetter) {
+      if (stone == null) {
+        canvas.drawCircle(c, cell * 0.34, Paint()..color = _wood);
+      }
+      final tp = TextPainter(
+        text: TextSpan(
+          text: mark.symbol,
+          style: TextStyle(
+            color: color,
+            fontSize: cell * 0.55,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+      return;
+    }
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(2.0, cell * 0.07)
+      ..color = color;
+    final r = cell * 0.28;
+    switch (mark.symbol) {
+      case 'triangle':
+        final path = Path()
+          ..moveTo(c.dx, c.dy - r)
+          ..lineTo(c.dx - r * 0.87, c.dy + r * 0.5)
+          ..lineTo(c.dx + r * 0.87, c.dy + r * 0.5)
+          ..close();
+        canvas.drawPath(path, paint);
+      case 'square':
+        canvas.drawRect(Rect.fromCircle(center: c, radius: r * 0.85), paint);
+      case 'circle':
+        canvas.drawCircle(c, r, paint);
+      case 'cross':
+        canvas.drawLine(c - Offset(r, r), c + Offset(r, r), paint);
+        canvas.drawLine(c + Offset(-r, r), c + Offset(r, -r), paint);
     }
   }
 
@@ -184,5 +238,6 @@ class GobanPainter extends CustomPainter {
       old.lastMove != lastMove ||
       old.ghost != ghost ||
       old.hintZone != hintZone ||
+      old.marks != marks ||
       old.toPlay != toPlay;
 }

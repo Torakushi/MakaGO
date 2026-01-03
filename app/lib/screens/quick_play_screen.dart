@@ -10,6 +10,7 @@ import '../domain/calibration.dart';
 import '../domain/quick_play.dart';
 import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
+import '../goban/board.dart';
 import '../goban/goban_view.dart';
 import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
@@ -47,6 +48,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _tapDirect = false;
   bool _showMascot = true;
   bool _surprise = false;
+  static const _sandboxLimit = 12;
+  final List<Board> _sandboxHistory = [];
+  Stone _sandboxToPlay = Stone.black;
 
   double _rating = 0;
   double _sessionStartRating = 0;
@@ -113,12 +117,13 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastMove = null;
       _lastDelta = null;
       _notes = [];
+      _sandboxHistory.clear();
       _phase = _Phase.playing;
     });
     _clock.restart();
   }
 
-  Future<void> _finish({required bool solved}) async {
+  Future<void> _finish({required bool solved, Stone? sandboxStart}) async {
     final durationMs = _clock.stop();
     _surprise = solved &&
         _effectiveRank != null &&
@@ -159,17 +164,51 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     );
     if (!mounted) return;
     final shown = solved ? _Phase.solved : _Phase.failed;
-    setState(() => _phase = shown);
+    setState(() {
+      _phase = shown;
+      if (!solved) {
+        _sandboxHistory.clear();
+        _sandboxToPlay = sandboxStart ?? _engine!.playerColor;
+      }
+    });
     if (_autoNext) {
       final id = _puzzle!.id;
       await Future.delayed(const Duration(milliseconds: 1200));
-      if (mounted && _phase == shown && _puzzle!.id == id) _next();
+      if (mounted &&
+          _phase == shown &&
+          _puzzle!.id == id &&
+          _sandboxHistory.isEmpty) {
+        _next();
+      }
     }
+  }
+
+  void _sandboxPlay(Point<int> p) {
+    if (_sandboxHistory.length >= _sandboxLimit) return;
+    final engine = _engine!;
+    setState(() {
+      _sandboxHistory.add(engine.board);
+      engine.board = engine.board.place(p, _sandboxToPlay);
+      _lastMove = p;
+      _sandboxToPlay =
+          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+    });
+  }
+
+  void _sandboxUndo() {
+    if (_sandboxHistory.isEmpty) return;
+    setState(() {
+      _engine!.board = _sandboxHistory.removeLast();
+      _sandboxToPlay =
+          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+      _lastMove = null;
+    });
   }
 
   void _onPlay(Point<int> p) {
     final result = _engine!.play(p);
     setState(() {
+      _hintZone = null;
       _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;
       _notes = [..._notes, ...result.notes];
     });
@@ -177,7 +216,14 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       case PlayOutcome.solved:
         _finish(solved: true);
       case PlayOutcome.wrong:
-        _finish(solved: false);
+        final lastStone = result.replies.isEmpty
+            ? _engine!.playerColor
+            : result.replies.last.$2;
+        _finish(
+          solved: false,
+          sandboxStart:
+              lastStone == Stone.black ? Stone.white : Stone.black,
+        );
       case PlayOutcome.advanced:
         break;
     }
@@ -206,6 +252,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _hintZone = null;
       _lastMove = null;
       _notes = [];
+      _sandboxHistory.clear();
       _phase = _Phase.playing;
     });
     _clock.restart();
@@ -292,16 +339,34 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   Widget _puzzleBody(BuildContext context) {
     final puzzle = _puzzle!;
     final engine = _engine!;
+    final face = !_showMascot
+        ? null
+        : switch (_phase) {
+            _Phase.solved =>
+              _surprise ? MascotFace.surprised : MascotFace.happy,
+            _Phase.failed => MascotFace.sad,
+            _ => MascotFace.neutral,
+          };
     final goban = GobanView(
       board: engine.board,
-      toPlay: puzzle.toPlay,
+      toPlay: _phase == _Phase.failed ? _sandboxToPlay : puzzle.toPlay,
       lastMove: _lastMove,
       hintZone: _hintZone,
+      marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
-      onPlay: _phase == _Phase.playing ? _onPlay : null,
+      onPlay: switch (_phase) {
+        _Phase.playing => _onPlay,
+        _Phase.failed => _sandboxPlay,
+        _ => null,
+      },
     );
 
+    final panel = TutorPanel(
+      face: face,
+      status: _StatusLine(phase: _phase, delta: _lastDelta),
+      notes: NotesPanel(description: puzzle.description, notes: _notes),
+    );
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -310,19 +375,6 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}',
           style: Theme.of(context).textTheme.labelLarge,
         ),
-        _StatusLine(
-          phase: _phase,
-          delta: _lastDelta,
-          face: !_showMascot
-              ? null
-              : switch (_phase) {
-                  _Phase.solved =>
-                    _surprise ? MascotFace.surprised : MascotFace.happy,
-                  _Phase.failed => MascotFace.sad,
-                  _ => null,
-                },
-        ),
-        NotesPanel(description: puzzle.description, notes: _notes),
         Wrap(
           alignment: WrapAlignment.center,
           children: [
@@ -343,6 +395,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                 onPressed: () => _finish(solved: false),
               ),
             ] else ...[
+              if (_phase == _Phase.failed)
+                IconButton(
+                  tooltip: 'Undo one stone',
+                  icon: const Icon(Icons.undo),
+                  onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
+                ),
               IconButton(
                 tooltip: 'Retry (no rating change)',
                 icon: const Icon(Icons.replay),
@@ -364,7 +422,15 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         if (orientation == Orientation.portrait) {
           return Column(
             children: [
-              Padding(padding: const EdgeInsets.all(12), child: goban),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+                  child: goban,
+                ),
+              ),
+              Expanded(child: Center(child: panel)),
               controls,
             ],
           );
@@ -373,7 +439,15 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           children: [
             Expanded(
                 child: Padding(padding: const EdgeInsets.all(12), child: goban)),
-            SizedBox(width: 220, child: controls),
+            SizedBox(
+              width: 260,
+              child: Column(
+                children: [
+                  Expanded(child: SingleChildScrollView(child: panel)),
+                  controls,
+                ],
+              ),
+            ),
           ],
         );
       },
@@ -413,10 +487,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 class _StatusLine extends StatelessWidget {
   final _Phase phase;
   final double? delta;
-  final MascotFace? face;
 
-  const _StatusLine(
-      {required this.phase, required this.delta, this.face});
+  const _StatusLine({required this.phase, required this.delta});
 
   @override
   Widget build(BuildContext context) {
@@ -433,23 +505,12 @@ class _StatusLine extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (face != null) ...[
-            MascotAvatar(face: face!, size: 36),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(
-              text,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
+      child: Text(
+        text,
+        style: Theme.of(context)
+            .textTheme
+            .titleMedium
+            ?.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

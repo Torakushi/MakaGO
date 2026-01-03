@@ -1,11 +1,22 @@
 import 'dart:math';
 
+class BoardMark {
+  final Point<int> point;
+  final String symbol;
+
+  const BoardMark(this.point, this.symbol);
+
+  bool get isLetter =>
+      !const {'triangle', 'square', 'circle', 'cross'}.contains(symbol);
+}
+
 class MoveNode {
   final int x;
   final int y;
   final bool correctAnswer;
   final bool wrongAnswer;
   final String? text;
+  final List<BoardMark> marks;
   final List<MoveNode> branches;
 
   const MoveNode({
@@ -14,6 +25,7 @@ class MoveNode {
     this.correctAnswer = false,
     this.wrongAnswer = false,
     this.text,
+    this.marks = const [],
     this.branches = const [],
   });
 
@@ -55,11 +67,49 @@ class MoveNode {
         y: (json['y'] as num?)?.toInt() ?? -1,
         correctAnswer: json['correct_answer'] == true,
         wrongAnswer: json['wrong_answer'] == true,
-        text: (json['text'] as String?)?.trim().isEmpty ?? true
-            ? null
-            : (json['text'] as String).trim(),
+        text: _cleanText(json['text']),
+        marks: _parseMarks(json['marks']),
         branches: branches,
       );
+
+  static List<BoardMark> _parseMarks(Object? raw) {
+    if (raw is! List) return const [];
+    final out = <BoardMark>[];
+    for (final entry in raw) {
+      if (entry is! Map<String, dynamic>) continue;
+      final x = (entry['x'] as num?)?.toInt();
+      final y = (entry['y'] as num?)?.toInt();
+      final marks = entry['marks'];
+      if (x == null || y == null || x < 0 || y < 0) continue;
+      if (marks is! Map<String, dynamic>) continue;
+      final letter = marks['letter'] ?? marks['transient_letter'];
+      if (letter is String && letter.trim().isNotEmpty) {
+        out.add(BoardMark(Point(x, y), letter.trim()));
+        continue;
+      }
+      for (final symbol in const ['triangle', 'square', 'circle', 'cross']) {
+        if (marks[symbol] == true) {
+          out.add(BoardMark(Point(x, y), symbol));
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  // OGS authors write html in move comments.
+  static String? _cleanText(Object? raw) {
+    if (raw is! String) return null;
+    var t = raw.replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n');
+    t = t.replaceAll(RegExp(r'<[^>]+>'), '');
+    t = t
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .trim();
+    return t.isEmpty ? null : t;
+  }
 
   MoveNode? childAt(Point<int> p) {
     for (final b in branches) {

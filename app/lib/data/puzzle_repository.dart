@@ -123,7 +123,7 @@ class PuzzleRepository {
     final rows = await db.query(
       'puzzles',
       columns: ['id', 'collection_id', 'name', 'rank'],
-      where: 'rank BETWEEN ? AND ? AND (rank >= 1 OR collection_id >= ?)',
+      where: 'rank BETWEEN ? AND ? AND rank >= 1 AND collection_id < ?',
       whereArgs: [minRank, maxRank, tutorialCollectionsStart],
       orderBy: 'RANDOM()',
       limit: limit,

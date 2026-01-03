@@ -40,8 +40,13 @@ class PuzzleScreen extends StatefulWidget {
 class _PuzzleScreenState extends State<PuzzleScreen> {
   Puzzle? _puzzle;
   PuzzleEngine? _engine;
+  static const _sandboxLimit = 12;
+
   _Phase _phase = _Phase.playing;
   Point<int>? _lastMove;
+  Point<int>? _hintZone;
+  final List<Board> _sandboxHistory = [];
+  Stone _sandboxToPlay = Stone.black;
   bool _zoomed = true;
   bool _tapDirect = false;
   bool _showMascot = true;
@@ -81,15 +86,24 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       );
       _phase = _Phase.playing;
       _lastMove = null;
+      _hintZone = null;
+      _sandboxHistory.clear();
       _notes = [];
     });
     _clock.restart();
+  }
+
+  void _hint() {
+    final moves = _engine!.solution();
+    if (moves.isEmpty) return;
+    setState(() => _hintZone = moves.first.$1);
   }
 
   void _onPlay(Point<int> p) {
     final engine = _engine!;
     final result = engine.play(p);
     setState(() {
+      _hintZone = null;
       _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;
       _notes = [..._notes, ...result.notes];
       switch (result.outcome) {
@@ -100,12 +114,39 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               solved: true, mode: widget.mode, durationMs: _clock.stop());
         case PlayOutcome.wrong:
           _phase = _Phase.failed;
+          _sandboxHistory.clear();
+          final lastStone =
+              result.replies.isEmpty ? engine.playerColor : result.replies.last.$2;
+          _sandboxToPlay =
+              lastStone == Stone.black ? Stone.white : Stone.black;
           HapticFeedback.heavyImpact();
           widget.user.recordAttempt(_puzzleId,
               solved: false, mode: widget.mode, durationMs: _clock.stop());
         case PlayOutcome.advanced:
           break;
       }
+    });
+  }
+
+  void _sandboxPlay(Point<int> p) {
+    if (_sandboxHistory.length >= _sandboxLimit) return;
+    final engine = _engine!;
+    setState(() {
+      _sandboxHistory.add(engine.board);
+      engine.board = engine.board.place(p, _sandboxToPlay);
+      _lastMove = p;
+      _sandboxToPlay =
+          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+    });
+  }
+
+  void _sandboxUndo() {
+    if (_sandboxHistory.isEmpty) return;
+    setState(() {
+      _engine!.board = _sandboxHistory.removeLast();
+      _sandboxToPlay =
+          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+      _lastMove = null;
     });
   }
 
@@ -151,31 +192,38 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
     final goban = GobanView(
       board: engine.board,
-      toPlay: puzzle.toPlay,
+      toPlay: _phase == _Phase.failed ? _sandboxToPlay : puzzle.toPlay,
       lastMove: _lastMove,
+      hintZone: _hintZone,
+      marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
-      onPlay: _phase == _Phase.playing ? _onPlay : null,
+      onPlay: switch (_phase) {
+        _Phase.playing => _onPlay,
+        _Phase.failed => _sandboxPlay,
+        _Phase.solved => null,
+      },
     );
 
+    final face = !_showMascot
+        ? null
+        : switch (_phase) {
+            _Phase.solved => MascotFace.happy,
+            _Phase.failed => MascotFace.sad,
+            _Phase.playing => widget.mode == AttemptMode.learn
+                ? MascotFace.teaching2
+                : MascotFace.neutral,
+          };
+
     final hasNext = widget.index + 1 < widget.playlist.length;
+    final panel = TutorPanel(
+      face: face,
+      status: _StatusBanner(phase: _phase, toPlay: puzzle.toPlay),
+      notes: NotesPanel(description: puzzle.description, notes: _notes),
+    );
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _StatusBanner(
-          phase: _phase,
-          toPlay: puzzle.toPlay,
-          face: !_showMascot
-              ? null
-              : switch (_phase) {
-                  _Phase.solved => MascotFace.happy,
-                  _Phase.failed => MascotFace.sad,
-                  _Phase.playing => widget.mode == AttemptMode.learn
-                      ? MascotFace.teaching2
-                      : null,
-                },
-        ),
-        NotesPanel(description: puzzle.description, notes: _notes),
         Wrap(
           alignment: WrapAlignment.center,
           children: [
@@ -184,17 +232,29 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               icon: Icon(_zoomed ? Icons.zoom_out_map : Icons.zoom_in_map),
               onPressed: () => setState(() => _zoomed = !_zoomed),
             ),
+            if (_phase == _Phase.playing)
+              IconButton(
+                tooltip: 'Hint',
+                icon: const Icon(Icons.lightbulb_outline),
+                onPressed: _hintZone != null ? null : _hint,
+              ),
             IconButton(
               tooltip: 'Retry',
               icon: const Icon(Icons.replay),
               onPressed: _load,
             ),
-            if (_phase == _Phase.failed)
+            if (_phase == _Phase.failed) ...[
+              IconButton(
+                tooltip: 'Undo one stone',
+                icon: const Icon(Icons.undo),
+                onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
+              ),
               IconButton(
                 tooltip: 'Show solution',
                 icon: const Icon(Icons.lightbulb_outline),
                 onPressed: _showSolution,
               ),
+            ],
             if (hasNext && _phase != _Phase.playing)
               IconButton(
                 tooltip: 'Next puzzle',
@@ -218,7 +278,16 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
             if (orientation == Orientation.portrait) {
               return Column(
                 children: [
-                  Padding(padding: const EdgeInsets.all(12), child: goban),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxHeight:
+                              MediaQuery.sizeOf(context).height * 0.5),
+                      child: goban,
+                    ),
+                  ),
+                  Expanded(child: Center(child: panel)),
                   controls,
                 ],
               );
@@ -228,7 +297,16 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 Expanded(
                     child:
                         Padding(padding: const EdgeInsets.all(12), child: goban)),
-                SizedBox(width: 220, child: controls),
+                SizedBox(
+                  width: 260,
+                  child: Column(
+                    children: [
+                      Expanded(
+                          child: SingleChildScrollView(child: panel)),
+                      controls,
+                    ],
+                  ),
+                ),
               ],
             );
           },
@@ -241,10 +319,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 class _StatusBanner extends StatelessWidget {
   final _Phase phase;
   final Stone toPlay;
-  final MascotFace? face;
 
-  const _StatusBanner(
-      {required this.phase, required this.toPlay, this.face});
+  const _StatusBanner({required this.phase, required this.toPlay});
 
   @override
   Widget build(BuildContext context) {
@@ -254,27 +330,16 @@ class _StatusBanner extends StatelessWidget {
           Theme.of(context).colorScheme.onSurface
         ),
       _Phase.solved => ('Solved!', Colors.green),
-      _Phase.failed => ('Wrong, try again', Colors.red),
+      _Phase.failed => ('Wrong, explore or retry', Colors.red),
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (face != null) ...[
-            MascotAvatar(face: face!, size: 36),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(
-              text,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        text,
+        style: Theme.of(context)
+            .textTheme
+            .titleMedium
+            ?.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

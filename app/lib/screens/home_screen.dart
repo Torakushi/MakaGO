@@ -8,6 +8,7 @@ import 'learn_screen.dart';
 import 'quick_play_screen.dart';
 import 'settings_screen.dart';
 import 'stats_screen.dart';
+import '../widgets/mascot.dart';
 
 class HomeScreen extends StatefulWidget {
   final PuzzleRepository repo;
@@ -26,11 +27,49 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _refresh();
+    _maybeIntroduceMaka();
   }
 
   Future<void> _refresh() async {
     final rating = await widget.user.rating();
     if (mounted) setState(() => _rating = rating);
+  }
+
+  Future<void> _maybeIntroduceMaka() async {
+    final show = await widget.user
+        .boolSetting(UserRepository.settingShowMascot, fallback: true);
+    final done = await widget.user
+        .boolSetting(UserRepository.kvMakaIntroduced, fallback: false);
+    if (!show || done || !mounted) return;
+    await widget.user.setBoolSetting(UserRepository.kvMakaIntroduced, true);
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const MascotAvatar(face: MascotFace.neutral, size: 140),
+            const SizedBox(height: 12),
+            Text("Woof! I'm Maka, your Go tutor.",
+                style: Theme.of(context).textTheme.titleMedium,
+                textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            const Text(
+              "I'll cheer for you while you solve puzzles and guide you "
+              'through the tutorials. You can hide me in the settings.',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Let's go!"),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

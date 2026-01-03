@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../data/user_repository.dart';
+import '../domain/rating.dart';
 
 class SettingsScreen extends StatefulWidget {
   final UserRepository user;
@@ -111,8 +112,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Reset statistics?'),
         content: const Text(
-            'The whole attempts history will be deleted. Your rating and '
-            'your solved puzzles are kept. This cannot be undone.'),
+            'The whole attempts history and your rating will be deleted, '
+            'and you will pick your level again. Solved puzzles are kept. '
+            'This cannot be undone.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -127,6 +129,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (confirmed != true) return;
     await widget.user.resetStats();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('How strong are you at Go?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final level in StartLevel.values)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: FilledButton.tonal(
+                  onPressed: () async {
+                    await widget.user.setRating(level.rank.toDouble());
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                  child: Text(level.label),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Statistics reset')));
@@ -198,8 +224,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: Theme.of(context).colorScheme.error),
                   title: const Text('Reset statistics'),
                   subtitle: const Text(
-                      'Clears the attempts history behind the stats. '
-                      'Rating and solved puzzles are kept'),
+                      'Clears the attempts history and the rating, then '
+                      'asks your level again. Solved puzzles are kept'),
                   onTap: _confirmResetStats,
                 ),
               ],

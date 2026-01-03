@@ -14,6 +14,7 @@ class OnboardingScreen extends StatelessWidget {
 
   Future<void> _pick(BuildContext context, StartLevel level) async {
     await user.setRating(level.rank.toDouble());
+    await user.setBoolSetting(UserRepository.kvMakaIntroduced, true);
     if (!context.mounted) return;
     Navigator.pushReplacement(
       context,

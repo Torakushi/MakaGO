@@ -31,9 +31,10 @@ void main() {
     await user.setPuzzleRating(1, 17.5, 1);
     final backup = await user.exportBytes();
 
-    await user.setRating(5);
     await user.resetStats();
+    await user.setRating(5);
     expect(await user.rating(), 5);
+    expect(await user.allAttempts(), isEmpty);
 
     await user.importBytes(backup);
     expect(await user.rating(), 22);

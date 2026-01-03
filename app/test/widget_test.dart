@@ -38,7 +38,12 @@ void main() {
   }
 
   Future<void> pumpApp(WidgetTester tester, {bool onboarded = true}) async {
-    if (onboarded) await tester.runAsync(() => user.setRating(15));
+    if (onboarded) {
+      await tester.runAsync(() async {
+        await user.setRating(15);
+        await user.setBoolSetting(UserRepository.kvMakaIntroduced, true);
+      });
+    }
     await tester.pumpWidget(
         MakaGoApp(repo: repo, user: user, onboarded: onboarded));
     await settleReal(tester);
@@ -123,6 +128,23 @@ void main() {
     final progress = await tester.runAsync(() => user.progressOf(19357));
     expect(progress!.status, ProgressStatus.solved);
     expect(await tester.runAsync(() => user.rating()), 15);
+  });
+
+  testWidgets('maka introduces herself once to existing users',
+      (tester) async {
+    await tester.runAsync(() => user.setRating(15));
+    await tester.pumpWidget(
+        MakaGoApp(repo: repo, user: user, onboarded: true));
+    await settleReal(tester);
+
+    expect(find.text("Woof! I'm Maka, your Go tutor."), findsOneWidget);
+    await tester.tap(find.text("Let's go!"));
+    await settleReal(tester);
+    expect(find.text("Woof! I'm Maka, your Go tutor."), findsNothing);
+
+    final done = await tester.runAsync(() =>
+        user.boolSetting(UserRepository.kvMakaIntroduced, fallback: false));
+    expect(done, isTrue);
   });
 
   testWidgets('maka reacts when a puzzle is solved', (tester) async {
@@ -228,6 +250,32 @@ void main() {
     expect(find.text('100%'), findsOneWidget);
     expect(find.text('30k-20k'), findsOneWidget);
     expect(find.text('30s'), findsNWidgets(2));
+  });
+
+  testWidgets('a failed puzzle becomes a sandbox with one-stone undo',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+    await tester.tap(find.text('Ranked'));
+    await settleReal(tester);
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await settleReal(tester);
+    expect(find.textContaining('Wrong'), findsOneWidget);
+
+    int stones() =>
+        tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
+    final before = stones();
+    final spot = emptySpot(tester);
+    await tester.tapAt(spot);
+    await tester.pump();
+    await tester.tapAt(spot);
+    await settleReal(tester);
+    expect(stones(), before + 1);
+
+    await tester.tap(find.byIcon(Icons.undo));
+    await settleReal(tester);
+    expect(stones(), before);
   });
 
   testWidgets('training session never touches the rating', (tester) async {

@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../engine/move_tree.dart';
 import 'board.dart';
 import 'goban_painter.dart';
 
@@ -10,6 +11,7 @@ class GobanView extends StatefulWidget {
   final Stone toPlay;
   final Point<int>? lastMove;
   final Point<int>? hintZone;
+  final List<BoardMark> marks;
   final bool zoomed;
   final bool tapDirect;
   final void Function(Point<int>)? onPlay;
@@ -20,6 +22,7 @@ class GobanView extends StatefulWidget {
     this.toPlay = Stone.black,
     this.lastMove,
     this.hintZone,
+    this.marks = const [],
     this.zoomed = true,
     this.tapDirect = false,
     this.onPlay,
@@ -52,6 +55,15 @@ class _GobanViewState extends State<GobanView> {
         top: min(region.top, max(0, hint.y - 1)),
         right: max(region.right, min(widget.board.width - 1, hint.x + 1)),
         bottom: max(region.bottom, min(widget.board.height - 1, hint.y + 1)),
+      );
+    }
+    for (final mark in widget.marks) {
+      region = (
+        left: min(region.left, mark.point.x),
+        top: min(region.top, mark.point.y),
+        right: max(region.right, min(widget.board.width - 1, mark.point.x)),
+        bottom:
+            max(region.bottom, min(widget.board.height - 1, mark.point.y)),
       );
     }
     final cols = region.right - region.left + 1;
@@ -96,6 +108,7 @@ class _GobanViewState extends State<GobanView> {
                 lastMove: widget.lastMove,
                 ghost: _ghost,
                 hintZone: widget.hintZone,
+                marks: widget.marks,
                 toPlay: widget.toPlay,
               ),
             ),

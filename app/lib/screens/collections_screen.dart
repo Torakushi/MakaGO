@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
@@ -6,7 +8,7 @@ import '../data/user_repository.dart';
 import '../domain/rating.dart';
 import 'puzzle_list_screen.dart';
 
-enum _Sort { rating, level, progress }
+enum _Sort { rating, popular, level, progress }
 
 class CollectionsScreen extends StatefulWidget {
   final PuzzleRepository repo;
@@ -22,8 +24,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   List<PuzzleCollection>? _collections;
   Map<int, double> _avgRanks = {};
   Map<int, int> _solved = {};
+  Set<int> _favorites = {};
+  double? _rating;
   _Sort _sort = _Sort.rating;
   String _search = '';
+  bool _favoritesOnly = false;
+  RangeValues _rankRange = const RangeValues(0, 38);
+  RangeValues _ratingRange = const RangeValues(3, 5);
 
   @override
   void initState() {
@@ -35,36 +42,188 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     final collections = await widget.repo.collections();
     final avgRanks = await widget.repo.collectionAvgRanks();
     final progress = await widget.user.allProgress();
+    final favorites = await widget.user.favoriteCollections();
     final solvedIds = progress.values
         .where((p) => p.status == ProgressStatus.solved)
         .map((p) => p.puzzleId)
         .toSet();
     final solved = await widget.repo.solvedCounts(solvedIds);
+    final rating = await widget.user.rating();
     if (!mounted) return;
     setState(() {
       _collections = collections;
       _avgRanks = avgRanks;
       _solved = solved;
+      _favorites = favorites;
+      _rating = rating;
     });
   }
 
+  List<PuzzleCollection> _recommended() {
+    final rating = _rating;
+    if (rating == null) return const [];
+    final candidates = _collections!.where((c) {
+      final avg = _avgRanks[c.id];
+      return avg != null &&
+          (avg - rating).abs() <= 4 &&
+          c.rating >= 4.0 &&
+          c.ratingCount >= 50;
+    }).toList()
+      ..sort((a, b) => (b.rating * log(b.ratingCount + 1))
+          .compareTo(a.rating * log(a.ratingCount + 1)));
+    return candidates.take(5).toList();
+  }
+
+  bool get _filtersActive =>
+      _rankRange != const RangeValues(0, 38) ||
+      _ratingRange != const RangeValues(3, 5);
+
   List<PuzzleCollection> _visible() {
     final needle = _search.trim().toLowerCase();
-    final list = _collections!
-        .where((c) => needle.isEmpty || c.name.toLowerCase().contains(needle))
-        .toList();
+    final list = _collections!.where((c) {
+      if (needle.isNotEmpty && !c.name.toLowerCase().contains(needle)) {
+        return false;
+      }
+      if (_favoritesOnly && !_favorites.contains(c.id)) return false;
+      if (c.rating < _ratingRange.start || c.rating > _ratingRange.end) {
+        return false;
+      }
+      final avg = _avgRanks[c.id];
+      if (_rankRange != const RangeValues(0, 38)) {
+        if (avg == null) return false;
+        if (avg < _rankRange.start || avg > _rankRange.end) return false;
+      }
+      return true;
+    }).toList();
     switch (_sort) {
       case _Sort.rating:
         list.sort((a, b) => b.rating.compareTo(a.rating));
+      case _Sort.popular:
+        list.sort((a, b) => b.ratingCount.compareTo(a.ratingCount));
       case _Sort.level:
-        list.sort((a, b) => (_avgRanks[a.id] ?? 99).compareTo(
-            _avgRanks[b.id] ?? 99));
+        list.sort((a, b) =>
+            (_avgRanks[a.id] ?? 99).compareTo(_avgRanks[b.id] ?? 99));
       case _Sort.progress:
         double fraction(PuzzleCollection c) =>
             c.puzzleCount == 0 ? 0 : (_solved[c.id] ?? 0) / c.puzzleCount;
         list.sort((a, b) => fraction(b).compareTo(fraction(a)));
     }
     return list;
+  }
+
+  Future<void> _toggleFavorite(int collectionId) async {
+    final favorite = !_favorites.contains(collectionId);
+    await widget.user.setFavoriteCollection(collectionId, favorite);
+    setState(() {
+      favorite
+          ? _favorites.add(collectionId)
+          : _favorites.remove(collectionId);
+    });
+  }
+
+  void _openFilters() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) {
+          void both(void Function() f) {
+            setSheet(f);
+            setState(() {});
+          }
+
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Level (average rank)',
+                    style: Theme.of(context).textTheme.titleSmall),
+                RangeSlider(
+                  values: _rankRange,
+                  min: 0,
+                  max: 38,
+                  divisions: 38,
+                  labels: RangeLabels(
+                    rankLabel(_rankRange.start.round()),
+                    rankLabel(_rankRange.end.round()),
+                  ),
+                  onChanged: (v) => both(() => _rankRange = v),
+                ),
+                Text('Community rating',
+                    style: Theme.of(context).textTheme.titleSmall),
+                RangeSlider(
+                  values: _ratingRange,
+                  min: 3,
+                  max: 5,
+                  divisions: 20,
+                  labels: RangeLabels(
+                    '★ ${_ratingRange.start.toStringAsFixed(1)}',
+                    '★ ${_ratingRange.end.toStringAsFixed(1)}',
+                  ),
+                  onChanged: (v) => both(() => _ratingRange = v),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => both(() {
+                      _rankRange = const RangeValues(0, 38);
+                      _ratingRange = const RangeValues(3, 5);
+                    }),
+                    child: const Text('Reset'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+        child: Text(
+          text,
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(color: Theme.of(context).colorScheme.primary),
+        ),
+      );
+
+  Widget _collectionTile(BuildContext context, PuzzleCollection c) {
+    final avg = _avgRanks[c.id];
+    final solved = _solved[c.id] ?? 0;
+    final favorite = _favorites.contains(c.id);
+    final parts = [
+      '${c.puzzleCount} puzzles',
+      '★ ${c.rating.toStringAsFixed(1)}',
+      if (avg != null) '~${rankLabel(avg.round())}',
+      if (solved > 0) '$solved/${c.puzzleCount} solved',
+    ];
+    return ListTile(
+      title: Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Text(parts.join(' • ')),
+      trailing: IconButton(
+        tooltip: favorite ? 'Remove from favorites' : 'Add to favorites',
+        icon: Icon(
+          favorite ? Icons.star : Icons.star_border,
+          color: favorite ? Theme.of(context).colorScheme.primary : null,
+        ),
+        onPressed: () => _toggleFavorite(c.id),
+      ),
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PuzzleListScreen(
+                repo: widget.repo, user: widget.user, collection: c),
+          ),
+        );
+        _load();
+      },
+    );
   }
 
   @override
@@ -74,12 +233,30 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       appBar: AppBar(
         title: const Text('Collections'),
         actions: [
+          IconButton(
+            tooltip: 'Favorites only',
+            icon: Icon(_favoritesOnly ? Icons.star : Icons.star_border),
+            onPressed: () =>
+                setState(() => _favoritesOnly = !_favoritesOnly),
+          ),
+          IconButton(
+            tooltip: 'Filters',
+            icon: Icon(
+              Icons.tune,
+              color: _filtersActive
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
+            ),
+            onPressed: _openFilters,
+          ),
           PopupMenuButton<_Sort>(
             tooltip: 'Sort',
             icon: const Icon(Icons.sort),
             onSelected: (s) => setState(() => _sort = s),
             itemBuilder: (_) => const [
               PopupMenuItem(value: _Sort.rating, child: Text('Best rated')),
+              PopupMenuItem(
+                  value: _Sort.popular, child: Text('Most popular')),
               PopupMenuItem(value: _Sort.level, child: Text('Easiest first')),
               PopupMenuItem(
                   value: _Sort.progress, child: Text('Most solved')),
@@ -106,36 +283,28 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                 Expanded(
                   child: Builder(builder: (context) {
                     final visible = _visible();
+                    final showRec =
+                        _search.trim().isEmpty && !_favoritesOnly;
+                    final rec = showRec ? _recommended() : const <PuzzleCollection>[];
+                    final headers = rec.isEmpty ? 0 : 2;
                     return ListView.builder(
-                      itemCount: visible.length,
+                      itemCount: visible.length + rec.length + headers,
                       itemBuilder: (context, i) {
-                        final c = visible[i];
-                        final avg = _avgRanks[c.id];
-                        final solved = _solved[c.id] ?? 0;
-                        final parts = [
-                          '${c.puzzleCount} puzzles',
-                          '★ ${c.rating.toStringAsFixed(1)}',
-                          if (avg != null) '~${rankLabel(avg.round())}',
-                          if (solved > 0) '$solved/${c.puzzleCount} solved',
-                        ];
-                        return ListTile(
-                          title: Text(c.name,
-                              maxLines: 2, overflow: TextOverflow.ellipsis),
-                          subtitle: Text(parts.join(' • ')),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => PuzzleListScreen(
-                                    repo: widget.repo,
-                                    user: widget.user,
-                                    collection: c),
-                              ),
-                            );
-                            _load();
-                          },
-                        );
+                        if (rec.isNotEmpty) {
+                          if (i == 0) {
+                            return _header(context,
+                                'Recommended for you • ${ratingLabel(_rating!)}');
+                          }
+                          if (i <= rec.length) {
+                            return _collectionTile(context, rec[i - 1]);
+                          }
+                          if (i == rec.length + 1) {
+                            return _header(context, 'All collections');
+                          }
+                          return _collectionTile(
+                              context, visible[i - rec.length - 2]);
+                        }
+                        return _collectionTile(context, visible[i]);
                       },
                     );
                   }),

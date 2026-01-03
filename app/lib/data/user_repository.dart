@@ -47,6 +47,7 @@ class UserRepository {
   static const settingTapDirect = 'tap_direct';
   static const settingSpacedRepetition = 'spaced_repetition';
   static const settingShowMascot = 'show_mascot';
+  static const kvMakaIntroduced = 'maka_introduced';
 
   Database db;
   final DatabaseFactory? _factory;
@@ -70,7 +71,7 @@ class UserRepository {
     return factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 4,
+        version: 5,
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE progress (
@@ -87,6 +88,7 @@ class UserRepository {
             )''');
           await _createAttemptsTable(db);
           await _createCalibrationTables(db);
+          await _createFavoritesTable(db);
         },
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) {
@@ -96,6 +98,7 @@ class UserRepository {
                 .execute('ALTER TABLE attempts ADD COLUMN rating_after REAL');
           }
           if (oldVersion < 4) await _createCalibrationTables(db);
+          if (oldVersion < 5) await _createFavoritesTable(db);
         },
       ),
     );
@@ -111,6 +114,11 @@ class UserRepository {
           hint_used   INTEGER NOT NULL DEFAULT 0,
           mode        TEXT    NOT NULL,
           rating_after REAL
+        )''');
+
+  static Future<void> _createFavoritesTable(Database db) => db.execute('''
+        CREATE TABLE favorite_collections (
+          collection_id INTEGER PRIMARY KEY
         )''');
 
   static Future<void> _createCalibrationTables(Database db) async {
@@ -235,7 +243,10 @@ class UserRepository {
     return rows.isNotEmpty;
   }
 
-  Future<void> resetStats() => db.delete('attempts');
+  Future<void> resetStats() async {
+    await db.delete('attempts');
+    await db.delete('kv', where: 'key = ?', whereArgs: ['rating']);
+  }
 
   Future<Map<int, RatingSample>> puzzleRatings() async {
     final rows = await db.query('puzzle_ratings');
@@ -272,6 +283,24 @@ class UserRepository {
         {'collection_id': collectionId, 'bias': bias, 'samples': samples},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+
+  Future<Set<int>> favoriteCollections() async {
+    final rows = await db.query('favorite_collections');
+    return rows.map((r) => r['collection_id'] as int).toSet();
+  }
+
+  Future<void> setFavoriteCollection(int collectionId, bool favorite) =>
+      favorite
+          ? db.insert(
+              'favorite_collections',
+              {'collection_id': collectionId},
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            )
+          : db.delete(
+              'favorite_collections',
+              where: 'collection_id = ?',
+              whereArgs: [collectionId],
+            );
 
   Future<Uint8List> exportBytes() async {
     final (factory, path) = _backupTarget();

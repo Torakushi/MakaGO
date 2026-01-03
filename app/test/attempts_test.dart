@@ -43,13 +43,15 @@ void main() {
     await user.db.close();
   });
 
-  test('stats reset wipes the journal but keeps the rating gate', () async {
+  test('stats reset wipes the journal and rating, keeps the gate', () async {
     final user = await UserRepository.open(
         dbFactory: databaseFactoryFfi, dbPath: inMemoryDatabasePath);
+    await user.setRating(15);
     await user.recordAttempt(9, solved: true, mode: AttemptMode.ranked);
     expect(await user.countsForRating(9), isFalse);
 
     await user.resetStats();
+    expect(await user.rating(), isNull);
     expect((await user.db.query('attempts')).isEmpty, isTrue);
     expect(await user.countsForRating(9), isFalse);
     expect(await user.countsForRating(999), isTrue);
@@ -97,6 +99,20 @@ void main() {
     expect(rows.last['rating_after'], 15.4);
     await user.db.close();
     await dir.delete(recursive: true);
+  });
+
+  test('favorite collections roundtrip', () async {
+    final user = await UserRepository.open(
+        dbFactory: databaseFactoryFfi, dbPath: inMemoryDatabasePath);
+    expect(await user.favoriteCollections(), isEmpty);
+
+    await user.setFavoriteCollection(1329, true);
+    await user.setFavoriteCollection(279, true);
+    expect(await user.favoriteCollections(), {1329, 279});
+
+    await user.setFavoriteCollection(279, false);
+    expect(await user.favoriteCollections(), {1329});
+    await user.db.close();
   });
 
   test('v1 user db is migrated to v2 keeping progress', () async {

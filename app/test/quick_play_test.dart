@@ -51,7 +51,7 @@ void main() {
   });
 
   test('empty pool returns null', () async {
-    for (final id in [19357, 91331, 100569, 102435, 900001001]) {
+    for (final id in [19357, 91331, 100569, 102435]) {
       await user.recordAttempt(id, solved: true);
     }
     expect(await picker.next(15), isNull);
@@ -77,13 +77,7 @@ void main() {
     expect(pick!.id, isNot(91331));
   });
 
-  test('ogs rank 0 is quarantined, tutorial rank 0 is served', () async {
-    final pick = await picker.next(0);
-    expect(pick!.id, 900001001);
-  });
-
-  test('ogs rank 0 stays out once the tutorial is solved', () async {
-    await user.recordAttempt(900001001, solved: true);
+  test('rank 0 and tutorials never reach quick play', () async {
     final pick = await picker.next(0);
     expect(pick!.id, 100569);
   });

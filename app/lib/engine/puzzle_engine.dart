@@ -43,6 +43,8 @@ class PuzzleEngine {
 
   bool get finished => _finished;
 
+  List<BoardMark> get marks => _cursor.marks;
+
   PlayResult play(Point<int> p) {
     if (_finished || board.stones.containsKey(p)) {
       return const PlayResult(PlayOutcome.wrong);

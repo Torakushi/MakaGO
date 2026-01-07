@@ -4,6 +4,7 @@ import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/rating.dart';
 import '../domain/stats.dart';
+import '../l10n/app_localizations.dart';
 
 class StatsScreen extends StatefulWidget {
   final PuzzleRepository repo;
@@ -101,9 +102,10 @@ class _StatsScreenState extends State<StatsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final data = _data;
     return Scaffold(
-      appBar: AppBar(title: const Text('Stats')),
+      appBar: AppBar(title: Text(l10n.stats)),
       body: data == null
           ? const Center(child: CircularProgressIndicator())
           : data.attempts == 0
@@ -111,7 +113,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'No games yet. Play some puzzles and come back!',
+                      l10n.noGamesYet,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
@@ -129,7 +131,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       ),
                     if (data.curve.length >= 2) ...[
                       const SizedBox(height: 16),
-                      Text('Rating over ranked games',
+                      Text(l10n.ratingOverGames,
                           style: Theme.of(context).textTheme.titleSmall),
                       const SizedBox(height: 8),
                       SizedBox(
@@ -150,27 +152,29 @@ class _StatsScreenState extends State<StatsScreen> {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        _tile(context, '${data.attempts}', 'attempts'),
+                        _tile(context, '${data.attempts}',
+                            l10n.attemptsCaption),
                         _tile(
                             context,
                             '${(100 * data.solved / data.attempts).round()}%',
-                            'solved'),
-                        _tile(context, '${data.currentStreak}d',
-                            'streak (best ${data.bestStreak}d)'),
+                            l10n.solvedCaption),
+                        _tile(context, l10n.streakValue(data.currentStreak),
+                            l10n.streakCaption(
+                                l10n.streakValue(data.bestStreak))),
                         if (data.medianMs != null)
                           _tile(context, formatDuration(data.medianMs!),
-                              'median solve'),
+                              l10n.medianSolve),
                       ],
                     ),
                     if (data.buckets.isNotEmpty) ...[
                       const SizedBox(height: 24),
-                      Text('By level',
+                      Text(l10n.byLevel,
                           style: Theme.of(context).textTheme.titleSmall),
                       for (final (label, solved, median) in data.buckets)
                         ListTile(
                           dense: true,
                           title: Text(label),
-                          subtitle: Text('$solved solved'),
+                          subtitle: Text(l10n.nSolved(solved)),
                           trailing:
                               median == null ? null : Text(formatDuration(median)),
                         ),

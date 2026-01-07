@@ -1,0 +1,202 @@
+{
+  "@@locale": "en",
+  "quickPlay": "Quick Play",
+  "collections": "Collections",
+  "learn": "Learn",
+  "stats": "Stats",
+  "settings": "Settings",
+  "makaIntro": "Woof! I'm Maka, your Go tutor.",
+  "makaIntroBody": "I'll cheer for you while you solve puzzles and guide you through the tutorials. You can hide me in the settings.",
+  "letsGo": "Let's go!",
+  "welcome": "Welcome!",
+  "howStrong": "How strong are you at Go?",
+  "seedNote": "This only seeds your rating, it will adjust as you play.",
+  "levelBeginner": "Beginner (25k)",
+  "levelCasual": "Casual (15k)",
+  "levelIntermediate": "Intermediate (8k)",
+  "levelStrong": "Strong (2k)",
+  "levelDan": "Dan player",
+  "solvedCount": "{solved}/{total} solved",
+  "@solvedCount": {
+    "placeholders": {
+      "solved": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "fullBoard": "Full board",
+  "zoomRegion": "Zoom region",
+  "hint": "Hint",
+  "hintHalves": "Hint (halves the gain)",
+  "giveUp": "Give up",
+  "retry": "Retry",
+  "retryNoRating": "Retry (no rating change)",
+  "undoOneStone": "Undo one stone",
+  "showSolution": "Show solution",
+  "nextPuzzle": "Next puzzle",
+  "next": "Next",
+  "blackToPlay": "Black to play",
+  "whiteToPlay": "White to play",
+  "solvedBang": "Solved!",
+  "wrongExplore": "Wrong, explore or retry",
+  "wrong": "Wrong",
+  "yourMove": "Your move",
+  "training": "Training",
+  "ranked": "Ranked",
+  "trainingNoRating": "Training — no rating",
+  "howToPlay": "How do you want to play?",
+  "noPuzzleAvailable": "No puzzle available around your level right now. Come back after the solved ones cool down!",
+  "sessionDone": "Session done!",
+  "ratingChange": "Rating: {from} → {to} ({delta})",
+  "@ratingChange": {
+    "placeholders": {
+      "from": {"type": "String"},
+      "to": {"type": "String"},
+      "delta": {"type": "String"}
+    }
+  },
+  "playAgain": "Play again",
+  "home": "Home",
+  "favoritesOnly": "Favorites only",
+  "filters": "Filters",
+  "sort": "Sort",
+  "sortBestRated": "Best rated",
+  "sortMostPopular": "Most popular",
+  "sortEasiest": "Easiest first",
+  "sortMostSolved": "Most solved",
+  "filterLevel": "Level (average rank)",
+  "filterCommunityRating": "Community rating",
+  "reset": "Reset",
+  "searchCollections": "Search collections",
+  "recommendedForYou": "Recommended for you • {rating}",
+  "@recommendedForYou": {
+    "placeholders": {
+      "rating": {"type": "String"}
+    }
+  },
+  "allCollections": "All collections",
+  "puzzleCount": "{count} puzzles",
+  "@puzzleCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addToFavorites": "Add to favorites",
+  "removeFromFavorites": "Remove from favorites",
+  "autoNext": "Auto next in Quick Play",
+  "autoNextHint": "Go to the next puzzle without waiting on the result screen",
+  "tapDirect": "Direct stone placement",
+  "tapDirectHint": "One tap plays the stone, no confirmation tap",
+  "spacedRepetition": "Spaced repetition",
+  "spacedRepetitionHint": "Solved puzzles come back in Quick Play after a week. Off means a solved puzzle never comes back",
+  "showMaka": "Show Maka",
+  "showMakaHint": "The mascot reacts to your results and comments the tutorials",
+  "language": "Language",
+  "languageHint": "The whole app, and puzzle texts unless set below",
+  "puzzleTexts": "Puzzle texts",
+  "puzzleTextsHint": "Comments and descriptions from puzzle authors. Untranslated texts keep their original language",
+  "sameAsApp": "Same as app",
+  "originalTexts": "Original",
+  "systemLanguage": "System",
+  "exportProgress": "Export progress",
+  "exportProgressHint": "Saves rating, progress and history to a backup file",
+  "importProgress": "Import progress",
+  "importProgressHint": "Replaces everything with a backup file",
+  "backupSaved": "Backup saved",
+  "exportFailed": "Export failed: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "importBackupTitle": "Import backup?",
+  "importBackupBody": "Your current rating, progress and history will be REPLACED by the backup. This cannot be undone.",
+  "cancel": "Cancel",
+  "importAction": "Import",
+  "backupImported": "Backup imported",
+  "notABackup": "This file is not a MakaGO backup",
+  "importFailed": "Import failed: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "resetStats": "Reset statistics",
+  "resetStatsHint": "Clears the attempts history and the rating, then asks your level again. Solved puzzles are kept",
+  "resetStatsTitle": "Reset statistics?",
+  "resetStatsBody": "The whole attempts history and your rating will be deleted, and you will pick your level again. Solved puzzles are kept. This cannot be undone.",
+  "statsResetDone": "Statistics reset",
+  "noGamesYet": "No games yet. Play some puzzles and come back!",
+  "ratingOverGames": "Rating over ranked games",
+  "attemptsCaption": "attempts",
+  "solvedCaption": "solved",
+  "streakValue": "{n}d",
+  "@streakValue": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "streakCaption": "streak (best {best})",
+  "@streakCaption": {
+    "placeholders": {
+      "best": {"type": "String"}
+    }
+  },
+  "medianSolve": "median solve",
+  "freeBoard": "Free board",
+  "boardSize": "Board size",
+  "rules": "Rules",
+  "rulesChinese": "Chinese (area)",
+  "rulesJapanese": "Japanese (territory)",
+  "komi": "Komi",
+  "startGame": "Start",
+  "pass": "Pass",
+  "newGame": "New game",
+  "blackPassed": "Black passed",
+  "whitePassed": "White passed",
+  "koForbidden": "Ko, play elsewhere first",
+  "suicideForbidden": "Suicide is not allowed",
+  "markDeadHint": "Game over. Tap groups to mark them dead.",
+  "scoreLine": "Black {black} • White {white}",
+  "@scoreLine": {
+    "placeholders": {
+      "black": {"type": "String"},
+      "white": {"type": "String"}
+    }
+  },
+  "blackWinsBy": "Black wins by {margin}",
+  "@blackWinsBy": {
+    "placeholders": {
+      "margin": {"type": "String"}
+    }
+  },
+  "whiteWinsBy": "White wins by {margin}",
+  "@whiteWinsBy": {
+    "placeholders": {
+      "margin": {"type": "String"}
+    }
+  },
+  "draw": "Draw",
+  "importPack": "Import language pack",
+  "importPackHint": "A makago-lang file downloaded from the releases page",
+  "getMoreLanguages": "Get more languages",
+  "getMoreLanguagesHint": "Opens the MakaGO releases page in the browser",
+  "packImported": "Language pack installed: {lang}",
+  "@packImported": {
+    "placeholders": {
+      "lang": {"type": "String"}
+    }
+  },
+  "notAPack": "This file is not a MakaGO language pack",
+  "packRemoved": "Language pack removed",
+  "languagePack": "Language pack",
+  "removeAction": "Remove",
+  "showOriginal": "Show original text",
+  "showTranslation": "Show translation",
+  "byLevel": "By level",
+  "nSolved": "{n} solved",
+  "@nSolved": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  }
+}

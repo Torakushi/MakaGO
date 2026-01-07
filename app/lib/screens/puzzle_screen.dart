@@ -9,8 +9,10 @@ import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../engine/puzzle_engine.dart';
 import '../domain/attempt_clock.dart';
+import '../domain/language.dart';
 import '../domain/rating.dart' show rankLabel;
 import '../goban/board.dart';
+import '../l10n/app_localizations.dart';
 import '../goban/goban_view.dart';
 import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
@@ -52,6 +54,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   bool _showMascot = true;
   Timer? _replayTimer;
   List<String> _notes = [];
+  Map<String, String> _translations = const {};
   final AttemptClock _clock = AttemptClock();
 
   int get _puzzleId => widget.playlist[widget.index];
@@ -76,8 +79,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _showMascot = await widget.user
         .boolSetting(UserRepository.settingShowMascot, fallback: true);
     final puzzle = await widget.repo.puzzle(_puzzleId);
+    final lang = await effectivePuzzleLanguage(widget.user);
+    final translations = await widget.repo.translationsFor(lang, {
+      if (puzzle.description != null) puzzle.description!,
+      ...puzzle.root.allTexts(),
+    });
     if (!mounted) return;
     setState(() {
+      _translations = translations;
       _puzzle = puzzle;
       _engine = PuzzleEngine(
         root: puzzle.root,
@@ -184,6 +193,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final puzzle = _puzzle;
     final engine = _engine;
     if (puzzle == null || engine == null) {
@@ -219,7 +229,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final panel = TutorPanel(
       face: face,
       status: _StatusBanner(phase: _phase, toPlay: puzzle.toPlay),
-      notes: NotesPanel(description: puzzle.description, notes: _notes),
+      notes: NotesPanel(
+        description: puzzle.description,
+        notes: _notes,
+        translations: _translations,
+      ),
     );
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
@@ -228,36 +242,36 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           alignment: WrapAlignment.center,
           children: [
             IconButton(
-              tooltip: _zoomed ? 'Full board' : 'Zoom region',
+              tooltip: _zoomed ? l10n.fullBoard : l10n.zoomRegion,
               icon: Icon(_zoomed ? Icons.zoom_out_map : Icons.zoom_in_map),
               onPressed: () => setState(() => _zoomed = !_zoomed),
             ),
             if (_phase == _Phase.playing)
               IconButton(
-                tooltip: 'Hint',
+                tooltip: l10n.hint,
                 icon: const Icon(Icons.lightbulb_outline),
                 onPressed: _hintZone != null ? null : _hint,
               ),
             IconButton(
-              tooltip: 'Retry',
+              tooltip: l10n.retry,
               icon: const Icon(Icons.replay),
               onPressed: _load,
             ),
             if (_phase == _Phase.failed) ...[
               IconButton(
-                tooltip: 'Undo one stone',
+                tooltip: l10n.undoOneStone,
                 icon: const Icon(Icons.undo),
                 onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
               ),
               IconButton(
-                tooltip: 'Show solution',
+                tooltip: l10n.showSolution,
                 icon: const Icon(Icons.lightbulb_outline),
                 onPressed: _showSolution,
               ),
             ],
             if (hasNext && _phase != _Phase.playing)
               IconButton(
-                tooltip: 'Next puzzle',
+                tooltip: l10n.nextPuzzle,
                 icon: const Icon(Icons.arrow_forward),
                 onPressed: () => _goTo(widget.index + 1),
               ),
@@ -324,13 +338,14 @@ class _StatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final (text, color) = switch (phase) {
       _Phase.playing => (
-          '${toPlay == Stone.black ? 'Black' : 'White'} to play',
+          toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,
           Theme.of(context).colorScheme.onSurface
         ),
-      _Phase.solved => ('Solved!', Colors.green),
-      _Phase.failed => ('Wrong, explore or retry', Colors.red),
+      _Phase.solved => (l10n.solvedBang, Colors.green),
+      _Phase.failed => (l10n.wrongExplore, Colors.red),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

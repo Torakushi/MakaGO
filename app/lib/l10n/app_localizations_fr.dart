@@ -1,0 +1,442 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get quickPlay => 'Partie rapide';
+
+  @override
+  String get collections => 'Collections';
+
+  @override
+  String get learn => 'Apprendre';
+
+  @override
+  String get stats => 'Stats';
+
+  @override
+  String get settings => 'Réglages';
+
+  @override
+  String get makaIntro => 'Wouf ! Je suis Maka, ta tutrice de go.';
+
+  @override
+  String get makaIntroBody =>
+      'Je t\'encourage pendant les problèmes et je te guide dans les tutoriels. Tu peux me cacher dans les réglages.';
+
+  @override
+  String get letsGo => 'C\'est parti !';
+
+  @override
+  String get welcome => 'Bienvenue !';
+
+  @override
+  String get howStrong => 'Quel est ton niveau au go ?';
+
+  @override
+  String get seedNote =>
+      'Ceci ne fait qu\'amorcer ton classement, il s\'ajustera en jouant.';
+
+  @override
+  String get levelBeginner => 'Débutant (25k)';
+
+  @override
+  String get levelCasual => 'Occasionnel (15k)';
+
+  @override
+  String get levelIntermediate => 'Intermédiaire (8k)';
+
+  @override
+  String get levelStrong => 'Fort (2k)';
+
+  @override
+  String get levelDan => 'Joueur dan';
+
+  @override
+  String solvedCount(int solved, int total) {
+    return '$solved/$total résolus';
+  }
+
+  @override
+  String get fullBoard => 'Plateau entier';
+
+  @override
+  String get zoomRegion => 'Zoomer la zone';
+
+  @override
+  String get hint => 'Indice';
+
+  @override
+  String get hintHalves => 'Indice (gain divisé par deux)';
+
+  @override
+  String get giveUp => 'Abandonner';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String get retryNoRating => 'Réessayer (sans effet sur le classement)';
+
+  @override
+  String get undoOneStone => 'Annuler une pierre';
+
+  @override
+  String get showSolution => 'Voir la solution';
+
+  @override
+  String get nextPuzzle => 'Problème suivant';
+
+  @override
+  String get next => 'Suivant';
+
+  @override
+  String get blackToPlay => 'Noir joue';
+
+  @override
+  String get whiteToPlay => 'Blanc joue';
+
+  @override
+  String get solvedBang => 'Résolu !';
+
+  @override
+  String get wrongExplore => 'Raté, explore ou réessaie';
+
+  @override
+  String get wrong => 'Raté';
+
+  @override
+  String get yourMove => 'À toi de jouer';
+
+  @override
+  String get training => 'Entraînement';
+
+  @override
+  String get ranked => 'Classé';
+
+  @override
+  String get trainingNoRating => 'Entraînement — sans classement';
+
+  @override
+  String get howToPlay => 'Comment veux-tu jouer ?';
+
+  @override
+  String get noPuzzleAvailable =>
+      'Aucun problème autour de ton niveau pour l\'instant. Reviens quand les résolus seront de nouveau proposés !';
+
+  @override
+  String get sessionDone => 'Session terminée !';
+
+  @override
+  String ratingChange(String from, String to, String delta) {
+    return 'Classement : $from → $to ($delta)';
+  }
+
+  @override
+  String get playAgain => 'Rejouer';
+
+  @override
+  String get home => 'Accueil';
+
+  @override
+  String get favoritesOnly => 'Favoris seulement';
+
+  @override
+  String get filters => 'Filtres';
+
+  @override
+  String get sort => 'Trier';
+
+  @override
+  String get sortBestRated => 'Mieux notées';
+
+  @override
+  String get sortMostPopular => 'Plus populaires';
+
+  @override
+  String get sortEasiest => 'Plus faciles d\'abord';
+
+  @override
+  String get sortMostSolved => 'Plus résolues';
+
+  @override
+  String get filterLevel => 'Niveau (rang moyen)';
+
+  @override
+  String get filterCommunityRating => 'Note de la communauté';
+
+  @override
+  String get reset => 'Réinitialiser';
+
+  @override
+  String get searchCollections => 'Chercher une collection';
+
+  @override
+  String recommendedForYou(String rating) {
+    return 'Recommandées pour toi • $rating';
+  }
+
+  @override
+  String get allCollections => 'Toutes les collections';
+
+  @override
+  String puzzleCount(int count) {
+    return '$count problèmes';
+  }
+
+  @override
+  String get addToFavorites => 'Ajouter aux favoris';
+
+  @override
+  String get removeFromFavorites => 'Retirer des favoris';
+
+  @override
+  String get autoNext => 'Enchaîner en Partie rapide';
+
+  @override
+  String get autoNextHint =>
+      'Passe au problème suivant sans attendre sur l\'écran de résultat';
+
+  @override
+  String get tapDirect => 'Pose directe des pierres';
+
+  @override
+  String get tapDirectHint => 'Un seul tap pose la pierre, sans confirmation';
+
+  @override
+  String get spacedRepetition => 'Répétition espacée';
+
+  @override
+  String get spacedRepetitionHint =>
+      'Les problèmes résolus reviennent en Partie rapide après une semaine. Désactivé, un problème résolu ne revient jamais';
+
+  @override
+  String get showMaka => 'Afficher Maka';
+
+  @override
+  String get showMakaHint =>
+      'La mascotte réagit à tes résultats et commente les tutoriels';
+
+  @override
+  String get language => 'Langue';
+
+  @override
+  String get languageHint =>
+      'Toute l\'application, et les textes des problèmes sauf choix ci-dessous';
+
+  @override
+  String get puzzleTexts => 'Textes des problèmes';
+
+  @override
+  String get puzzleTextsHint =>
+      'Commentaires et descriptions des auteurs. Les textes sans traduction restent dans leur langue d\'origine';
+
+  @override
+  String get sameAsApp => 'Comme l\'application';
+
+  @override
+  String get originalTexts => 'Originaux';
+
+  @override
+  String get systemLanguage => 'Système';
+
+  @override
+  String get exportProgress => 'Exporter la progression';
+
+  @override
+  String get exportProgressHint =>
+      'Sauvegarde classement, progression et historique dans un fichier';
+
+  @override
+  String get importProgress => 'Importer la progression';
+
+  @override
+  String get importProgressHint => 'Remplace tout par un fichier de sauvegarde';
+
+  @override
+  String get backupSaved => 'Sauvegarde enregistrée';
+
+  @override
+  String exportFailed(String error) {
+    return 'Échec de l\'export : $error';
+  }
+
+  @override
+  String get importBackupTitle => 'Importer la sauvegarde ?';
+
+  @override
+  String get importBackupBody =>
+      'Ton classement, ta progression et ton historique actuels seront REMPLACÉS par la sauvegarde. C\'est irréversible.';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get importAction => 'Importer';
+
+  @override
+  String get backupImported => 'Sauvegarde importée';
+
+  @override
+  String get notABackup => 'Ce fichier n\'est pas une sauvegarde MakaGO';
+
+  @override
+  String importFailed(String error) {
+    return 'Échec de l\'import : $error';
+  }
+
+  @override
+  String get resetStats => 'Réinitialiser les statistiques';
+
+  @override
+  String get resetStatsHint =>
+      'Efface l\'historique des essais et le classement, puis redemande ton niveau. Les problèmes résolus sont conservés';
+
+  @override
+  String get resetStatsTitle => 'Réinitialiser les statistiques ?';
+
+  @override
+  String get resetStatsBody =>
+      'Tout l\'historique des essais et ton classement seront effacés, et tu choisiras à nouveau ton niveau. Les problèmes résolus sont conservés. C\'est irréversible.';
+
+  @override
+  String get statsResetDone => 'Statistiques réinitialisées';
+
+  @override
+  String get noGamesYet =>
+      'Aucune partie pour l\'instant. Joue quelques problèmes et reviens !';
+
+  @override
+  String get ratingOverGames => 'Classement au fil des parties classées';
+
+  @override
+  String get attemptsCaption => 'essais';
+
+  @override
+  String get solvedCaption => 'résolus';
+
+  @override
+  String streakValue(int n) {
+    return '${n}j';
+  }
+
+  @override
+  String streakCaption(String best) {
+    return 'série (record $best)';
+  }
+
+  @override
+  String get medianSolve => 'temps médian';
+
+  @override
+  String get freeBoard => 'Plateau libre';
+
+  @override
+  String get boardSize => 'Taille du plateau';
+
+  @override
+  String get rules => 'Règles';
+
+  @override
+  String get rulesChinese => 'Chinoises (aire)';
+
+  @override
+  String get rulesJapanese => 'Japonaises (territoire)';
+
+  @override
+  String get komi => 'Komi';
+
+  @override
+  String get startGame => 'Commencer';
+
+  @override
+  String get pass => 'Passer';
+
+  @override
+  String get newGame => 'Nouvelle partie';
+
+  @override
+  String get blackPassed => 'Noir a passé';
+
+  @override
+  String get whitePassed => 'Blanc a passé';
+
+  @override
+  String get koForbidden => 'Ko, joue d\'abord ailleurs';
+
+  @override
+  String get suicideForbidden => 'Le suicide est interdit';
+
+  @override
+  String get markDeadHint =>
+      'Partie finie. Touche les groupes morts pour les marquer.';
+
+  @override
+  String scoreLine(String black, String white) {
+    return 'Noir $black • Blanc $white';
+  }
+
+  @override
+  String blackWinsBy(String margin) {
+    return 'Noir gagne de $margin';
+  }
+
+  @override
+  String whiteWinsBy(String margin) {
+    return 'Blanc gagne de $margin';
+  }
+
+  @override
+  String get draw => 'Égalité';
+
+  @override
+  String get importPack => 'Importer un pack de langue';
+
+  @override
+  String get importPackHint =>
+      'Un fichier makago-lang téléchargé depuis la page des releases';
+
+  @override
+  String get getMoreLanguages => 'Plus de langues';
+
+  @override
+  String get getMoreLanguagesHint =>
+      'Ouvre la page des releases MakaGO dans le navigateur';
+
+  @override
+  String packImported(String lang) {
+    return 'Pack de langue installé : $lang';
+  }
+
+  @override
+  String get notAPack => 'Ce fichier n\'est pas un pack de langue MakaGO';
+
+  @override
+  String get packRemoved => 'Pack de langue retiré';
+
+  @override
+  String get languagePack => 'Pack de langue';
+
+  @override
+  String get removeAction => 'Retirer';
+
+  @override
+  String get showOriginal => 'Texte original';
+
+  @override
+  String get showTranslation => 'Voir la traduction';
+
+  @override
+  String get byLevel => 'Par niveau';
+
+  @override
+  String nSolved(int n) {
+    return '$n résolus';
+  }
+}

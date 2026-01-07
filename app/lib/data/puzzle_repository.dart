@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -11,10 +13,29 @@ import 'models.dart';
 
 const int tutorialCollectionsStart = 900000001;
 
+// same as norm::hash in ogs-seed, sha256 of the cleaned text in lower hex
+String textHash(String cleaned) =>
+    sha256.convert(utf8.encode(cleaned)).toString();
+
 class PuzzleRepository {
   final Database db;
+  Set<String>? _translationLanguages;
+  // lang -> attached language pack db, see data/language_packs.dart
+  final Map<String, Database> _packs = {};
 
   PuzzleRepository(this.db);
+
+  Set<String> get packLanguages => _packs.keys.toSet();
+
+  void addPack(String lang, Database packDb) {
+    _packs[lang] = packDb;
+    _translationLanguages = null;
+  }
+
+  Future<void> removePack(String lang) async {
+    await _packs.remove(lang)?.close();
+    _translationLanguages = null;
+  }
 
   static Future<PuzzleRepository> openFromAsset() async {
     final factory = kIsWeb ? databaseFactoryFfiWeb : databaseFactory;
@@ -116,6 +137,47 @@ class PuzzleRepository {
   Future<Puzzle> puzzle(int id) async {
     final rows = await db.query('puzzles', where: 'id = ?', whereArgs: [id]);
     return Puzzle.fromRow(rows.single);
+  }
+
+  // no table means english everywhere
+  Future<Set<String>> translationLanguages() async {
+    if (_translationLanguages != null) return _translationLanguages!;
+    final langs = <String>{..._packs.keys};
+    final table = await db.query(
+      'sqlite_master',
+      columns: ['name'],
+      where: "type = 'table' AND name = 'translations'",
+    );
+    if (table.isNotEmpty) {
+      final rows =
+          await db.rawQuery('SELECT DISTINCT lang FROM translations');
+      langs.addAll(rows.map((r) => r['lang'] as String));
+    }
+    return _translationLanguages = langs;
+  }
+
+  // cleaned text -> translation, a miss falls back to english
+  Future<Map<String, String>> translationsFor(
+      String lang, Set<String> texts) async {
+    if (texts.isEmpty) return const {};
+    if (!(await translationLanguages()).contains(lang)) return const {};
+    final source = _packs[lang] ?? db;
+    final byHash = {for (final t in texts) textHash(t): t};
+    final hashes = byHash.keys.toList();
+    final out = <String, String>{};
+    for (var i = 0; i < hashes.length; i += 500) {
+      final chunk = hashes.sublist(i, min(i + 500, hashes.length));
+      final marks = List.filled(chunk.length, '?').join(',');
+      final rows = await source.rawQuery(
+        'SELECT hash, translation FROM translations '
+        'WHERE lang = ? AND hash IN ($marks)',
+        [lang, ...chunk],
+      );
+      for (final r in rows) {
+        out[byHash[r['hash'] as String]!] = r['translation'] as String;
+      }
+    }
+    return out;
   }
 
   Future<List<PuzzleSummary>> candidates(int minRank, int maxRank,

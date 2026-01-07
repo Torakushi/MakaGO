@@ -47,6 +47,8 @@ class UserRepository {
   static const settingTapDirect = 'tap_direct';
   static const settingSpacedRepetition = 'spaced_repetition';
   static const settingShowMascot = 'show_mascot';
+  static const settingLanguage = 'language';
+  static const settingPuzzleLanguage = 'puzzle_language';
   static const kvMakaIntroduced = 'maka_introduced';
 
   Database db;
@@ -160,6 +162,17 @@ class UserRepository {
   Future<void> setBoolSetting(String key, bool value) => db.insert(
         'kv',
         {'key': key, 'value': '$value'},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+
+  Future<String?> stringSetting(String key) async {
+    final rows = await db.query('kv', where: 'key = ?', whereArgs: [key]);
+    return rows.isEmpty ? null : rows.single['value'] as String;
+  }
+
+  Future<void> setStringSetting(String key, String value) => db.insert(
+        'kv',
+        {'key': key, 'value': value},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
 

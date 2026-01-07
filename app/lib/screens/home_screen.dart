@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/puzzle_repository.dart';
+import '../l10n/app_localizations.dart';
 import '../data/user_repository.dart';
 import '../domain/rating.dart';
 import 'collections_screen.dart';
@@ -51,13 +52,12 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             const MascotAvatar(face: MascotFace.neutral, size: 140),
             const SizedBox(height: 12),
-            Text("Woof! I'm Maka, your Go tutor.",
+            Text(AppLocalizations.of(context)!.makaIntro,
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            const Text(
-              "I'll cheer for you while you solve puzzles and guide you "
-              'through the tutorials. You can hide me in the settings.',
+            Text(
+              AppLocalizations.of(context)!.makaIntroBody,
               textAlign: TextAlign.center,
             ),
           ],
@@ -65,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Let's go!"),
+            child: Text(AppLocalizations.of(context)!.letsGo),
           ),
         ],
       ),
@@ -74,12 +74,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: const Text('MakaGO'),
         actions: [
           IconButton(
-            tooltip: 'Stats',
+            tooltip: l10n.stats,
             icon: const Icon(Icons.show_chart),
             onPressed: () => Navigator.push(
               context,
@@ -90,13 +91,14 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: l10n.settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () async {
               await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => SettingsScreen(user: widget.user),
+                  builder: (_) =>
+                      SettingsScreen(user: widget.user, repo: widget.repo),
                 ),
               );
               _refresh();
@@ -128,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _refresh();
                 },
                 icon: const Icon(Icons.play_arrow),
-                label: const Text('Quick Play'),
+                label: Text(l10n.quickPlay),
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -140,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.collections_bookmark_outlined),
-                label: const Text('Collections'),
+                label: Text(l10n.collections),
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -152,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.school_outlined),
-                label: const Text('Learn'),
+                label: Text(l10n.learn),
               ),
             ],
           ),

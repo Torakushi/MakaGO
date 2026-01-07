@@ -1,14 +1,42 @@
 import 'package:flutter/material.dart';
 
-class NotesPanel extends StatelessWidget {
+import '../l10n/app_localizations.dart';
+
+class NotesPanel extends StatefulWidget {
   final String? description;
   final List<String> notes;
+  final Map<String, String> translations;
 
-  const NotesPanel({super.key, this.description, this.notes = const []});
+  const NotesPanel({
+    super.key,
+    this.description,
+    this.notes = const [],
+    this.translations = const {},
+  });
+
+  @override
+  State<NotesPanel> createState() => _NotesPanelState();
+}
+
+class _NotesPanelState extends State<NotesPanel> {
+  bool _showOriginal = false;
+
+  @override
+  void didUpdateWidget(NotesPanel old) {
+    super.didUpdateWidget(old);
+    if (old.description != widget.description) _showOriginal = false;
+  }
+
+  String _display(String text) =>
+      _showOriginal ? text : widget.translations[text] ?? text;
+
+  bool get _hasTranslation =>
+      widget.translations.containsKey(widget.description) ||
+      widget.notes.any(widget.translations.containsKey);
 
   List<String> _deduped() {
     final out = <String>[];
-    for (final note in notes) {
+    for (final note in widget.notes.map(_display)) {
       if (out.isEmpty || out.last != note) out.add(note);
     }
     return out;
@@ -16,12 +44,15 @@ class NotesPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (description == null && notes.isEmpty) return const SizedBox.shrink();
+    final description = widget.description;
+    if (description == null && widget.notes.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final style = Theme.of(context)
         .textTheme
         .bodyLarge
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    return ConstrainedBox(
+    final texts = ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 200),
       child: SingleChildScrollView(
         reverse: true,
@@ -29,7 +60,7 @@ class NotesPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (description != null) Text(description!, style: style),
+            if (description != null) Text(_display(description), style: style),
             for (final note in _deduped())
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -39,6 +70,27 @@ class NotesPanel extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (!_hasTranslation) return texts;
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: texts),
+        IconButton(
+          tooltip:
+              _showOriginal ? l10n.showTranslation : l10n.showOriginal,
+          iconSize: 18,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(
+            Icons.translate,
+            color: _showOriginal
+                ? Theme.of(context).colorScheme.outline
+                : Theme.of(context).colorScheme.primary,
+          ),
+          onPressed: () => setState(() => _showOriginal = !_showOriginal),
+        ),
+      ],
     );
   }
 }

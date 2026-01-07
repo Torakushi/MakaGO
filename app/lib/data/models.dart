@@ -77,7 +77,8 @@ class Puzzle {
       collectionId: row['collection_id'] as int,
       name: row['name'] as String,
       rank: row['rank'] as int?,
-      description: row['description'] as String?,
+      // cleaned like the move texts so the hashes match
+      description: MoveNode.cleanText(row['description']),
       board: Board.fromOgs(
         width: row['width'] as int,
         height: row['height'] as int,

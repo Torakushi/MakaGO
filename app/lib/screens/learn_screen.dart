@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
+import '../l10n/app_localizations.dart';
 import 'puzzle_list_screen.dart';
 
 class LearnScreen extends StatefulWidget {
@@ -53,7 +54,7 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget build(BuildContext context) {
     final entries = _entries;
     return Scaffold(
-      appBar: AppBar(title: const Text('Learn')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.learn)),
       body: entries == null
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
@@ -68,7 +69,8 @@ class _LearnScreenState extends State<LearnScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text('${entry.solved}/${entry.total} solved'),
+                  subtitle: Text(AppLocalizations.of(context)!
+                      .solvedCount(entry.solved, entry.total)),
                   trailing: done
                       ? Icon(Icons.check_circle,
                           color: Theme.of(context).colorScheme.primary)

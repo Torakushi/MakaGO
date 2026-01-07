@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/rating.dart';
+import '../l10n/app_localizations.dart';
 import 'puzzle_list_screen.dart';
 
 enum _Sort { rating, popular, level, progress }
@@ -137,7 +138,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Level (average rank)',
+                Text(AppLocalizations.of(context)!.filterLevel,
                     style: Theme.of(context).textTheme.titleSmall),
                 RangeSlider(
                   values: _rankRange,
@@ -150,7 +151,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                   ),
                   onChanged: (v) => both(() => _rankRange = v),
                 ),
-                Text('Community rating',
+                Text(AppLocalizations.of(context)!.filterCommunityRating,
                     style: Theme.of(context).textTheme.titleSmall),
                 RangeSlider(
                   values: _ratingRange,
@@ -170,7 +171,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                       _rankRange = const RangeValues(0, 38);
                       _ratingRange = const RangeValues(3, 5);
                     }),
-                    child: const Text('Reset'),
+                    child: Text(AppLocalizations.of(context)!.reset),
                   ),
                 ),
               ],
@@ -193,20 +194,21 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       );
 
   Widget _collectionTile(BuildContext context, PuzzleCollection c) {
+    final l10n = AppLocalizations.of(context)!;
     final avg = _avgRanks[c.id];
     final solved = _solved[c.id] ?? 0;
     final favorite = _favorites.contains(c.id);
     final parts = [
-      '${c.puzzleCount} puzzles',
+      l10n.puzzleCount(c.puzzleCount),
       '★ ${c.rating.toStringAsFixed(1)}',
       if (avg != null) '~${rankLabel(avg.round())}',
-      if (solved > 0) '$solved/${c.puzzleCount} solved',
+      if (solved > 0) l10n.solvedCount(solved, c.puzzleCount),
     ];
     return ListTile(
       title: Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(parts.join(' • ')),
       trailing: IconButton(
-        tooltip: favorite ? 'Remove from favorites' : 'Add to favorites',
+        tooltip: favorite ? l10n.removeFromFavorites : l10n.addToFavorites,
         icon: Icon(
           favorite ? Icons.star : Icons.star_border,
           color: favorite ? Theme.of(context).colorScheme.primary : null,
@@ -228,19 +230,20 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final collections = _collections;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Collections'),
+        title: Text(l10n.collections),
         actions: [
           IconButton(
-            tooltip: 'Favorites only',
+            tooltip: l10n.favoritesOnly,
             icon: Icon(_favoritesOnly ? Icons.star : Icons.star_border),
             onPressed: () =>
                 setState(() => _favoritesOnly = !_favoritesOnly),
           ),
           IconButton(
-            tooltip: 'Filters',
+            tooltip: l10n.filters,
             icon: Icon(
               Icons.tune,
               color: _filtersActive
@@ -250,16 +253,18 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
             onPressed: _openFilters,
           ),
           PopupMenuButton<_Sort>(
-            tooltip: 'Sort',
+            tooltip: l10n.sort,
             icon: const Icon(Icons.sort),
             onSelected: (s) => setState(() => _sort = s),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: _Sort.rating, child: Text('Best rated')),
+            itemBuilder: (_) => [
               PopupMenuItem(
-                  value: _Sort.popular, child: Text('Most popular')),
-              PopupMenuItem(value: _Sort.level, child: Text('Easiest first')),
+                  value: _Sort.rating, child: Text(l10n.sortBestRated)),
               PopupMenuItem(
-                  value: _Sort.progress, child: Text('Most solved')),
+                  value: _Sort.popular, child: Text(l10n.sortMostPopular)),
+              PopupMenuItem(
+                  value: _Sort.level, child: Text(l10n.sortEasiest)),
+              PopupMenuItem(
+                  value: _Sort.progress, child: Text(l10n.sortMostSolved)),
             ],
           ),
         ],
@@ -271,11 +276,11 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                   child: TextField(
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'Search collections',
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: l10n.searchCollections,
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (v) => setState(() => _search = v),
                   ),
@@ -293,13 +298,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                         if (rec.isNotEmpty) {
                           if (i == 0) {
                             return _header(context,
-                                'Recommended for you • ${ratingLabel(_rating!)}');
+                                l10n.recommendedForYou(ratingLabel(_rating!)));
                           }
                           if (i <= rec.length) {
                             return _collectionTile(context, rec[i - 1]);
                           }
                           if (i == rec.length + 1) {
-                            return _header(context, 'All collections');
+                            return _header(context, l10n.allCollections);
                           }
                           return _collectionTile(
                               context, visible[i - rec.length - 2]);

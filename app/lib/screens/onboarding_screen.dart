@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/rating.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/level_labels.dart';
 import '../widgets/mascot.dart';
 import 'home_screen.dart';
 
@@ -25,6 +27,7 @@ class OnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -33,25 +36,25 @@ class OnboardingScreen extends StatelessWidget {
             children: [
               const MascotAvatar(face: MascotFace.neutral, size: 96),
               const SizedBox(height: 12),
-              Text('Welcome!',
+              Text(l10n.welcome,
                   style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 4),
-              const Text("Woof! I'm Maka, your Go tutor."),
+              Text(l10n.makaIntro),
               const SizedBox(height: 8),
-              const Text('How strong are you at Go?'),
+              Text(l10n.howStrong),
               const SizedBox(height: 24),
               for (final level in StartLevel.values)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: FilledButton.tonal(
                     onPressed: () => _pick(context, level),
-                    child: Text(level.label),
+                    child: Text(level.label(l10n)),
                   ),
                 ),
               const SizedBox(height: 16),
-              const Text(
-                'This only seeds your rating, it will adjust as you play.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                l10n.seedNote,
+                style: const TextStyle(fontSize: 12),
               ),
             ],
           ),

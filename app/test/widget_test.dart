@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:makago/data/puzzle_repository.dart';
 import 'package:makago/data/user_repository.dart';
+import 'package:makago/domain/language.dart';
 import 'package:makago/goban/goban_view.dart';
 import 'package:makago/main.dart';
 import 'package:makago/widgets/mascot.dart';
@@ -27,7 +28,10 @@ void main() {
     );
   });
 
-  tearDown(() => user.db.close());
+  tearDown(() {
+    appLocale.value = null;
+    return user.db.close();
+  });
 
   Future<void> settleReal(WidgetTester tester) async {
     for (var i = 0; i < 5; i++) {
@@ -276,6 +280,40 @@ void main() {
     await tester.tap(find.byIcon(Icons.undo));
     await settleReal(tester);
     expect(stones(), before);
+  });
+
+  testWidgets('locale fr translates the ui', (tester) async {
+    appLocale.value = localeFor('fr');
+    await pumpApp(tester);
+    expect(find.text('Partie rapide'), findsOneWidget);
+    expect(find.text('Apprendre'), findsOneWidget);
+    expect(find.text('Quick Play'), findsNothing);
+  });
+
+  testWidgets('language fr shows the translated description, english stays '
+      'the fallback', (tester) async {
+    await tester.runAsync(
+        () => user.setStringSetting(UserRepository.settingLanguage, 'fr'));
+    await pumpApp(tester);
+    await tester.tap(find.text('Learn'));
+    await settleReal(tester);
+    await tester.tap(find.text('Capturing Stones'));
+    await settleReal(tester);
+    await tester.tap(find.text('Capture in atari'));
+    await settleReal(tester);
+
+    expect(find.text("La pierre blanche n'a plus qu'une liberté."),
+        findsOneWidget);
+    expect(find.text('The white stone has one liberty left.'), findsNothing);
+
+    // the translate toggle brings the original back, then the translation
+    await tester.tap(find.byIcon(Icons.translate));
+    await tester.pump();
+    expect(find.text('The white stone has one liberty left.'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.translate));
+    await tester.pump();
+    expect(find.text("La pierre blanche n'a plus qu'une liberté."),
+        findsOneWidget);
   });
 
   testWidgets('training session never touches the rating', (tester) async {

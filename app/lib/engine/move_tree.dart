@@ -67,7 +67,7 @@ class MoveNode {
         y: (json['y'] as num?)?.toInt() ?? -1,
         correctAnswer: json['correct_answer'] == true,
         wrongAnswer: json['wrong_answer'] == true,
-        text: _cleanText(json['text']),
+        text: cleanText(json['text']),
         marks: _parseMarks(json['marks']),
         branches: branches,
       );
@@ -98,7 +98,9 @@ class MoveNode {
   }
 
   // OGS authors write html in move comments.
-  static String? _cleanText(Object? raw) {
+  // MUST match norm::clean in ogs-seed, the hash keys the translations. One
+  // space of drift and nothing is found
+  static String? cleanText(Object? raw) {
     if (raw is! String) return null;
     var t = raw.replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n');
     t = t.replaceAll(RegExp(r'<[^>]+>'), '');
@@ -109,6 +111,19 @@ class MoveNode {
         .replaceAll('&amp;', '&')
         .trim();
     return t.isEmpty ? null : t;
+  }
+
+  // iterative, trees pass 300 levels
+  Set<String> allTexts() {
+    final out = <String>{};
+    final stack = [this];
+    while (stack.isNotEmpty) {
+      final n = stack.removeLast();
+      final t = n.text;
+      if (t != null) out.add(t);
+      stack.addAll(n.branches);
+    }
+    return out;
   }
 
   MoveNode? childAt(Point<int> p) {

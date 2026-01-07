@@ -7,10 +7,12 @@ import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/attempt_clock.dart';
 import '../domain/calibration.dart';
+import '../domain/language.dart';
 import '../domain/quick_play.dart';
 import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
 import '../goban/board.dart';
+import '../l10n/app_localizations.dart';
 import '../goban/goban_view.dart';
 import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
@@ -60,6 +62,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   final Set<int> _sessionIds = {};
   final Set<int> _countedIds = {};
   List<String> _notes = [];
+  Map<String, String> _translations = const {};
 
   @override
   void dispose() {
@@ -96,9 +99,15 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     }
     final puzzle = await widget.repo.puzzle(summary.id);
     final countsForRating = await widget.user.countsForRating(summary.id);
+    final lang = await effectivePuzzleLanguage(widget.user);
+    final translations = await widget.repo.translationsFor(lang, {
+      if (puzzle.description != null) puzzle.description!,
+      ...puzzle.root.allTexts(),
+    });
     if (!mounted) return;
     setState(() {
       _puzzle = puzzle;
+      _translations = translations;
       _engine = PuzzleEngine(
         root: puzzle.root,
         board: puzzle.board,
@@ -268,10 +277,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final title = switch (_phase) {
-      _Phase.pick => 'Quick Play',
-      _ when _mode == AttemptMode.training => 'Training',
-      _ => 'Quick Play • ${ratingLabel(_rating)}',
+      _Phase.pick => l10n.quickPlay,
+      _ when _mode == AttemptMode.training => l10n.training,
+      _ => '${l10n.quickPlay} • ${ratingLabel(_rating)}',
     };
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -290,8 +300,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              'No puzzle available around your level right now. '
-              'Come back after the solved ones cool down!',
+              AppLocalizations.of(context)!.noPuzzleAvailable,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -307,11 +316,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   }
 
   Widget _modePicker(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('How do you want to play?',
+          Text(l10n.howToPlay,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 24),
           FilledButton.icon(
@@ -320,7 +330,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
               _startSession();
             },
             icon: const Icon(Icons.trending_up),
-            label: const Text('Ranked'),
+            label: Text(l10n.ranked),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -329,7 +339,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
               _startSession();
             },
             icon: const Icon(Icons.fitness_center),
-            label: const Text('Training — no rating'),
+            label: Text(l10n.trainingNoRating),
           ),
         ],
       ),
@@ -337,6 +347,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   }
 
   Widget _puzzleBody(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final puzzle = _puzzle!;
     final engine = _engine!;
     final face = !_showMascot
@@ -365,7 +376,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     final panel = TutorPanel(
       face: face,
       status: _StatusLine(phase: _phase, delta: _lastDelta),
-      notes: NotesPanel(description: puzzle.description, notes: _notes),
+      notes: NotesPanel(
+        description: puzzle.description,
+        notes: _notes,
+        translations: _translations,
+      ),
     );
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
@@ -379,35 +394,35 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           alignment: WrapAlignment.center,
           children: [
             IconButton(
-              tooltip: _zoomed ? 'Full board' : 'Zoom region',
+              tooltip: _zoomed ? l10n.fullBoard : l10n.zoomRegion,
               icon: Icon(_zoomed ? Icons.zoom_out_map : Icons.zoom_in_map),
               onPressed: () => setState(() => _zoomed = !_zoomed),
             ),
             if (_phase == _Phase.playing) ...[
               IconButton(
-                tooltip: 'Hint (halves the gain)',
+                tooltip: l10n.hintHalves,
                 icon: const Icon(Icons.lightbulb_outline),
                 onPressed: _hintUsed ? null : _hint,
               ),
               IconButton(
-                tooltip: 'Give up',
+                tooltip: l10n.giveUp,
                 icon: const Icon(Icons.flag_outlined),
                 onPressed: () => _finish(solved: false),
               ),
             ] else ...[
               if (_phase == _Phase.failed)
                 IconButton(
-                  tooltip: 'Undo one stone',
+                  tooltip: l10n.undoOneStone,
                   icon: const Icon(Icons.undo),
                   onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
                 ),
               IconButton(
-                tooltip: 'Retry (no rating change)',
+                tooltip: l10n.retryNoRating,
                 icon: const Icon(Icons.replay),
                 onPressed: _retry,
               ),
               IconButton(
-                tooltip: 'Next',
+                tooltip: l10n.next,
                 icon: const Icon(Icons.arrow_forward),
                 onPressed: _next,
               ),
@@ -455,28 +470,30 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   }
 
   Widget _recap(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final delta = _rating - _sessionStartRating;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Session done!',
+          Text(l10n.sessionDone,
               style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 12),
-          Text('$_solvedCount / $_played solved'),
+          Text(l10n.solvedCount(_solvedCount, _played)),
           if (_mode == AttemptMode.ranked)
-            Text(
-              'Rating: ${ratingLabel(_sessionStartRating)} → ${ratingLabel(_rating)}'
-              ' (${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)})',
-            ),
+            Text(l10n.ratingChange(
+              ratingLabel(_sessionStartRating),
+              ratingLabel(_rating),
+              '${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
+            )),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _startSession,
-            child: const Text('Play again'),
+            child: Text(l10n.playAgain),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Home'),
+            child: Text(l10n.home),
           ),
         ],
       ),
@@ -492,16 +509,17 @@ class _StatusLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final (text, color) = switch (phase) {
       _Phase.solved => (
-          'Solved!${delta == null ? '' : ' (+${delta!.toStringAsFixed(1)})'}',
+          '${l10n.solvedBang}${delta == null ? '' : ' (+${delta!.toStringAsFixed(1)})'}',
           Colors.green
         ),
       _Phase.failed => (
-          'Wrong${delta == null ? '' : ' (${delta!.toStringAsFixed(1)})'}',
+          '${l10n.wrong}${delta == null ? '' : ' (${delta!.toStringAsFixed(1)})'}',
           Colors.red
         ),
-      _ => ('Your move', Theme.of(context).colorScheme.onSurface),
+      _ => (l10n.yourMove, Theme.of(context).colorScheme.onSurface),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:makago/data/puzzle_repository.dart' show textHash;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Future<Database> openFixtureDb() async {
@@ -91,6 +92,25 @@ Future<Database> openFixtureDb() async {
     'rating': 5.0,
     'rating_count': 1,
     'rank': 0,
+  });
+
+  // same schema as ogs-seed store.rs, keyed by hash of the cleaned text
+  await db.execute('''
+    CREATE TABLE translations (
+      lang        TEXT NOT NULL,
+      hash        TEXT NOT NULL,
+      translation TEXT NOT NULL,
+      PRIMARY KEY (lang, hash)
+    )''');
+  await db.insert('translations', {
+    'lang': 'fr',
+    'hash': textHash('The white stone has one liberty left.'),
+    'translation': "La pierre blanche n'a plus qu'une liberté.",
+  });
+  await db.insert('translations', {
+    'lang': 'fr',
+    'hash': textHash('WRONG!'),
+    'translation': 'FAUX !',
   });
   return db;
 }

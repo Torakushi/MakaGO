@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:makago/data/puzzle_repository.dart';
 import 'package:makago/goban/board.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'fixtures/test_db.dart';
 
@@ -56,5 +57,35 @@ void main() {
     expect(puzzle.board.stones[const Point(0, 2)], Stone.black);
     expect(puzzle.root.branches.length, 3);
     expect(puzzle.rank, 0);
+  });
+
+  test('translations come back keyed by source text, misses fall out', () async {
+    expect(await repo.translationLanguages(), {'fr'});
+
+    final map = await repo.translationsFor('fr', {
+      'The white stone has one liberty left.',
+      'WRONG!',
+      'never translated',
+    });
+    expect(map, {
+      'The white stone has one liberty left.':
+          "La pierre blanche n'a plus qu'une liberté.",
+      'WRONG!': 'FAUX !',
+    });
+
+    expect(await repo.translationsFor('ja', {'WRONG!'}), isEmpty);
+    expect(await repo.translationsFor('fr', {}), isEmpty);
+  });
+
+  test('a db without a translations table means english, not an error',
+      () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    final bare = PuzzleRepository(db);
+    expect(await bare.translationLanguages(), isEmpty);
+    expect(await bare.translationsFor('fr', {'WRONG!'}), isEmpty);
+    await db.close();
   });
 }

@@ -1,14 +1,25 @@
+import 'dart:io';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../data/language_packs.dart';
+import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
+import '../domain/language.dart';
 import '../domain/rating.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/level_labels.dart';
 
 class SettingsScreen extends StatefulWidget {
   final UserRepository user;
+  final PuzzleRepository repo;
 
-  const SettingsScreen({super.key, required this.user});
+  const SettingsScreen({super.key, required this.user, required this.repo});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -19,6 +30,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool? _tapDirect;
   bool? _spacedRepetition;
   bool? _showMascot;
+  String? _language;
+  String? _puzzleLanguage;
+  Set<String> _translationLanguages = const {};
 
   @override
   void initState() {
@@ -35,12 +49,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
         .boolSetting(UserRepository.settingSpacedRepetition, fallback: true);
     final mascot = await widget.user
         .boolSetting(UserRepository.settingShowMascot, fallback: true);
+    final language =
+        await widget.user.stringSetting(UserRepository.settingLanguage) ??
+            languageSystem;
+    final puzzleLanguage = await widget.user
+            .stringSetting(UserRepository.settingPuzzleLanguage) ??
+        puzzleLanguageApp;
+    final translationLanguages = await widget.repo.translationLanguages();
     if (!mounted) return;
     setState(() {
       _autoNext = autoNext;
       _tapDirect = tapDirect;
       _spacedRepetition = spaced;
       _showMascot = mascot;
+      _language = language;
+      _puzzleLanguage = puzzleLanguage;
+      _translationLanguages = translationLanguages;
     });
   }
 
@@ -56,6 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _export() async {
+    final l10n = AppLocalizations.of(context)!;
     final stamp = DateTime.now().toIso8601String().substring(0, 10);
     final location =
         await getSaveLocation(suggestedName: 'makago-backup-$stamp.db');
@@ -64,13 +89,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final bytes = await widget.user.exportBytes();
       await XFile.fromData(bytes, mimeType: 'application/octet-stream')
           .saveTo(location.path);
-      _toast('Backup saved');
+      _toast(l10n.backupSaved);
     } catch (e) {
-      _toast('Export failed: $e');
+      _toast(l10n.exportFailed('$e'));
     }
   }
 
   Future<void> _confirmImport() async {
+    final l10n = AppLocalizations.of(context)!;
     final file = await openFile(acceptedTypeGroups: [
       const XTypeGroup(label: 'MakaGO backup', extensions: ['db'])
     ]);
@@ -78,18 +104,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Import backup?'),
-        content: const Text(
-            'Your current rating, progress and history will be REPLACED by '
-            'the backup. This cannot be undone.'),
+        title: Text(l10n.importBackupTitle),
+        content: Text(l10n.importBackupBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Import'),
+            child: Text(l10n.importAction),
           ),
         ],
       ),
@@ -97,32 +121,65 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirmed != true) return;
     try {
       await widget.user.importBytes(await file.readAsBytes());
-      _toast('Backup imported');
+      _toast(l10n.backupImported);
       _load();
     } on FormatException {
-      _toast('This file is not a MakaGO backup');
+      _toast(l10n.notABackup);
     } catch (e) {
-      _toast('Import failed: $e');
+      _toast(l10n.importFailed('$e'));
     }
   }
 
+  Future<void> _importPack() async {
+    final l10n = AppLocalizations.of(context)!;
+    final file = await openFile(acceptedTypeGroups: [
+      const XTypeGroup(label: 'MakaGO language pack', extensions: ['db', 'gz'])
+    ]);
+    if (file == null || !mounted) return;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final lang = await importPackBytes(
+          databaseFactory, dir, await file.readAsBytes());
+      await widget.repo.removePack(lang);
+      final packDb = await databaseFactory.openDatabase(
+          '${dir.path}/${packFileName(lang)}',
+          options:
+              OpenDatabaseOptions(readOnly: true, singleInstance: false));
+      widget.repo.addPack(lang, packDb);
+      _toast(l10n.packImported(languageNames[lang] ?? lang));
+      _load();
+    } on FormatException {
+      _toast(l10n.notAPack);
+    } catch (e) {
+      _toast(l10n.importFailed('$e'));
+    }
+  }
+
+  Future<void> _removePack(String lang) async {
+    await widget.repo.removePack(lang);
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File('${dir.path}/${packFileName(lang)}');
+    if (file.existsSync()) await file.delete();
+    if (!mounted) return;
+    _toast(AppLocalizations.of(context)!.packRemoved);
+    _load();
+  }
+
   Future<void> _confirmResetStats() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset statistics?'),
-        content: const Text(
-            'The whole attempts history and your rating will be deleted, '
-            'and you will pick your level again. Solved puzzles are kept. '
-            'This cannot be undone.'),
+        title: Text(l10n.resetStatsTitle),
+        content: Text(l10n.resetStatsBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset'),
+            child: Text(l10n.reset),
           ),
         ],
       ),
@@ -134,7 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('How strong are you at Go?'),
+        title: Text(l10n.howStrong),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -146,7 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     await widget.user.setRating(level.rank.toDouble());
                     if (context.mounted) Navigator.pop(context);
                   },
-                  child: Text(level.label),
+                  child: Text(level.label(l10n)),
                 ),
               ),
           ],
@@ -155,66 +212,142 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Statistics reset')));
+        .showSnackBar(SnackBar(content: Text(l10n.statsResetDone)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final loaded = _autoNext != null &&
         _tapDirect != null &&
         _spacedRepetition != null &&
-        _showMascot != null;
+        _showMascot != null &&
+        _language != null &&
+        _puzzleLanguage != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: !loaded
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               children: [
                 SwitchListTile(
-                  title: const Text('Auto next in Quick Play'),
-                  subtitle: const Text(
-                      'Go to the next puzzle without waiting on the result screen'),
+                  title: Text(l10n.autoNext),
+                  subtitle: Text(l10n.autoNextHint),
                   value: _autoNext!,
                   onChanged: (v) => _set(UserRepository.settingAutoNext, v),
                 ),
                 SwitchListTile(
-                  title: const Text('Direct stone placement'),
-                  subtitle: const Text(
-                      'One tap plays the stone, no confirmation tap'),
+                  title: Text(l10n.tapDirect),
+                  subtitle: Text(l10n.tapDirectHint),
                   value: _tapDirect!,
                   onChanged: (v) => _set(UserRepository.settingTapDirect, v),
                 ),
                 SwitchListTile(
-                  title: const Text('Spaced repetition'),
-                  subtitle: const Text(
-                      'Solved puzzles come back in Quick Play after a week. '
-                      'Off means a solved puzzle never comes back'),
+                  title: Text(l10n.spacedRepetition),
+                  subtitle: Text(l10n.spacedRepetitionHint),
                   value: _spacedRepetition!,
                   onChanged: (v) =>
                       _set(UserRepository.settingSpacedRepetition, v),
                 ),
                 SwitchListTile(
-                  title: const Text('Show Maka'),
-                  subtitle: const Text(
-                      'The mascot reacts to your results and comments '
-                      'the tutorials'),
+                  title: Text(l10n.showMaka),
+                  subtitle: Text(l10n.showMakaHint),
                   value: _showMascot!,
                   onChanged: (v) => _set(UserRepository.settingShowMascot, v),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.translate),
+                  title: Text(l10n.language),
+                  subtitle: Text(l10n.languageHint),
+                  trailing: DropdownButton<String>(
+                    value: _language,
+                    items: [
+                      DropdownMenuItem(
+                          value: languageSystem,
+                          child: Text(l10n.systemLanguage)),
+                      for (final entry in languageNames.entries)
+                        DropdownMenuItem(
+                            value: entry.key, child: Text(entry.value)),
+                    ],
+                    onChanged: (v) async {
+                      if (v == null) return;
+                      await widget.user
+                          .setStringSetting(UserRepository.settingLanguage, v);
+                      appLocale.value = localeFor(v);
+                      _load();
+                    },
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.subject),
+                  title: Text(l10n.puzzleTexts),
+                  subtitle: Text(l10n.puzzleTextsHint),
+                  trailing: DropdownButton<String>(
+                    value: _puzzleLanguage,
+                    items: [
+                      DropdownMenuItem(
+                          value: puzzleLanguageApp,
+                          child: Text(l10n.sameAsApp)),
+                      DropdownMenuItem(
+                          value: puzzleLanguageOriginal,
+                          child: Text(l10n.originalTexts)),
+                      for (final code in {
+                        ...languageNames.keys,
+                        ..._translationLanguages,
+                      })
+                        DropdownMenuItem(
+                            value: code,
+                            child: Text(languageNames[code] ?? code)),
+                    ],
+                    onChanged: (v) async {
+                      if (v == null) return;
+                      await widget.user.setStringSetting(
+                          UserRepository.settingPuzzleLanguage, v);
+                      _load();
+                    },
+                  ),
+                ),
+                if (!kIsWeb) ...[
+                  ListTile(
+                    leading: const Icon(Icons.language),
+                    title: Text(l10n.importPack),
+                    subtitle: Text(l10n.importPackHint),
+                    onTap: _importPack,
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.open_in_browser),
+                    title: Text(l10n.getMoreLanguages),
+                    subtitle: Text(l10n.getMoreLanguagesHint),
+                    onTap: () => launchUrl(
+                      Uri.parse(
+                          'https://github.com/Torakushi/MakaGO/releases'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                  ),
+                  for (final lang in widget.repo.packLanguages)
+                    ListTile(
+                      leading: const Icon(Icons.translate_outlined),
+                      title: Text(languageNames[lang] ?? lang),
+                      subtitle: Text(l10n.languagePack),
+                      trailing: IconButton(
+                        tooltip: l10n.removeAction,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => _removePack(lang),
+                      ),
+                    ),
+                ],
                 if (!kIsWeb) ...[
                   const Divider(),
                   ListTile(
                     leading: const Icon(Icons.upload_outlined),
-                    title: const Text('Export progress'),
-                    subtitle: const Text(
-                        'Saves rating, progress and history to a backup file'),
+                    title: Text(l10n.exportProgress),
+                    subtitle: Text(l10n.exportProgressHint),
                     onTap: _export,
                   ),
                   ListTile(
                     leading: const Icon(Icons.download_outlined),
-                    title: const Text('Import progress'),
-                    subtitle: const Text(
-                        'Replaces everything with a backup file'),
+                    title: Text(l10n.importProgress),
+                    subtitle: Text(l10n.importProgressHint),
                     onTap: _confirmImport,
                   ),
                 ],
@@ -222,10 +355,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.delete_outline,
                       color: Theme.of(context).colorScheme.error),
-                  title: const Text('Reset statistics'),
-                  subtitle: const Text(
-                      'Clears the attempts history and the rating, then '
-                      'asks your level again. Solved puzzles are kept'),
+                  title: Text(l10n.resetStats),
+                  subtitle: Text(l10n.resetStatsHint),
                   onTap: _confirmResetStats,
                 ),
               ],

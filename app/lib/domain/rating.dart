@@ -24,13 +24,12 @@ double updatedRating(
 }
 
 enum StartLevel {
-  beginner(5, 'Beginner (25k)'),
-  casual(15, 'Casual (15k)'),
-  intermediate(22, 'Intermediate (8k)'),
-  strong(28, 'Strong (2k)'),
-  dan(31, 'Dan player');
+  beginner(5),
+  casual(15),
+  intermediate(22),
+  strong(28),
+  dan(31);
 
   final int rank;
-  final String label;
-  const StartLevel(this.rank, this.label);
+  const StartLevel(this.rank);
 }

@@ -1,0 +1,914 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
+
+  /// No description provided for @quickPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Play'**
+  String get quickPlay;
+
+  /// No description provided for @collections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get collections;
+
+  /// No description provided for @learn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get learn;
+
+  /// No description provided for @stats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get stats;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @makaIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Woof! I\'m Maka, your Go tutor.'**
+  String get makaIntro;
+
+  /// No description provided for @makaIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll cheer for you while you solve puzzles and guide you through the tutorials. You can hide me in the settings.'**
+  String get makaIntroBody;
+
+  /// No description provided for @letsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go!'**
+  String get letsGo;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get welcome;
+
+  /// No description provided for @howStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'How strong are you at Go?'**
+  String get howStrong;
+
+  /// No description provided for @seedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This only seeds your rating, it will adjust as you play.'**
+  String get seedNote;
+
+  /// No description provided for @levelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner (25k)'**
+  String get levelBeginner;
+
+  /// No description provided for @levelCasual.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual (15k)'**
+  String get levelCasual;
+
+  /// No description provided for @levelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate (8k)'**
+  String get levelIntermediate;
+
+  /// No description provided for @levelStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong (2k)'**
+  String get levelStrong;
+
+  /// No description provided for @levelDan.
+  ///
+  /// In en, this message translates to:
+  /// **'Dan player'**
+  String get levelDan;
+
+  /// No description provided for @solvedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{solved}/{total} solved'**
+  String solvedCount(int solved, int total);
+
+  /// No description provided for @fullBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Full board'**
+  String get fullBoard;
+
+  /// No description provided for @zoomRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom region'**
+  String get zoomRegion;
+
+  /// No description provided for @hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get hint;
+
+  /// No description provided for @hintHalves.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint (halves the gain)'**
+  String get hintHalves;
+
+  /// No description provided for @giveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up'**
+  String get giveUp;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @retryNoRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry (no rating change)'**
+  String get retryNoRating;
+
+  /// No description provided for @undoOneStone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo one stone'**
+  String get undoOneStone;
+
+  /// No description provided for @showSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Show solution'**
+  String get showSolution;
+
+  /// No description provided for @nextPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle'**
+  String get nextPuzzle;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @blackToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Black to play'**
+  String get blackToPlay;
+
+  /// No description provided for @whiteToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'White to play'**
+  String get whiteToPlay;
+
+  /// No description provided for @solvedBang.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved!'**
+  String get solvedBang;
+
+  /// No description provided for @wrongExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong, explore or retry'**
+  String get wrongExplore;
+
+  /// No description provided for @wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get wrong;
+
+  /// No description provided for @yourMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Your move'**
+  String get yourMove;
+
+  /// No description provided for @training.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get training;
+
+  /// No description provided for @ranked.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked'**
+  String get ranked;
+
+  /// No description provided for @trainingNoRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Training — no rating'**
+  String get trainingNoRating;
+
+  /// No description provided for @howToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to play?'**
+  String get howToPlay;
+
+  /// No description provided for @noPuzzleAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No puzzle available around your level right now. Come back after the solved ones cool down!'**
+  String get noPuzzleAvailable;
+
+  /// No description provided for @sessionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Session done!'**
+  String get sessionDone;
+
+  /// No description provided for @ratingChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating: {from} → {to} ({delta})'**
+  String ratingChange(String from, String to, String delta);
+
+  /// No description provided for @playAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get playAgain;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @favoritesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites only'**
+  String get favoritesOnly;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @sortBestRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Best rated'**
+  String get sortBestRated;
+
+  /// No description provided for @sortMostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular'**
+  String get sortMostPopular;
+
+  /// No description provided for @sortEasiest.
+  ///
+  /// In en, this message translates to:
+  /// **'Easiest first'**
+  String get sortEasiest;
+
+  /// No description provided for @sortMostSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Most solved'**
+  String get sortMostSolved;
+
+  /// No description provided for @filterLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level (average rank)'**
+  String get filterLevel;
+
+  /// No description provided for @filterCommunityRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Community rating'**
+  String get filterCommunityRating;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @searchCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Search collections'**
+  String get searchCollections;
+
+  /// No description provided for @recommendedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for you • {rating}'**
+  String recommendedForYou(String rating);
+
+  /// No description provided for @allCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'All collections'**
+  String get allCollections;
+
+  /// No description provided for @puzzleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} puzzles'**
+  String puzzleCount(int count);
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addToFavorites;
+
+  /// No description provided for @removeFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFromFavorites;
+
+  /// No description provided for @autoNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto next in Quick Play'**
+  String get autoNext;
+
+  /// No description provided for @autoNextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the next puzzle without waiting on the result screen'**
+  String get autoNextHint;
+
+  /// No description provided for @tapDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct stone placement'**
+  String get tapDirect;
+
+  /// No description provided for @tapDirectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap plays the stone, no confirmation tap'**
+  String get tapDirectHint;
+
+  /// No description provided for @spacedRepetition.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaced repetition'**
+  String get spacedRepetition;
+
+  /// No description provided for @spacedRepetitionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved puzzles come back in Quick Play after a week. Off means a solved puzzle never comes back'**
+  String get spacedRepetitionHint;
+
+  /// No description provided for @showMaka.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Maka'**
+  String get showMaka;
+
+  /// No description provided for @showMakaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The mascot reacts to your results and comments the tutorials'**
+  String get showMakaHint;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole app, and puzzle texts unless set below'**
+  String get languageHint;
+
+  /// No description provided for @puzzleTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzle texts'**
+  String get puzzleTexts;
+
+  /// No description provided for @puzzleTextsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments and descriptions from puzzle authors. Untranslated texts keep their original language'**
+  String get puzzleTextsHint;
+
+  /// No description provided for @sameAsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as app'**
+  String get sameAsApp;
+
+  /// No description provided for @originalTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get originalTexts;
+
+  /// No description provided for @systemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get systemLanguage;
+
+  /// No description provided for @exportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Export progress'**
+  String get exportProgress;
+
+  /// No description provided for @exportProgressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves rating, progress and history to a backup file'**
+  String get exportProgressHint;
+
+  /// No description provided for @importProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Import progress'**
+  String get importProgress;
+
+  /// No description provided for @importProgressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces everything with a backup file'**
+  String get importProgressHint;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @importBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup?'**
+  String get importBackupTitle;
+
+  /// No description provided for @importBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current rating, progress and history will be REPLACED by the backup. This cannot be undone.'**
+  String get importBackupBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importAction;
+
+  /// No description provided for @backupImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup imported'**
+  String get backupImported;
+
+  /// No description provided for @notABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a MakaGO backup'**
+  String get notABackup;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String importFailed(String error);
+
+  /// No description provided for @resetStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset statistics'**
+  String get resetStats;
+
+  /// No description provided for @resetStatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears the attempts history and the rating, then asks your level again. Solved puzzles are kept'**
+  String get resetStatsHint;
+
+  /// No description provided for @resetStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset statistics?'**
+  String get resetStatsTitle;
+
+  /// No description provided for @resetStatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole attempts history and your rating will be deleted, and you will pick your level again. Solved puzzles are kept. This cannot be undone.'**
+  String get resetStatsBody;
+
+  /// No description provided for @statsResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics reset'**
+  String get statsResetDone;
+
+  /// No description provided for @noGamesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No games yet. Play some puzzles and come back!'**
+  String get noGamesYet;
+
+  /// No description provided for @ratingOverGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating over ranked games'**
+  String get ratingOverGames;
+
+  /// No description provided for @attemptsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'attempts'**
+  String get attemptsCaption;
+
+  /// No description provided for @solvedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'solved'**
+  String get solvedCaption;
+
+  /// No description provided for @streakValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d'**
+  String streakValue(int n);
+
+  /// No description provided for @streakCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'streak (best {best})'**
+  String streakCaption(String best);
+
+  /// No description provided for @medianSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'median solve'**
+  String get medianSolve;
+
+  /// No description provided for @freeBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Free board'**
+  String get freeBoard;
+
+  /// No description provided for @boardSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Board size'**
+  String get boardSize;
+
+  /// No description provided for @rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rules;
+
+  /// No description provided for @rulesChinese.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese (area)'**
+  String get rulesChinese;
+
+  /// No description provided for @rulesJapanese.
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese (territory)'**
+  String get rulesJapanese;
+
+  /// No description provided for @komi.
+  ///
+  /// In en, this message translates to:
+  /// **'Komi'**
+  String get komi;
+
+  /// No description provided for @startGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startGame;
+
+  /// No description provided for @pass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get pass;
+
+  /// No description provided for @newGame.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get newGame;
+
+  /// No description provided for @blackPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Black passed'**
+  String get blackPassed;
+
+  /// No description provided for @whitePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'White passed'**
+  String get whitePassed;
+
+  /// No description provided for @koForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Ko, play elsewhere first'**
+  String get koForbidden;
+
+  /// No description provided for @suicideForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Suicide is not allowed'**
+  String get suicideForbidden;
+
+  /// No description provided for @markDeadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Game over. Tap groups to mark them dead.'**
+  String get markDeadHint;
+
+  /// No description provided for @scoreLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Black {black} • White {white}'**
+  String scoreLine(String black, String white);
+
+  /// No description provided for @blackWinsBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Black wins by {margin}'**
+  String blackWinsBy(String margin);
+
+  /// No description provided for @whiteWinsBy.
+  ///
+  /// In en, this message translates to:
+  /// **'White wins by {margin}'**
+  String whiteWinsBy(String margin);
+
+  /// No description provided for @draw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get draw;
+
+  /// No description provided for @importPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Import language pack'**
+  String get importPack;
+
+  /// No description provided for @importPackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A makago-lang file downloaded from the releases page'**
+  String get importPackHint;
+
+  /// No description provided for @getMoreLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Get more languages'**
+  String get getMoreLanguages;
+
+  /// No description provided for @getMoreLanguagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the MakaGO releases page in the browser'**
+  String get getMoreLanguagesHint;
+
+  /// No description provided for @packImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Language pack installed: {lang}'**
+  String packImported(String lang);
+
+  /// No description provided for @notAPack.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a MakaGO language pack'**
+  String get notAPack;
+
+  /// No description provided for @packRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Language pack removed'**
+  String get packRemoved;
+
+  /// No description provided for @languagePack.
+  ///
+  /// In en, this message translates to:
+  /// **'Language pack'**
+  String get languagePack;
+
+  /// No description provided for @removeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAction;
+
+  /// No description provided for @showOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original text'**
+  String get showOriginal;
+
+  /// No description provided for @showTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show translation'**
+  String get showTranslation;
+
+  /// No description provided for @byLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'By level'**
+  String get byLevel;
+
+  /// No description provided for @nSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} solved'**
+  String nSolved(int n);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -282,6 +282,40 @@ void main() {
     expect(stones(), before);
   });
 
+  testWidgets('free board plays a stone, passes twice and scores',
+      (tester) async {
+    await tester.runAsync(
+        () => user.setBoolSetting(UserRepository.settingTapDirect, true));
+    await pumpApp(tester);
+    await tester.tap(find.text('Free board'));
+    await settleReal(tester);
+
+    await tester.tap(find.text('9×9'));
+    await tester.pump();
+    await tester.tap(find.text('Start'));
+    await settleReal(tester);
+    expect(find.text('Black to play'), findsOneWidget);
+
+    final goban = find.byType(GobanView);
+    final size = tester.getSize(goban);
+    final topLeft = tester.getTopLeft(goban);
+    final cell = size.width / 9;
+    // one black stone in the center
+    await tester.tapAt(topLeft + Offset(cell * 4.5, cell * 4.5));
+    await settleReal(tester);
+    expect(find.text('White to play'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.skip_next));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.skip_next));
+    await settleReal(tester);
+
+    // one black stone, empty board otherwise: all territory is black
+    expect(find.textContaining('Game over'), findsOneWidget);
+    expect(find.text('Black 81 • White 7.5'), findsOneWidget);
+    expect(find.text('Black wins by 73.5'), findsOneWidget);
+  });
+
   testWidgets('locale fr translates the ui', (tester) async {
     appLocale.value = localeFor('fr');
     await pumpApp(tester);

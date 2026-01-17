@@ -12,6 +12,8 @@ class GobanPainter extends CustomPainter {
   final Point<int>? hintZone;
   final List<BoardMark> marks;
   final Stone toPlay;
+  final Set<Point<int>> dimmed;
+  final Map<Point<int>, Stone> territory;
 
   static const _wood = Color(0xFFDCB35C);
   static const _woodDark = Color(0xFFC89B45);
@@ -25,6 +27,8 @@ class GobanPainter extends CustomPainter {
     this.hintZone,
     this.marks = const [],
     this.toPlay = Stone.black,
+    this.dimmed = const {},
+    this.territory = const {},
   });
 
   int get _cols => region.right - region.left + 1;
@@ -49,7 +53,22 @@ class GobanPainter extends CustomPainter {
       final p = entry.key;
       if (p.x < region.left || p.x > region.right) continue;
       if (p.y < region.top || p.y > region.bottom) continue;
-      _paintStone(canvas, center(p.x, p.y), cell, entry.value);
+      _paintStone(canvas, center(p.x, p.y), cell, entry.value,
+          dim: dimmed.contains(p));
+    }
+
+    for (final entry in territory.entries) {
+      final p = entry.key;
+      if (p.x < region.left || p.x > region.right) continue;
+      if (p.y < region.top || p.y > region.bottom) continue;
+      if (board.stones.containsKey(p) && !dimmed.contains(p)) continue;
+      canvas.drawRect(
+        Rect.fromCircle(center: center(p.x, p.y), radius: cell * 0.14),
+        Paint()
+          ..color = entry.value == Stone.black
+              ? Colors.black.withValues(alpha: 0.85)
+              : Colors.white.withValues(alpha: 0.95),
+      );
     }
 
     if (lastMove != null && board.stones.containsKey(lastMove)) {
@@ -177,8 +196,15 @@ class GobanPainter extends CustomPainter {
     }
   }
 
-  void _paintStone(Canvas canvas, Offset c, double cell, Stone stone) {
+  void _paintStone(Canvas canvas, Offset c, double cell, Stone stone,
+      {bool dim = false}) {
     final r = cell * 0.47;
+    if (dim) {
+      canvas.saveLayer(
+        Rect.fromCircle(center: c, radius: r * 1.3),
+        Paint()..color = Colors.white.withValues(alpha: 0.4),
+      );
+    }
     canvas.drawCircle(
       c + Offset(r * 0.08, r * 0.12),
       r,
@@ -202,6 +228,7 @@ class GobanPainter extends CustomPainter {
       r,
       Paint()..shader = gradient.createShader(Rect.fromCircle(center: c, radius: r)),
     );
+    if (dim) canvas.restore();
   }
 
   void _paintLastMoveMarker(Canvas canvas, Offset c, double cell, Stone stone) {
@@ -239,5 +266,7 @@ class GobanPainter extends CustomPainter {
       old.ghost != ghost ||
       old.hintZone != hintZone ||
       old.marks != marks ||
-      old.toPlay != toPlay;
+      old.toPlay != toPlay ||
+      old.dimmed != dimmed ||
+      old.territory != territory;
 }

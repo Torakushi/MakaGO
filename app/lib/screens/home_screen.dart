@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../data/user_repository.dart';
 import '../domain/rating.dart';
 import 'collections_screen.dart';
+import 'free_board_screen.dart';
 import 'learn_screen.dart';
 import 'quick_play_screen.dart';
 import 'settings_screen.dart';
@@ -155,6 +156,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 icon: const Icon(Icons.school_outlined),
                 label: Text(l10n.learn),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FreeBoardScreen(user: widget.user),
+                  ),
+                ),
+                icon: const Icon(Icons.grid_on),
+                label: Text(l10n.freeBoard),
               ),
             ],
           ),

@@ -53,6 +53,8 @@ class Board {
     return (group, hasLiberty);
   }
 
+  (Set<Point<int>>, bool) groupWithLiberty(Point<int> p) => _group(p, stones);
+
   Board place(Point<int> p, Stone color) {
     final next = {...stones, p: color};
     final other = color == Stone.black ? Stone.white : Stone.black;

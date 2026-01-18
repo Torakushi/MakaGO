@@ -246,6 +246,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemLanguage => 'System';
 
   @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeHint => 'Light or dark colours for the app';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get exportProgress => 'Export progress';
 
   @override

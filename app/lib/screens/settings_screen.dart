@@ -12,6 +12,7 @@ import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/language.dart';
 import '../domain/rating.dart';
+import '../domain/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/level_labels.dart';
 
@@ -32,6 +33,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool? _showMascot;
   String? _language;
   String? _puzzleLanguage;
+  String? _themeMode;
   Set<String> _translationLanguages = const {};
 
   @override
@@ -55,6 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final puzzleLanguage = await widget.user
             .stringSetting(UserRepository.settingPuzzleLanguage) ??
         puzzleLanguageApp;
+    final theme = await themeSetting(widget.user);
     final translationLanguages = await widget.repo.translationLanguages();
     if (!mounted) return;
     setState(() {
@@ -64,6 +67,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _showMascot = mascot;
       _language = language;
       _puzzleLanguage = puzzleLanguage;
+      _themeMode = theme;
       _translationLanguages = translationLanguages;
     });
   }
@@ -223,7 +227,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _spacedRepetition != null &&
         _showMascot != null &&
         _language != null &&
-        _puzzleLanguage != null;
+        _puzzleLanguage != null &&
+        _themeMode != null;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
       body: !loaded
@@ -303,6 +308,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       if (v == null) return;
                       await widget.user.setStringSetting(
                           UserRepository.settingPuzzleLanguage, v);
+                      _load();
+                    },
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.brightness_6),
+                  title: Text(l10n.theme),
+                  subtitle: Text(l10n.themeHint),
+                  trailing: DropdownButton<String>(
+                    value: _themeMode,
+                    items: [
+                      DropdownMenuItem(
+                          value: themeSystem, child: Text(l10n.themeSystem)),
+                      DropdownMenuItem(
+                          value: 'light', child: Text(l10n.themeLight)),
+                      DropdownMenuItem(
+                          value: 'dark', child: Text(l10n.themeDark)),
+                    ],
+                    onChanged: (v) async {
+                      if (v == null) return;
+                      await widget.user
+                          .setStringSetting(UserRepository.settingThemeMode, v);
+                      appThemeMode.value = themeModeFor(v);
                       _load();
                     },
                   ),

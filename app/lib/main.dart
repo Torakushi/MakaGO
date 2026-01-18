@@ -10,6 +10,7 @@ import 'data/language_packs.dart';
 import 'data/puzzle_repository.dart';
 import 'data/user_repository.dart';
 import 'domain/language.dart';
+import 'domain/theme.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
   if (!kIsWeb) await _loadPacks(repo);
   final onboarded = await user.rating() != null;
   appLocale.value = localeFor(await languageSetting(user));
+  appThemeMode.value = themeModeFor(await themeSetting(user));
   runApp(MakaGoApp(repo: repo, user: user, onboarded: onboarded));
   if (!kIsWeb && Platform.isAndroid) _watchOpenedPacks(repo);
 }
@@ -89,12 +91,12 @@ class MakaGoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale?>(
-      valueListenable: appLocale,
-      builder: (context, locale, _) => MaterialApp(
+    return ListenableBuilder(
+      listenable: Listenable.merge([appLocale, appThemeMode]),
+      builder: (context, _) => MaterialApp(
         title: 'MakaGO',
         scaffoldMessengerKey: rootMessengerKey,
-        locale: locale,
+        locale: appLocale.value,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData(
@@ -109,6 +111,7 @@ class MakaGoApp extends StatelessWidget {
           ),
           useMaterial3: true,
         ),
+        themeMode: appThemeMode.value,
         home: onboarded
             ? HomeScreen(repo: repo, user: user)
             : OnboardingScreen(repo: repo, user: user),

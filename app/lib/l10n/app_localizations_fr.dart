@@ -247,6 +247,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get systemLanguage => 'Système';
 
   @override
+  String get theme => 'Thème';
+
+  @override
+  String get themeHint => 'Couleurs claires ou sombres de l\'application';
+
+  @override
+  String get themeSystem => 'Système';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
   String get exportProgress => 'Exporter la progression';
 
   @override

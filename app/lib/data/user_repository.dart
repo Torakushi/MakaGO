@@ -49,6 +49,7 @@ class UserRepository {
   static const settingShowMascot = 'show_mascot';
   static const settingLanguage = 'language';
   static const settingPuzzleLanguage = 'puzzle_language';
+  static const settingThemeMode = 'theme_mode';
   static const kvMakaIntroduced = 'maka_introduced';
 
   Database db;

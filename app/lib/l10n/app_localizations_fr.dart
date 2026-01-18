@@ -106,6 +106,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get solvedBang => 'Résolu !';
 
   @override
+  String get solvedExplore => 'Résolu ! Explore ou continue';
+
+  @override
   String get wrongExplore => 'Raté, explore ou réessaie';
 
   @override

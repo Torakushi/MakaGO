@@ -63,7 +63,7 @@ void main() {
     await settleReal(tester);
   }
 
-  Offset emptySpot(WidgetTester tester) {
+  Offset emptySpot(WidgetTester tester, {int col = 0, int row = 0}) {
     final finder = find.byType(GobanView);
     final view = tester.widget<GobanView>(finder);
     final region = view.board.regionOfInterest();
@@ -73,9 +73,23 @@ void main() {
     final topLeft = tester.getTopLeft(finder);
     final cell = min(size.width / cols, size.height / rows);
     return Offset(
-      topLeft.dx + (size.width - cell * cols) / 2 + 0.5 * cell,
-      topLeft.dy + (size.height - cell * rows) / 2 + 0.5 * cell,
+      topLeft.dx + (size.width - cell * cols) / 2 + (col + 0.5) * cell,
+      topLeft.dy + (size.height - cell * rows) / 2 + (row + 0.5) * cell,
     );
+  }
+
+  // picks the first empty point of the shown region
+  Offset freeSpot(WidgetTester tester) {
+    final board = tester.widget<GobanView>(find.byType(GobanView)).board;
+    final region = board.regionOfInterest();
+    for (var y = region.top; y <= region.bottom; y++) {
+      for (var x = region.left; x <= region.right; x++) {
+        if (!board.stones.containsKey(Point(x, y))) {
+          return emptySpot(tester, col: x - region.left, row: y - region.top);
+        }
+      }
+    }
+    throw StateError('the region is full');
   }
 
   testWidgets('first launch shows the onboarding, picking a level lands home',
@@ -128,10 +142,35 @@ void main() {
     await tester.tapAt(target);
     await settleReal(tester);
 
-    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.text('Solved! Explore or move on'), findsOneWidget);
     final progress = await tester.runAsync(() => user.progressOf(19357));
     expect(progress!.status, ProgressStatus.solved);
     expect(await tester.runAsync(() => user.rating()), 15);
+  });
+
+  testWidgets('a solved puzzle becomes a sandbox too', (tester) async {
+    await openFirstPuzzle(tester);
+
+    final target = emptySpot(tester);
+    await tester.tapAt(target);
+    await tester.pump();
+    await tester.tapAt(target);
+    await settleReal(tester);
+    expect(find.text('Solved! Explore or move on'), findsOneWidget);
+
+    int stones() =>
+        tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
+    final before = stones();
+    final spot = freeSpot(tester);
+    await tester.tapAt(spot);
+    await tester.pump();
+    await tester.tapAt(spot);
+    await settleReal(tester);
+    expect(stones(), before + 1);
+
+    await tester.tap(find.byIcon(Icons.undo));
+    await settleReal(tester);
+    expect(stones(), before);
   });
 
   testWidgets('maka introduces herself once to existing users',
@@ -159,7 +198,7 @@ void main() {
     await tester.tapAt(target);
     await settleReal(tester);
 
-    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.text('Solved! Explore or move on'), findsOneWidget);
     expect(find.byType(MascotAvatar), findsOneWidget);
   });
 
@@ -173,7 +212,7 @@ void main() {
     await tester.tapAt(target);
     await settleReal(tester);
 
-    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.text('Solved! Explore or move on'), findsOneWidget);
     expect(find.byType(MascotAvatar), findsNothing);
   });
 
@@ -210,7 +249,7 @@ void main() {
     await tester.tapAt(emptySpot(tester));
     await settleReal(tester);
 
-    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.text('Solved! Explore or move on'), findsOneWidget);
   });
 
   testWidgets('quick play ranked plays a session puzzle and moves the rating',

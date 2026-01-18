@@ -175,10 +175,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     final shown = solved ? _Phase.solved : _Phase.failed;
     setState(() {
       _phase = shown;
-      if (!solved) {
-        _sandboxHistory.clear();
-        _sandboxToPlay = sandboxStart ?? _engine!.playerColor;
-      }
+      _sandboxHistory.clear();
+      _sandboxToPlay = sandboxStart ?? _engine!.playerColor;
     });
     if (_autoNext) {
       final id = _puzzle!.id;
@@ -221,21 +219,14 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;
       _notes = [..._notes, ...result.notes];
     });
-    switch (result.outcome) {
-      case PlayOutcome.solved:
-        _finish(solved: true);
-      case PlayOutcome.wrong:
-        final lastStone = result.replies.isEmpty
-            ? _engine!.playerColor
-            : result.replies.last.$2;
-        _finish(
-          solved: false,
-          sandboxStart:
-              lastStone == Stone.black ? Stone.white : Stone.black,
-        );
-      case PlayOutcome.advanced:
-        break;
-    }
+    if (result.outcome == PlayOutcome.advanced) return;
+    final lastStone = result.replies.isEmpty
+        ? _engine!.playerColor
+        : result.replies.last.$2;
+    _finish(
+      solved: result.outcome == PlayOutcome.solved,
+      sandboxStart: lastStone == Stone.black ? Stone.white : Stone.black,
+    );
   }
 
   void _hint() {
@@ -360,17 +351,13 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           };
     final goban = GobanView(
       board: engine.board,
-      toPlay: _phase == _Phase.failed ? _sandboxToPlay : puzzle.toPlay,
+      toPlay: _phase == _Phase.playing ? puzzle.toPlay : _sandboxToPlay,
       lastMove: _lastMove,
       hintZone: _hintZone,
       marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
-      onPlay: switch (_phase) {
-        _Phase.playing => _onPlay,
-        _Phase.failed => _sandboxPlay,
-        _ => null,
-      },
+      onPlay: _phase == _Phase.playing ? _onPlay : _sandboxPlay,
     );
 
     final panel = TutorPanel(
@@ -410,12 +397,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                 onPressed: () => _finish(solved: false),
               ),
             ] else ...[
-              if (_phase == _Phase.failed)
-                IconButton(
-                  tooltip: l10n.undoOneStone,
-                  icon: const Icon(Icons.undo),
-                  onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
-                ),
+              IconButton(
+                tooltip: l10n.undoOneStone,
+                icon: const Icon(Icons.undo),
+                onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
+              ),
               IconButton(
                 tooltip: l10n.retryNoRating,
                 icon: const Icon(Icons.replay),

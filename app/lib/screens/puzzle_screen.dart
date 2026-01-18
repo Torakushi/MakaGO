@@ -118,16 +118,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       switch (result.outcome) {
         case PlayOutcome.solved:
           _phase = _Phase.solved;
+          _openSandbox(result);
           HapticFeedback.mediumImpact();
           widget.user.recordAttempt(_puzzleId,
               solved: true, mode: widget.mode, durationMs: _clock.stop());
         case PlayOutcome.wrong:
           _phase = _Phase.failed;
-          _sandboxHistory.clear();
-          final lastStone =
-              result.replies.isEmpty ? engine.playerColor : result.replies.last.$2;
-          _sandboxToPlay =
-              lastStone == Stone.black ? Stone.white : Stone.black;
+          _openSandbox(result);
           HapticFeedback.heavyImpact();
           widget.user.recordAttempt(_puzzleId,
               solved: false, mode: widget.mode, durationMs: _clock.stop());
@@ -135,6 +132,15 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           break;
       }
     });
+  }
+
+  // the puzzle is over, exploration is free
+  void _openSandbox(PlayResult result) {
+    _sandboxHistory.clear();
+    final lastStone = result.replies.isEmpty
+        ? _engine!.playerColor
+        : result.replies.last.$2;
+    _sandboxToPlay = lastStone == Stone.black ? Stone.white : Stone.black;
   }
 
   void _sandboxPlay(Point<int> p) {
@@ -202,17 +208,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
     final goban = GobanView(
       board: engine.board,
-      toPlay: _phase == _Phase.failed ? _sandboxToPlay : puzzle.toPlay,
+      toPlay: _phase == _Phase.playing ? puzzle.toPlay : _sandboxToPlay,
       lastMove: _lastMove,
       hintZone: _hintZone,
       marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
-      onPlay: switch (_phase) {
-        _Phase.playing => _onPlay,
-        _Phase.failed => _sandboxPlay,
-        _Phase.solved => null,
-      },
+      onPlay: _phase == _Phase.playing ? _onPlay : _sandboxPlay,
     );
 
     final face = !_showMascot
@@ -257,18 +259,18 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               icon: const Icon(Icons.replay),
               onPressed: _load,
             ),
-            if (_phase == _Phase.failed) ...[
+            if (_phase != _Phase.playing)
               IconButton(
                 tooltip: l10n.undoOneStone,
                 icon: const Icon(Icons.undo),
                 onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
               ),
+            if (_phase == _Phase.failed)
               IconButton(
                 tooltip: l10n.showSolution,
                 icon: const Icon(Icons.lightbulb_outline),
                 onPressed: _showSolution,
               ),
-            ],
             if (hasNext && _phase != _Phase.playing)
               IconButton(
                 tooltip: l10n.nextPuzzle,
@@ -344,7 +346,7 @@ class _StatusBanner extends StatelessWidget {
           toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,
           Theme.of(context).colorScheme.onSurface
         ),
-      _Phase.solved => (l10n.solvedBang, Colors.green),
+      _Phase.solved => (l10n.solvedExplore, Colors.green),
       _Phase.failed => (l10n.wrongExplore, Colors.red),
     };
     return Padding(

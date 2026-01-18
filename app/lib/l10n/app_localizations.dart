@@ -284,6 +284,12 @@ abstract class AppLocalizations {
   /// **'Solved!'**
   String get solvedBang;
 
+  /// No description provided for @solvedExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved! Explore or move on'**
+  String get solvedExplore;
+
   /// No description provided for @wrongExplore.
   ///
   /// In en, this message translates to:

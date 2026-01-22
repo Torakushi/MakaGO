@@ -32,12 +32,21 @@ pub fn init_schema(conn: &Connection) -> rusqlite::Result<()> {
             move_tree      TEXT    NOT NULL,
             rating         REAL    NOT NULL,
             rating_count   INTEGER NOT NULL,
-            rank           INTEGER
+            rank           INTEGER,
+            root_marks     INTEGER NOT NULL DEFAULT 0
         )",
         [],
     )?;
 
     Ok(())
+}
+
+// root node only. A puzzle starting with marks is usually a lesson
+pub fn root_marks(move_tree: &serde_json::Value) -> u32 {
+    move_tree
+        .get("marks")
+        .and_then(|m| m.as_array())
+        .map_or(0, |a| a.len() as u32)
 }
 
 pub fn insert_collection(conn: &Connection, cs: &[Collection]) -> rusqlite::Result<()> {
@@ -53,15 +62,21 @@ pub fn insert_collection(conn: &Connection, cs: &[Collection]) -> rusqlite::Resu
     Ok(())
 }
 
-// collections worth crawling: rating and votes above the thresholds
+// good collections only. Tutorials are local, OGS ignores them
 pub fn good_collection_ids(
     conn: &Connection,
     min_rating: f64,
     min_votes: u32,
 ) -> rusqlite::Result<Vec<u32>> {
-    conn.prepare("SELECT id FROM collections WHERE rating >= ?1 AND rating_count >= ?2")?
-        .query_map(params![min_rating, min_votes], |row| row.get(0))?
-        .collect::<rusqlite::Result<Vec<u32>>>()
+    conn.prepare(
+        "SELECT id FROM collections
+         WHERE rating >= ?1 AND rating_count >= ?2 AND id < ?3",
+    )?
+    .query_map(
+        params![min_rating, min_votes, crate::local::RESERVED_ID_START],
+        |row| row.get(0),
+    )?
+    .collect::<rusqlite::Result<Vec<u32>>>()
 }
 
 // initial_state and move_tree are stored as raw json text
@@ -72,8 +87,8 @@ pub fn insert_puzzle(
 ) -> rusqlite::Result<()> {
     conn.execute(
         "INSERT OR REPLACE INTO puzzles
-            (id, collection_id, name, width, height, initial_player, description, initial_state, move_tree, rating, rating_count, rank)
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+            (id, collection_id, name, width, height, initial_player, description, initial_state, move_tree, rating, rating_count, rank, root_marks)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
         ",
         params![
             puzzle_detail.id,
@@ -87,7 +102,8 @@ pub fn insert_puzzle(
             puzzle_detail.puzzle.move_tree.to_string(),
             puzzle_detail.rating,
             puzzle_detail.rating_count,
-            puzzle_detail.rank
+            puzzle_detail.rank,
+            root_marks(&puzzle_detail.puzzle.move_tree)
         ],
     )?;
     Ok(())
@@ -126,6 +142,21 @@ mod tests {
             conn.query_row("SELECT COUNT(*) FROM collections", [], |row| row.get(0))?;
         assert_eq!(count, 2);
 
+        Ok(())
+    }
+
+    #[test]
+    fn good_ids_leave_the_tutorials_out() -> rusqlite::Result<()> {
+        let conn = Connection::open_in_memory()?;
+        init_schema(&conn)?;
+        conn.execute_batch(
+            "INSERT INTO collections VALUES
+                (1, 'good', 10, 4.5, 30),
+                (2, 'weak', 10, 2.0, 30),
+                (900000001, '[MakaGO] Test', 1, 5.0, 9999)",
+        )?;
+
+        assert_eq!(good_collection_ids(&conn, 3.0, 20)?, vec![1]);
         Ok(())
     }
 
@@ -169,9 +200,44 @@ mod tests {
         assert!(move_tree.contains("correct_answer"));
 
         let rank: Option<i32> =
-            conn.query_row("SELECT rank FROM puzzles WHERE id = 19357", [], |r| r.get(0))?;
+            conn.query_row("SELECT rank FROM puzzles WHERE id = 19357", [], |r| {
+                r.get(0)
+            })?;
         assert_eq!(rank, Some(15));
+
+        let marks: u32 =
+            conn.query_row("SELECT root_marks FROM puzzles WHERE id = 19357", [], |r| {
+                r.get(0)
+            })?;
+        assert_eq!(marks, 0);
 
         Ok(())
     }
+
+    #[test]
+    fn root_marks_counts_the_list_on_the_root_only() {
+        let tree: serde_json::Value = serde_json::from_str(
+            r#"{
+                "x": -1, "y": -1,
+                "marks": [
+                    {"x": 3, "y": 3, "marks": {"letter": "A"}},
+                    {"x": 5, "y": 3, "marks": {"triangle": true}}
+                ],
+                "branches": [
+                    {"x": 3, "y": 3, "correct_answer": true,
+                     "marks": [{"x": 0, "y": 0, "marks": {"circle": true}}]}
+                ]
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(root_marks(&tree), 2);
+
+        // marks is a list, a map counts as zero
+        assert_eq!(root_marks(&serde_json::json!({"x": -1, "y": -1})), 0);
+        assert_eq!(
+            root_marks(&serde_json::json!({"marks": {"letter": "A"}})),
+            0
+        );
+    }
+
 }

@@ -8,7 +8,7 @@ use crate::models::{Collection, PuzzleData, PuzzleDetail};
 
 // one json per collection, ids >= 900_000_000 to never collide with OGS
 const LOCAL_DIR: &str = "local";
-const RESERVED_ID_START: u32 = 900_000_000;
+pub(crate) const RESERVED_ID_START: u32 = 900_000_000;
 
 #[derive(Deserialize)]
 struct LocalFile {
@@ -150,8 +150,7 @@ mod tests {
 
         // twice must not duplicate
         assert_eq!(import_from(&conn, dir.to_str().unwrap())?, 1);
-        let count: i64 =
-            conn.query_row("SELECT COUNT(*) FROM puzzles", [], |r| r.get(0))?;
+        let count: i64 = conn.query_row("SELECT COUNT(*) FROM puzzles", [], |r| r.get(0))?;
         assert_eq!(count, 1);
         Ok(())
     }

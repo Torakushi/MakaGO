@@ -43,23 +43,29 @@ pub fn run_with(with_local: bool) -> Result<(), Box<dyn std::error::Error>> {
         "{BASE_URL}/api/v1/puzzles/collections/?page_size={REQUEST_PAGE_SIZE}"
     ));
     let mut count = 0;
+    let mut kept = 0;
     while let Some(url) = next {
         let body = http::polite_fetch(&limiter, &client, &url)?;
         let page: CollectionPage = serde_json::from_str(&body)?;
 
-        db::insert_collection(&conn, &page.results)?;
+        let good: Vec<_> = page
+            .results
+            .into_iter()
+            .filter(|c| c.rating >= MIN_RATING && c.rating_count >= MIN_VOTES)
+            .collect();
+        db::insert_collection(&conn, &good)?;
 
-        count += page.results.len();
+        count += REQUEST_PAGE_SIZE as usize;
+        kept += good.len();
         eprint!(
-            "\r{count}/{} collections ({:.1}%)",
+            "\r{}/{} collections seen, {kept} kept",
+            count.min(page.count as usize),
             page.count,
-            100.0 * count as f64 / page.count as f64
         );
         next = page.next;
     }
-    eprintln!("{count} collections crawled");
+    eprintln!();
 
-    // filter only good collection
     let good_collections = db::good_collection_ids(&conn, MIN_RATING, MIN_VOTES)?;
     let existing = Arc::new(db::existing_puzzle_ids(&conn)?);
     eprintln!(

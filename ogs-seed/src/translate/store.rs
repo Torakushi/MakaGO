@@ -25,6 +25,22 @@ pub fn collect_source_texts(
     conn: &Connection,
 ) -> Result<HashSet<String>, Box<dyn std::error::Error>> {
     let mut res: HashSet<String> = HashSet::new();
+
+    // the app shows collection names too. Tutorial names come later.
+    let mut stmt = conn.prepare(
+        "SELECT DISTINCT name FROM collections
+         WHERE id < ?1
+           AND EXISTS (SELECT 1 FROM puzzles p WHERE p.collection_id = collections.id)",
+    )?;
+    let mut rows = stmt.query([crate::local::RESERVED_ID_START])?;
+    while let Some(row) = rows.next()? {
+        let name: String = row.get(0)?;
+        let cleaned = norm::clean(&name);
+        if !cleaned.is_empty() {
+            res.insert(cleaned);
+        }
+    }
+
     let mut stmt = conn.prepare("SELECT id, description, move_tree FROM puzzles")?;
     let mut rows = stmt.query([])?;
     while let Some(row) = rows.next()? {
@@ -104,7 +120,11 @@ mod tests {
     fn puzzles_db() -> rusqlite::Result<Connection> {
         let conn = Connection::open_in_memory()?;
         conn.execute(
-            "CREATE TABLE puzzles (id INTEGER PRIMARY KEY, description TEXT, move_tree TEXT)",
+            "CREATE TABLE puzzles (id INTEGER PRIMARY KEY, collection_id INTEGER, description TEXT, move_tree TEXT)",
+            [],
+        )?;
+        conn.execute(
+            "CREATE TABLE collections (id INTEGER PRIMARY KEY, name TEXT)",
             [],
         )?;
         Ok(conn)
@@ -117,7 +137,7 @@ mod tests {
         move_tree: &str,
     ) -> rusqlite::Result<()> {
         conn.execute(
-            "INSERT INTO puzzles (id, description, move_tree) VALUES (?1, ?2, ?3)",
+            "INSERT INTO puzzles (id, collection_id, description, move_tree) VALUES (?1, 1, ?2, ?3)",
             (id, description, move_tree),
         )?;
         Ok(())
@@ -234,6 +254,29 @@ mod tests {
     }
 
     #[test]
+    fn collect_takes_the_names_of_collections_with_puzzles()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let conn = puzzles_db()?;
+        conn.execute_batch(
+            "INSERT INTO collections VALUES
+                (1, '<b>Shape problems</b>'),
+                (2, 'Empty shelf'),
+                (3, '<Joseki for beginners>'),
+                (900000001, '[MakaGO] Capturing Stones');
+             INSERT INTO puzzles (id, collection_id, description, move_tree) VALUES
+                (10, 1, NULL, '{\"x\":-1,\"y\":-1}'),
+                (11, 3, NULL, '{\"x\":-1,\"y\":-1}'),
+                (12, 900000001, NULL, '{\"x\":-1,\"y\":-1}');",
+        )?;
+
+        let texts = collect_source_texts(&conn)?;
+
+        // clean() eats '<Joseki for beginners>' as one tag
+        assert_eq!(texts, HashSet::from(["Shape problems".to_string()]));
+        Ok(())
+    }
+
+    #[test]
     fn a_broken_move_tree_skips_one_puzzle_only() -> Result<(), Box<dyn std::error::Error>> {
         let conn = puzzles_db()?;
         add_puzzle(&conn, 1, None, "not json at all")?;
@@ -285,11 +328,14 @@ mod tests {
         let mut conn = Connection::open_in_memory()?;
         init_schema(&conn)?;
 
-        insert(&mut conn, "fr", &[("h1".to_string(), "premier".to_string())])?;
+        insert(
+            &mut conn,
+            "fr",
+            &[("h1".to_string(), "premier".to_string())],
+        )?;
         insert(&mut conn, "fr", &[("h1".to_string(), "second".to_string())])?;
 
-        let count: i64 =
-            conn.query_row("SELECT COUNT(*) FROM translations", [], |r| r.get(0))?;
+        let count: i64 = conn.query_row("SELECT COUNT(*) FROM translations", [], |r| r.get(0))?;
         assert_eq!(count, 1);
 
         let text: String = conn.query_row(

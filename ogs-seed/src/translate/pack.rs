@@ -1,9 +1,10 @@
 use std::fs;
 use std::io;
+use std::io::Write;
 use std::str::FromStr;
 
 use flate2::Compression;
-use flate2::write::GzEncoder;
+use flate2::write::{GzEncoder, ZlibEncoder};
 use rusqlite::Connection;
 
 use super::models::Lang;
@@ -96,6 +97,7 @@ fn vendor_to(master: &str, gz: &str, keep: &[&str]) -> Result<usize, Box<dyn std
             dropped += conn.execute("DELETE FROM translations WHERE lang = ?1", [&lang])?;
         }
     }
+    compress_move_trees(&conn)?;
     // reclaim the deleted pages
     conn.execute("VACUUM", [])?;
     drop(conn);
@@ -103,6 +105,27 @@ fn vendor_to(master: &str, gz: &str, keep: &[&str]) -> Result<usize, Box<dyn std
     gzip(&raw, gz)?;
     fs::remove_file(&raw)?;
     Ok(dropped)
+}
+
+// zip every plain move_tree in place, a blob stays as it is
+fn compress_move_trees(conn: &Connection) -> Result<(), Box<dyn std::error::Error>> {
+    let ids: Vec<i64> = conn
+        .prepare("SELECT id FROM puzzles WHERE typeof(move_tree) = 'text'")?
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    for id in ids {
+        let tree: String =
+            conn.query_row("SELECT move_tree FROM puzzles WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })?;
+        let mut enc = ZlibEncoder::new(Vec::new(), Compression::best());
+        enc.write_all(tree.as_bytes())?;
+        conn.execute(
+            "UPDATE puzzles SET move_tree = ?1 WHERE id = ?2",
+            rusqlite::params![enc.finish()?, id],
+        )?;
+    }
+    Ok(())
 }
 
 fn gzip(src: &str, dst: &str) -> io::Result<()> {
@@ -125,10 +148,20 @@ mod tests {
             .to_string()
     }
 
+    const TREE: &str = r#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"correct_answer":true}]}"#;
+
     fn master_with(path: &str, rows: &[(&str, &str, &str)]) {
         let _ = fs::remove_file(path);
         let conn = Connection::open(path).unwrap();
         store::init_schema(&conn).unwrap();
+        crate::db::init_schema(&conn).unwrap();
+        conn.execute(
+            "INSERT INTO puzzles (id, collection_id, name, width, height,
+                initial_player, initial_state, move_tree, rating, rating_count)
+             VALUES (1, 1, 'p', 9, 9, 'black', '{}', ?1, 4.0, 5)",
+            [TREE],
+        )
+        .unwrap();
         for (lang, hash, translation) in rows {
             conn.execute(
                 "INSERT INTO translations (lang, hash, translation) VALUES (?1, ?2, ?3)",
@@ -210,5 +243,69 @@ mod tests {
         assert_eq!(count(&unpacked, "en"), 1);
         assert_eq!(count(&unpacked, "fr"), 1);
         assert_eq!(count(&unpacked, "ja"), 0);
+    }
+
+    #[test]
+    fn vendor_stores_the_trees_as_zlib_blobs() {
+        let master = tmp("zlib-master.db");
+        let gz = tmp("zlib.db.gz");
+        let unpacked = tmp("zlib.db");
+        master_with(&master, &[("fr", "h1", "Capturez la pierre")]);
+
+        vendor_to(&master, &gz, &["fr"]).unwrap();
+        gunzip(&gz, &unpacked);
+
+        let conn = Connection::open(&unpacked).unwrap();
+        let blob: Vec<u8> = conn
+            .query_row("SELECT move_tree FROM puzzles WHERE id = 1", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        let mut back = String::new();
+        io::Read::read_to_string(
+            &mut flate2::read::ZlibDecoder::new(&blob[..]),
+            &mut back,
+        )
+        .unwrap();
+        assert_eq!(back, TREE);
+
+        // the master itself stays plain text
+        let conn = Connection::open(&master).unwrap();
+        let plain: String = conn
+            .query_row("SELECT move_tree FROM puzzles WHERE id = 1", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(plain, TREE);
+    }
+
+    #[test]
+    fn vendor_from_a_restored_master_leaves_the_blobs_alone() {
+        let master = tmp("re-master.db");
+        let gz = tmp("re.db.gz");
+        let restored = tmp("re-restored.db");
+        let gz2 = tmp("re2.db.gz");
+        let unpacked = tmp("re2.db");
+        master_with(&master, &[("fr", "h1", "Capturez la pierre")]);
+
+        // first vendor, then the gz can be restored back as the master
+        vendor_to(&master, &gz, &["fr"]).unwrap();
+        gunzip(&gz, &restored);
+        vendor_to(&restored, &gz2, &["fr"]).unwrap();
+        gunzip(&gz2, &unpacked);
+
+        let conn = Connection::open(&unpacked).unwrap();
+        let blob: Vec<u8> = conn
+            .query_row("SELECT move_tree FROM puzzles WHERE id = 1", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        let mut back = String::new();
+        io::Read::read_to_string(
+            &mut flate2::read::ZlibDecoder::new(&blob[..]),
+            &mut back,
+        )
+        .unwrap();
+        assert_eq!(back, TREE);
     }
 }

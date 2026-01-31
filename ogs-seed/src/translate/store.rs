@@ -53,13 +53,17 @@ pub fn collect_source_texts(
         }
 
         // a bad tree only skips its puzzle
-        let tree: String = row.get(2)?;
-        match parse_move_tree(&tree) {
-            Ok(node) => add_move_tree_texts(&mut res, &node),
-            Err(e) => {
-                let id: i64 = row.get(0)?;
-                eprintln!("puzzle {id}: move_tree unreadable, skipped ({e})");
-            }
+        let mut failure: Option<String> = None;
+        match tree_json(row.get_ref(2)?) {
+            Ok(json) => match parse_move_tree(&json) {
+                Ok(node) => add_move_tree_texts(&mut res, &node),
+                Err(e) => failure = Some(e.to_string()),
+            },
+            Err(e) => failure = Some(e.to_string()),
+        }
+        if let Some(e) = failure {
+            let id: i64 = row.get(0)?;
+            eprintln!("puzzle {id}: move_tree unreadable, skipped ({e})");
         }
     }
 
@@ -87,6 +91,20 @@ pub fn insert(
         }
     }
     tx.commit()
+}
+
+// the tree is json text, or a zlib blob after pack.rs
+fn tree_json(value: rusqlite::types::ValueRef) -> Result<String, Box<dyn std::error::Error>> {
+    use rusqlite::types::ValueRef;
+    match value {
+        ValueRef::Text(t) => Ok(String::from_utf8(t.to_vec())?),
+        ValueRef::Blob(b) => {
+            let mut out = String::new();
+            std::io::Read::read_to_string(&mut flate2::read::ZlibDecoder::new(b), &mut out)?;
+            Ok(out)
+        }
+        other => Err(format!("move_tree is {}", other.data_type()).into()),
+    }
 }
 
 // serde_json stops at 128, trees go to 324. serde_stacker grows the stack
@@ -273,6 +291,26 @@ mod tests {
 
         // clean() eats '<Joseki for beginners>' as one tag
         assert_eq!(texts, HashSet::from(["Shape problems".to_string()]));
+        Ok(())
+    }
+
+    #[test]
+    fn collect_reads_zlib_trees_from_a_restored_master()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use std::io::Write;
+        let conn = puzzles_db()?;
+        let mut enc = flate2::write::ZlibEncoder::new(
+            Vec::new(),
+            flate2::Compression::best(),
+        );
+        enc.write_all(br#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"text":"deep in a blob"}]}"#)?;
+        conn.execute(
+            "INSERT INTO puzzles (id, collection_id, description, move_tree) VALUES (1, 1, NULL, ?1)",
+            [enc.finish()?],
+        )?;
+
+        let texts = collect_source_texts(&conn)?;
+        assert_eq!(texts, HashSet::from(["deep in a blob".to_string()]));
         Ok(())
     }
 

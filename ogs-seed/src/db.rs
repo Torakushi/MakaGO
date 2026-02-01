@@ -33,12 +33,55 @@ pub fn init_schema(conn: &Connection) -> rusqlite::Result<()> {
             rating         REAL    NOT NULL,
             rating_count   INTEGER NOT NULL,
             rank           INTEGER,
-            root_marks     INTEGER NOT NULL DEFAULT 0
+            root_marks     INTEGER NOT NULL DEFAULT 0,
+            solvable       INTEGER NOT NULL DEFAULT 1,
+            puzzle_type    TEXT,
+            player_move_mode   TEXT,
+            opponent_move_mode TEXT
         )",
         [],
     )?;
 
     Ok(())
+}
+
+// same rule as solutionLine in the app: first branch not wrong_answer that
+// leads to a correct_answer
+pub fn solvable(move_tree: &serde_json::Value) -> bool {
+    let mut node = move_tree;
+    loop {
+        let Some(branches) = node.get("branches").and_then(|b| b.as_array()) else {
+            return false;
+        };
+        let next = branches
+            .iter()
+            .find(|b| !flag(b, "wrong_answer") && reaches_correct(b));
+        let Some(next) = next else { return false };
+        if flag(next, "correct_answer") {
+            return true;
+        }
+        node = next;
+    }
+}
+
+fn flag(node: &serde_json::Value, name: &str) -> bool {
+    node.get(name).and_then(|v| v.as_bool()).unwrap_or(false)
+}
+
+fn reaches_correct(node: &serde_json::Value) -> bool {
+    let mut stack = vec![node];
+    while let Some(n) = stack.pop() {
+        if flag(n, "wrong_answer") {
+            continue;
+        }
+        if flag(n, "correct_answer") {
+            return true;
+        }
+        if let Some(branches) = n.get("branches").and_then(|b| b.as_array()) {
+            stack.extend(branches.iter());
+        }
+    }
+    false
 }
 
 // root node only. A puzzle starting with marks is usually a lesson
@@ -87,8 +130,8 @@ pub fn insert_puzzle(
 ) -> rusqlite::Result<()> {
     conn.execute(
         "INSERT OR REPLACE INTO puzzles
-            (id, collection_id, name, width, height, initial_player, description, initial_state, move_tree, rating, rating_count, rank, root_marks)
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+            (id, collection_id, name, width, height, initial_player, description, initial_state, move_tree, rating, rating_count, rank, root_marks, solvable, puzzle_type, player_move_mode, opponent_move_mode)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)
         ",
         params![
             puzzle_detail.id,
@@ -103,7 +146,11 @@ pub fn insert_puzzle(
             puzzle_detail.rating,
             puzzle_detail.rating_count,
             puzzle_detail.rank,
-            root_marks(&puzzle_detail.puzzle.move_tree)
+            root_marks(&puzzle_detail.puzzle.move_tree),
+            solvable(&puzzle_detail.puzzle.move_tree),
+            puzzle_detail.puzzle.puzzle_type,
+            puzzle_detail.puzzle.puzzle_player_move_mode,
+            puzzle_detail.puzzle.puzzle_opponent_move_mode
         ],
     )?;
     Ok(())
@@ -212,6 +259,79 @@ mod tests {
         assert_eq!(marks, 0);
 
         Ok(())
+    }
+
+    #[test]
+    fn insert_puzzle_stores_the_type_and_the_move_modes() -> rusqlite::Result<()> {
+        let conn = Connection::open_in_memory()?;
+        init_schema(&conn)?;
+
+        let pd: PuzzleDetail = serde_json::from_str(
+            r#"{
+                "id": 54004, "name": "4-3 Joseki", "rating": 4.0,
+                "rating_count": 5, "rank": 6,
+                "puzzle": {
+                    "width": 19, "height": 19, "initial_player": "black",
+                    "initial_state": {},
+                    "move_tree": {"x": -1, "y": -1},
+                    "puzzle_type": "joseki",
+                    "puzzle_player_move_mode": "fixed",
+                    "puzzle_opponent_move_mode": "manual"
+                }
+            }"#,
+        )
+        .unwrap();
+        insert_puzzle(&conn, &pd, 1)?;
+
+        let row: (Option<String>, Option<String>, Option<String>) = conn.query_row(
+            "SELECT puzzle_type, player_move_mode, opponent_move_mode FROM puzzles WHERE id = 54004",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        assert_eq!(
+            row,
+            (
+                Some("joseki".into()),
+                Some("fixed".into()),
+                Some("manual".into())
+            )
+        );
+        Ok(())
+    }
+
+    // keep these cases in sync with app/test/move_tree_test.dart
+    #[test]
+    fn solvable_agrees_with_the_app_engine() {
+        let tree = |s: &str| serde_json::from_str::<serde_json::Value>(s).unwrap();
+
+        // a plain solution
+        assert!(solvable(&tree(
+            r#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"correct_answer":true}]}"#
+        )));
+        // deeper, the reply is auto played then the leaf is correct
+        assert!(solvable(&tree(
+            r#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"branches":[
+                 {"x":1,"y":1,"branches":[{"x":2,"y":2,"correct_answer":true}]}]}]}"#
+        )));
+        // the good branch is not the first one
+        assert!(solvable(&tree(
+            r#"{"x":-1,"y":-1,"branches":[
+                 {"x":9,"y":9,"wrong_answer":true},
+                 {"x":0,"y":0,"correct_answer":true}]}"#
+        )));
+
+        // no branch at all
+        assert!(!solvable(&tree(r#"{"x":-1,"y":-1}"#)));
+        assert!(!solvable(&tree(r#"{"x":-1,"y":-1,"branches":[]}"#)));
+        // branches but nobody ever flagged a correct answer
+        assert!(!solvable(&tree(
+            r#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"branches":[{"x":1,"y":1}]}]}"#
+        )));
+        // the correct leaf hides under a wrong_answer, the engine never goes there
+        assert!(!solvable(&tree(
+            r#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"wrong_answer":true,
+                 "branches":[{"x":1,"y":1,"correct_answer":true}]}]}"#
+        )));
     }
 
     #[test]

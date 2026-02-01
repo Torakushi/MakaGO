@@ -25,10 +25,18 @@ const WORKERS: usize = 6;
 
 // cache the collections, then fetch the good ones with a worker pool
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    run_with(true)
+    run_with(true, true)
 }
 
-pub fn run_with(with_local: bool) -> Result<(), Box<dyn std::error::Error>> {
+// refetch every puzzle, INSERT OR REPLACE refreshes the stored rows
+pub fn run_recrawl() -> Result<(), Box<dyn std::error::Error>> {
+    run_with(false, false)
+}
+
+pub fn run_with(
+    with_local: bool,
+    skip_existing: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
     let conn = db::open(DB_NAME)?;
     db::init_schema(&conn)?;
 
@@ -67,7 +75,11 @@ pub fn run_with(with_local: bool) -> Result<(), Box<dyn std::error::Error>> {
     eprintln!();
 
     let good_collections = db::good_collection_ids(&conn, MIN_RATING, MIN_VOTES)?;
-    let existing = Arc::new(db::existing_puzzle_ids(&conn)?);
+    let existing = Arc::new(if skip_existing {
+        db::existing_puzzle_ids(&conn)?
+    } else {
+        std::collections::HashSet::new()
+    });
     eprintln!(
         "{} good collections, {} puzzles already in db",
         good_collections.len(),

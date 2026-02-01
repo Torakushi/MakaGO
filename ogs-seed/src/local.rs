@@ -92,6 +92,9 @@ pub fn import_from(conn: &Connection, dir: &str) -> Result<usize, Box<dyn Error>
                     puzzle_description: p.description.clone(),
                     initial_state: p.initial_state.clone(),
                     move_tree: p.move_tree.clone(),
+                    puzzle_type: None,
+                    puzzle_player_move_mode: None,
+                    puzzle_opponent_move_mode: None,
                 },
             };
             db::insert_puzzle(conn, &detail, file.collection.id)?;

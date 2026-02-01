@@ -37,6 +37,12 @@ pub struct PuzzleData {
     pub puzzle_description: Option<String>,
     pub initial_state: serde_json::Value,
     pub move_tree: serde_json::Value,
+    #[serde(default)]
+    pub puzzle_type: Option<String>,
+    #[serde(default)]
+    pub puzzle_player_move_mode: Option<String>,
+    #[serde(default)]
+    pub puzzle_opponent_move_mode: Option<String>,
 }
 
 // serde_json stops at 128, trees go deeper. serde_stacker grows the stack

@@ -197,14 +197,14 @@ fn batches(todo: Batch) -> Vec<Batch> {
     out
 }
 
-fn eta(elapsed: Duration, done: usize, total: usize) -> Duration {
+pub(crate) fn eta(elapsed: Duration, done: usize, total: usize) -> Duration {
     if done == 0 {
         return Duration::ZERO;
     }
-    elapsed.mul_f64((total - done) as f64 / done as f64)
+    elapsed.mul_f64(total.saturating_sub(done) as f64 / done as f64)
 }
 
-fn short_duration(d: Duration) -> String {
+pub(crate) fn short_duration(d: Duration) -> String {
     let secs = d.as_secs();
     match (secs / 3600, (secs % 3600) / 60, secs % 60) {
         (0, 0, s) => format!("{s}s"),
@@ -306,6 +306,8 @@ mod tests {
         assert_eq!(eta(ten_min, 100, 400), Duration::from_secs(1800));
         assert_eq!(eta(ten_min, 0, 400), Duration::ZERO);
         assert_eq!(eta(ten_min, 400, 400), Duration::ZERO);
+        // a crawl can store more than the collections announced
+        assert_eq!(eta(ten_min, 5, 0), Duration::ZERO);
     }
 
     #[test]

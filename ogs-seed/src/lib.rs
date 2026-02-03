@@ -65,10 +65,11 @@ pub fn run_with(
 
         count += REQUEST_PAGE_SIZE as usize;
         kept += good.len();
+        let seen = count.min(page.count as usize);
         eprint!(
-            "\r{}/{} collections seen, {kept} kept",
-            count.min(page.count as usize),
+            "\r{seen}/{} collections ({:.1}%), {kept} kept",
             page.count,
+            100.0 * seen as f64 / page.count as f64,
         );
         next = page.next;
     }
@@ -80,11 +81,18 @@ pub fn run_with(
     } else {
         std::collections::HashSet::new()
     });
-    eprintln!(
-        "{} good collections, {} puzzles already in db",
-        good_collections.len(),
-        existing.len()
-    );
+    if skip_existing {
+        eprintln!(
+            "{} good collections, {} puzzles already in db",
+            good_collections.len(),
+            existing.len()
+        );
+    } else {
+        eprintln!(
+            "{} good collections, refetching every puzzle",
+            good_collections.len()
+        );
+    }
 
     // shared queue, workers pop one collection each
     let queue = Arc::new(Mutex::new(good_collections));
@@ -146,11 +154,19 @@ pub fn run_with(
     // We only work with clone, don't forget to drop the original tx to avoid deadlock
     drop(tx);
 
+    let total = db::expected_puzzle_count(&conn, MIN_RATING, MIN_VOTES)?
+        .saturating_sub(existing.len());
+    let started = Instant::now();
     let mut stored = 0;
     for (collection_id, puzzle_detail) in rx {
         insert_puzzle(&conn, &puzzle_detail, collection_id)?;
         stored += 1;
-        eprint!("\r{stored} puzzles stored");
+        eprint!(
+            "\r{stored}/{total} puzzles ({:.1}%), {} elapsed, ~{} left   ",
+            (100.0 * stored as f64 / total.max(1) as f64).min(100.0),
+            translate::short_duration(started.elapsed()),
+            translate::short_duration(translate::eta(started.elapsed(), stored, total)),
+        );
     }
     eprintln!();
 

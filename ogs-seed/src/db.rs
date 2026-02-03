@@ -122,6 +122,21 @@ pub fn good_collection_ids(
     .collect::<rusqlite::Result<Vec<u32>>>()
 }
 
+// how many puzzles the good collections say they hold
+pub fn expected_puzzle_count(
+    conn: &Connection,
+    min_rating: f64,
+    min_votes: u32,
+) -> rusqlite::Result<usize> {
+    let n: i64 = conn.query_row(
+        "SELECT COALESCE(SUM(puzzle_count), 0) FROM collections
+         WHERE rating >= ?1 AND rating_count >= ?2 AND id < ?3",
+        params![min_rating, min_votes, crate::local::RESERVED_ID_START],
+        |r| r.get(0),
+    )?;
+    Ok(n as usize)
+}
+
 // initial_state and move_tree are stored as raw json text
 pub fn insert_puzzle(
     conn: &Connection,

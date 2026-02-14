@@ -8,6 +8,7 @@ use flate2::write::{GzEncoder, ZlibEncoder};
 use rusqlite::Connection;
 
 use super::models::Lang;
+use super::norm;
 use super::store;
 
 // languages shipped inside the apk, the others go to release packs
@@ -97,6 +98,10 @@ fn vendor_to(master: &str, gz: &str, keep: &[&str]) -> Result<usize, Box<dyn std
             dropped += conn.execute("DELETE FROM translations WHERE lang = ?1", [&lang])?;
         }
     }
+    let stale = drop_orphan_translations(&conn)?;
+    if stale > 0 {
+        eprintln!("dropped {stale} translations with no source left");
+    }
     compress_move_trees(&conn)?;
     // reclaim the deleted pages
     conn.execute("VACUUM", [])?;
@@ -105,6 +110,23 @@ fn vendor_to(master: &str, gz: &str, keep: &[&str]) -> Result<usize, Box<dyn std
     gzip(&raw, gz)?;
     fs::remove_file(&raw)?;
     Ok(dropped)
+}
+
+// these translations lost their source
+fn drop_orphan_translations(conn: &Connection) -> Result<usize, Box<dyn std::error::Error>> {
+    conn.execute_batch("CREATE TEMP TABLE live (hash TEXT PRIMARY KEY)")?;
+    {
+        let mut stmt = conn.prepare("INSERT OR IGNORE INTO live VALUES (?1)")?;
+        for text in store::collect_source_texts(conn)? {
+            stmt.execute([norm::hash(&text)])?;
+        }
+    }
+    let gone = conn.execute(
+        "DELETE FROM translations WHERE hash NOT IN (SELECT hash FROM live)",
+        [],
+    )?;
+    conn.execute_batch("DROP TABLE live")?;
+    Ok(gone)
 }
 
 // zip every plain move_tree in place, a blob stays as it is
@@ -148,7 +170,9 @@ mod tests {
             .to_string()
     }
 
-    const TREE: &str = r#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"correct_answer":true}]}"#;
+    const NOTE: &str = "Capture the stone";
+    const TREE: &str = r#"{"x":-1,"y":-1,"branches":
+        [{"x":0,"y":0,"correct_answer":true,"text":"Capture the stone"}]}"#;
 
     fn master_with(path: &str, rows: &[(&str, &str, &str)]) {
         let _ = fs::remove_file(path);
@@ -226,12 +250,13 @@ mod tests {
         let master = tmp("vendor-master.db");
         let gz = tmp("vendor.db.gz");
         let unpacked = tmp("vendor.db");
+        let live = norm::hash(NOTE);
         master_with(
             &master,
             &[
-                ("en", "h1", "Capture the stone"),
-                ("fr", "h1", "Capturez la pierre"),
-                ("ja", "h1", "石を取ります"),
+                ("en", &live, "Capture the stone"),
+                ("fr", &live, "Capturez la pierre"),
+                ("ja", &live, "石を取ります"),
                 ("ja", "h2", "コウ"),
             ],
         );
@@ -243,6 +268,26 @@ mod tests {
         assert_eq!(count(&unpacked, "en"), 1);
         assert_eq!(count(&unpacked, "fr"), 1);
         assert_eq!(count(&unpacked, "ja"), 0);
+    }
+
+    #[test]
+    fn vendor_drops_translations_whose_source_is_gone() {
+        let master = tmp("orphan-master.db");
+        let gz = tmp("orphan.db.gz");
+        let unpacked = tmp("orphan.db");
+        let live = norm::hash(NOTE);
+        master_with(
+            &master,
+            &[
+                ("fr", &live, "Capturez la pierre"),
+                ("fr", &norm::hash("a note nobody shows anymore"), "vieille note"),
+            ],
+        );
+
+        vendor_to(&master, &gz, &["en", "fr"]).unwrap();
+        gunzip(&gz, &unpacked);
+
+        assert_eq!(count(&unpacked, "fr"), 1);
     }
 
     #[test]

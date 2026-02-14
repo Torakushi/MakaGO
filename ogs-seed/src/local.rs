@@ -44,6 +44,12 @@ pub fn import_from(conn: &Connection, dir: &str) -> Result<usize, Box<dyn Error>
     if !Path::new(dir).exists() {
         return Ok(0);
     }
+    // the json files own these rows, drop the old ones first
+    conn.execute(
+        "DELETE FROM puzzles WHERE collection_id >= ?1",
+        [RESERVED_ID_START],
+    )?;
+    conn.execute("DELETE FROM collections WHERE id >= ?1", [RESERVED_ID_START])?;
     let mut count = 0;
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
@@ -153,6 +159,51 @@ mod tests {
 
         // twice must not duplicate
         assert_eq!(import_from(&conn, dir.to_str().unwrap())?, 1);
+        let count: i64 = conn.query_row("SELECT COUNT(*) FROM puzzles", [], |r| r.get(0))?;
+        assert_eq!(count, 1);
+        Ok(())
+    }
+
+    #[test]
+    fn dropping_a_puzzle_from_a_file_drops_it_from_the_db() -> Result<(), Box<dyn Error>> {
+        let dir = std::env::temp_dir().join("makago_local_purge_test");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir)?;
+        let write = |puzzles: &str| -> Result<(), Box<dyn Error>> {
+            fs::write(
+                dir.join("tuto.json"),
+                format!(
+                    r#"{{"collection": {{"id": 900000001, "name": "[MakaGO] T", "rating": 5.0}},
+                        "puzzles": [{puzzles}]}}"#
+                ),
+            )?;
+            Ok(())
+        };
+        let one = r#"{"id": 900001001, "name": "a", "rank": 0, "description": null,
+            "width": 9, "height": 9, "initial_player": "black",
+            "initial_state": {"black": "", "white": "bb"},
+            "move_tree": {"x": -1, "y": -1, "branches": [
+                {"x": 1, "y": 0, "correct_answer": true}]}}"#;
+        let two = r#"{"id": 900001002, "name": "b", "rank": 0, "description": null,
+            "width": 9, "height": 9, "initial_player": "black",
+            "initial_state": {"black": "", "white": "cc"},
+            "move_tree": {"x": -1, "y": -1, "branches": [
+                {"x": 2, "y": 1, "correct_answer": true}]}}"#;
+
+        let conn = db::open(":memory:")?;
+        db::init_schema(&conn)?;
+        write(&format!("{one},{two}"))?;
+        assert_eq!(import_from(&conn, dir.to_str().unwrap())?, 2);
+
+        // the second puzzle leaves the file, it must leave the db too
+        write(one)?;
+        assert_eq!(import_from(&conn, dir.to_str().unwrap())?, 1);
+        let left: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM puzzles WHERE id = 900001002",
+            [],
+            |r| r.get(0),
+        )?;
+        assert_eq!(left, 0);
         let count: i64 = conn.query_row("SELECT COUNT(*) FROM puzzles", [], |r| r.get(0))?;
         assert_eq!(count, 1);
         Ok(())

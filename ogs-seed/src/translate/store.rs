@@ -20,17 +20,36 @@ pub fn init_schema(conn: &Connection) -> rusqlite::Result<()> {
     Ok(())
 }
 
+pub fn strip_tutorial_prefix(name: &str) -> &str {
+    match name.strip_prefix("[MakaGO]") {
+        Some(rest) => rest.trim_start(),
+        None => name,
+    }
+}
+
 // trees can be huge, one row at a time
 pub fn collect_source_texts(
     conn: &Connection,
 ) -> Result<HashSet<String>, Box<dyn std::error::Error>> {
     let mut res: HashSet<String> = HashSet::new();
 
-    // the app shows collection names too. Tutorial names come later.
     let mut stmt = conn.prepare(
         "SELECT DISTINCT name FROM collections
-         WHERE id < ?1
-           AND EXISTS (SELECT 1 FROM puzzles p WHERE p.collection_id = collections.id)",
+         WHERE EXISTS (SELECT 1 FROM puzzles p WHERE p.collection_id = collections.id)",
+    )?;
+    let mut rows = stmt.query([])?;
+    while let Some(row) = rows.next()? {
+        let name: String = row.get(0)?;
+        let cleaned = norm::clean(strip_tutorial_prefix(&name));
+        if !cleaned.is_empty() {
+            res.insert(cleaned);
+        }
+    }
+
+    // tutorial names only. OGS names are "Problem 24" or an author, not worth
+    // the hours
+    let mut stmt = conn.prepare(
+        "SELECT name FROM puzzles WHERE collection_id >= ?1 AND name IS NOT NULL",
     )?;
     let mut rows = stmt.query([crate::local::RESERVED_ID_START])?;
     while let Some(row) = rows.next()? {
@@ -138,7 +157,7 @@ mod tests {
     fn puzzles_db() -> rusqlite::Result<Connection> {
         let conn = Connection::open_in_memory()?;
         conn.execute(
-            "CREATE TABLE puzzles (id INTEGER PRIMARY KEY, collection_id INTEGER, description TEXT, move_tree TEXT)",
+            "CREATE TABLE puzzles (id INTEGER PRIMARY KEY, collection_id INTEGER, name TEXT, description TEXT, move_tree TEXT)",
             [],
         )?;
         conn.execute(
@@ -281,16 +300,23 @@ mod tests {
                 (2, 'Empty shelf'),
                 (3, '<Joseki for beginners>'),
                 (900000001, '[MakaGO] Capturing Stones');
-             INSERT INTO puzzles (id, collection_id, description, move_tree) VALUES
-                (10, 1, NULL, '{\"x\":-1,\"y\":-1}'),
-                (11, 3, NULL, '{\"x\":-1,\"y\":-1}'),
-                (12, 900000001, NULL, '{\"x\":-1,\"y\":-1}');",
+             INSERT INTO puzzles (id, collection_id, name, description, move_tree) VALUES
+                (10, 1, 'Problem 24', NULL, '{\"x\":-1,\"y\":-1}'),
+                (11, 3, NULL, NULL, '{\"x\":-1,\"y\":-1}'),
+                (12, 900000001, 'Capture in atari', NULL, '{\"x\":-1,\"y\":-1}');",
         )?;
 
         let texts = collect_source_texts(&conn)?;
 
         // clean() eats '<Joseki for beginners>' as one tag
-        assert_eq!(texts, HashSet::from(["Shape problems".to_string()]));
+        assert_eq!(
+            texts,
+            HashSet::from([
+                "Shape problems".to_string(),
+                "Capturing Stones".to_string(),
+                "Capture in atari".to_string(),
+            ])
+        );
         Ok(())
     }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
+import '../domain/language.dart';
 import '../domain/rating.dart';
 import '../l10n/app_localizations.dart';
 import 'puzzle_list_screen.dart';
@@ -23,6 +24,7 @@ class CollectionsScreen extends StatefulWidget {
 
 class _CollectionsScreenState extends State<CollectionsScreen> {
   List<PuzzleCollection>? _collections;
+  Map<String, String> _names = const {};
   Map<int, double> _avgRanks = {};
   Map<int, int> _solved = {};
   Set<int> _favorites = {};
@@ -50,9 +52,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
         .toSet();
     final solved = await widget.repo.solvedCounts(solvedIds);
     final rating = await widget.user.rating();
+    final lang = await effectivePuzzleLanguage(widget.user);
+    final names = await widget.repo
+        .translationsFor(lang, {for (final c in collections) c.name});
     if (!mounted) return;
     setState(() {
       _collections = collections;
+      _names = names;
       _avgRanks = avgRanks;
       _solved = solved;
       _favorites = favorites;
@@ -79,10 +85,15 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       _rankRange != const RangeValues(0, 38) ||
       _ratingRange != const RangeValues(3, 5);
 
+  String _name(PuzzleCollection c) => _names[c.name] ?? c.name;
+
   List<PuzzleCollection> _visible() {
     final needle = _search.trim().toLowerCase();
     final list = _collections!.where((c) {
-      if (needle.isNotEmpty && !c.name.toLowerCase().contains(needle)) {
+      // search matches the shown name and the original one
+      if (needle.isNotEmpty &&
+          !_name(c).toLowerCase().contains(needle) &&
+          !c.name.toLowerCase().contains(needle)) {
         return false;
       }
       if (_favoritesOnly && !_favorites.contains(c.id)) return false;
@@ -205,7 +216,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       if (solved > 0) l10n.solvedCount(solved, c.puzzleCount),
     ];
     return ListTile(
-      title: Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(_name(c), maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(parts.join(' • ')),
       trailing: IconButton(
         tooltip: favorite ? l10n.removeFromFavorites : l10n.addToFavorites,

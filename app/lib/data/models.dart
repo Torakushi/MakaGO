@@ -21,7 +21,8 @@ class PuzzleCollection {
   factory PuzzleCollection.fromRow(Map<String, Object?> row) =>
       PuzzleCollection(
         id: row['id'] as int,
-        name: row['name'] as String,
+        // cleaned like the move texts so the hashes match
+        name: MoveNode.cleanText(row['name']) ?? row['name'] as String,
         puzzleCount: row['puzzle_count'] as int,
         rating: (row['rating'] as num).toDouble(),
         ratingCount: row['rating_count'] as int,

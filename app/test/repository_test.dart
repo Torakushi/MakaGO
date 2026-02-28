@@ -59,6 +59,14 @@ void main() {
     expect(puzzle.rank, 0);
   });
 
+  test('a puzzle with marks on its initial position never reaches ranked',
+      () async {
+    final picks = await repo.candidates(1, 38);
+    final ids = picks.map((p) => p.id);
+    expect(ids, contains(91331));
+    expect(ids, isNot(contains(555001)));
+  });
+
   test('translations come back keyed by source text, misses fall out', () async {
     expect(await repo.translationLanguages(), {'fr'});
 

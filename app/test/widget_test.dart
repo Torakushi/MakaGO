@@ -363,6 +363,30 @@ void main() {
     expect(find.text('Quick Play'), findsNothing);
   });
 
+  testWidgets('language fr translates the collection names', (tester) async {
+    await tester.runAsync(
+        () => user.setStringSetting(UserRepository.settingLanguage, 'fr'));
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+
+    // shown twice: once under recommended, once in the full list
+    expect(find.text("Formes de base et déplacements d'Alex"), findsWidgets);
+    expect(find.text("Alex's Basic Shapes and Motion Collection"), findsNothing);
+
+    // the puzzle list keeps the translated title
+    await tester.tap(find.text("Formes de base et déplacements d'Alex").first);
+    await settleReal(tester);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text("Formes de base et déplacements d'Alex"),
+      ),
+      findsOneWidget,
+    );
+  });
+
+
   testWidgets('language fr shows the translated description, english stays '
       'the fallback', (tester) async {
     await tester.runAsync(

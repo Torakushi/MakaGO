@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
+import '../domain/language.dart';
 import '../domain/rating.dart';
 import 'puzzle_screen.dart';
 
-class PuzzleListScreen extends StatelessWidget {
+class PuzzleListScreen extends StatefulWidget {
   final PuzzleRepository repo;
   final UserRepository user;
   final PuzzleCollection collection;
@@ -20,11 +21,32 @@ class PuzzleListScreen extends StatelessWidget {
       this.mode = AttemptMode.browse});
 
   @override
+  State<PuzzleListScreen> createState() => _PuzzleListScreenState();
+}
+
+class _PuzzleListScreenState extends State<PuzzleListScreen> {
+  String? _title;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTitle();
+  }
+
+  Future<void> _loadTitle() async {
+    final lang = await effectivePuzzleLanguage(widget.user);
+    final tr =
+        await widget.repo.translationsFor(lang, {widget.collection.name});
+    if (!mounted) return;
+    setState(() => _title = tr[widget.collection.name]);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(collection.name)),
+      appBar: AppBar(title: Text(_title ?? widget.collection.name)),
       body: FutureBuilder<List<PuzzleSummary>>(
-        future: repo.puzzlesOf(collection.id),
+        future: widget.repo.puzzlesOf(widget.collection.id),
         builder: (context, snapshot) {
           final puzzles = snapshot.data;
           if (puzzles == null) {
@@ -41,11 +63,11 @@ class PuzzleListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (_) => PuzzleScreen(
-                      repo: repo,
-                      user: user,
+                      repo: widget.repo,
+                      user: widget.user,
                       playlist: puzzles.map((s) => s.id).toList(),
                       index: i,
-                      mode: mode,
+                      mode: widget.mode,
                     ),
                   ),
                 ),

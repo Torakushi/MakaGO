@@ -31,7 +31,8 @@ Future<Database> openFixtureDb() async {
       move_tree      TEXT    NOT NULL,
       rating         REAL    NOT NULL,
       rating_count   INTEGER NOT NULL,
-      rank           INTEGER
+      rank           INTEGER,
+      root_marks     INTEGER NOT NULL DEFAULT 0
     )''');
 
   for (final id in [19357, 91331, 100569, 102435]) {
@@ -65,8 +66,37 @@ Future<Database> openFixtureDb() async {
       'rating': ((doc['rating'] ?? 0) as num).toDouble(),
       'rating_count': doc['rating_count'] ?? 0,
       'rank': puzzle['puzzle_rank'],
+      'root_marks':
+          ((puzzle['move_tree'] as Map<String, dynamic>)['marks'] as List?)
+                  ?.length ??
+              0,
     });
   }
+
+  // starts with marks on the board: candidates() must keep it out of ranked
+  await db.insert('puzzles', {
+    'id': 555001,
+    'collection_id': 10093,
+    'name': 'Which move? A or B',
+    'width': 9,
+    'height': 9,
+    'initial_player': 'black',
+    'description': null,
+    'initial_state': jsonEncode({'black': 'cb', 'white': 'cc'}),
+    'move_tree': jsonEncode({
+      'marks': [
+        {'x': 3, 'y': 2, 'marks': {'letter': 'A'}},
+        {'x': 5, 'y': 2, 'marks': {'letter': 'B'}},
+      ],
+      'branches': [
+        {'x': 3, 'y': 2, 'correct_answer': true},
+      ],
+    }),
+    'rating': 4.0,
+    'rating_count': 5,
+    'rank': 15,
+    'root_marks': 2,
+  });
 
   await db.insert('collections', {
     'id': 900000001,
@@ -111,6 +141,11 @@ Future<Database> openFixtureDb() async {
     'lang': 'fr',
     'hash': textHash('WRONG!'),
     'translation': 'FAUX !',
+  });
+  await db.insert('translations', {
+    'lang': 'fr',
+    'hash': textHash("Alex's Basic Shapes and Motion Collection"),
+    'translation': "Formes de base et déplacements d'Alex",
   });
   return db;
 }

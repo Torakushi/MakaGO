@@ -1,7 +1,6 @@
-import 'package:flutter/foundation.dart' show kIsWeb, Uint8List;
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 enum ProgressStatus { unseen, solved, failed }
 
@@ -60,12 +59,9 @@ class UserRepository {
 
   static Future<UserRepository> open(
       {DatabaseFactory? dbFactory, String? dbPath}) async {
-    final factory =
-        dbFactory ?? (kIsWeb ? databaseFactoryFfiWeb : databaseFactory);
-    final path = dbPath ??
-        (kIsWeb
-            ? 'user.db'
-            : p.join(await factory.getDatabasesPath(), 'user.db'));
+    final factory = dbFactory ?? databaseFactory;
+    final path =
+        dbPath ?? p.join(await factory.getDatabasesPath(), 'user.db');
     final db = await _openDb(factory, path);
     return UserRepository(db, factory, path);
   }

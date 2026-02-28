@@ -52,7 +52,7 @@ class MascotAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/mascot/${face.name}.png',
+      'assets/mascot/${face.name}.webp',
       width: size,
       height: size,
       fit: BoxFit.contain,

@@ -3,11 +3,9 @@ import 'dart:math';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'models.dart';
 
@@ -38,10 +36,8 @@ class PuzzleRepository {
   }
 
   static Future<PuzzleRepository> openFromAsset() async {
-    final factory = kIsWeb ? databaseFactoryFfiWeb : databaseFactory;
-    final path = kIsWeb
-        ? 'puzzles.db'
-        : p.join(await factory.getDatabasesPath(), 'puzzles.db');
+    final factory = databaseFactory;
+    final path = p.join(await factory.getDatabasesPath(), 'puzzles.db');
     final bytes = await rootBundle.load('assets/puzzles.db.gz');
     final raw = GZipDecoder().decodeBytes(
       bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),

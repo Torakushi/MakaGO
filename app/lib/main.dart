@@ -1,6 +1,5 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -19,12 +18,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final repo = await PuzzleRepository.openFromAsset();
   final user = await UserRepository.open();
-  if (!kIsWeb) await _loadPacks(repo);
+  await _loadPacks(repo);
   final onboarded = await user.rating() != null;
   appLocale.value = localeFor(await languageSetting(user));
   appThemeMode.value = themeModeFor(await themeSetting(user));
   runApp(MakaGoApp(repo: repo, user: user, onboarded: onboarded));
-  if (!kIsWeb && Platform.isAndroid) _watchOpenedPacks(repo);
+  if (Platform.isAndroid) _watchOpenedPacks(repo);
 }
 
 final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();

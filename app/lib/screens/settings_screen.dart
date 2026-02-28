@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -335,50 +334,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                 ),
-                if (!kIsWeb) ...[
-                  ListTile(
-                    leading: const Icon(Icons.language),
-                    title: Text(l10n.importPack),
-                    subtitle: Text(l10n.importPackHint),
-                    onTap: _importPack,
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(l10n.importPack),
+                  subtitle: Text(l10n.importPackHint),
+                  onTap: _importPack,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.open_in_browser),
+                  title: Text(l10n.getMoreLanguages),
+                  subtitle: Text(l10n.getMoreLanguagesHint),
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                        'https://github.com/Torakushi/MakaGO/releases'),
+                    mode: LaunchMode.externalApplication,
                   ),
+                ),
+                for (final lang in widget.repo.packLanguages)
                   ListTile(
-                    leading: const Icon(Icons.open_in_browser),
-                    title: Text(l10n.getMoreLanguages),
-                    subtitle: Text(l10n.getMoreLanguagesHint),
-                    onTap: () => launchUrl(
-                      Uri.parse(
-                          'https://github.com/Torakushi/MakaGO/releases'),
-                      mode: LaunchMode.externalApplication,
+                    leading: const Icon(Icons.translate_outlined),
+                    title: Text(languageNames[lang] ?? lang),
+                    subtitle: Text(l10n.languagePack),
+                    trailing: IconButton(
+                      tooltip: l10n.removeAction,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _removePack(lang),
                     ),
                   ),
-                  for (final lang in widget.repo.packLanguages)
-                    ListTile(
-                      leading: const Icon(Icons.translate_outlined),
-                      title: Text(languageNames[lang] ?? lang),
-                      subtitle: Text(l10n.languagePack),
-                      trailing: IconButton(
-                        tooltip: l10n.removeAction,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _removePack(lang),
-                      ),
-                    ),
-                ],
-                if (!kIsWeb) ...[
-                  const Divider(),
-                  ListTile(
-                    leading: const Icon(Icons.upload_outlined),
-                    title: Text(l10n.exportProgress),
-                    subtitle: Text(l10n.exportProgressHint),
-                    onTap: _export,
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.download_outlined),
-                    title: Text(l10n.importProgress),
-                    subtitle: Text(l10n.importProgressHint),
-                    onTap: _confirmImport,
-                  ),
-                ],
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.upload_outlined),
+                  title: Text(l10n.exportProgress),
+                  subtitle: Text(l10n.exportProgressHint),
+                  onTap: _export,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.download_outlined),
+                  title: Text(l10n.importProgress),
+                  subtitle: Text(l10n.importProgressHint),
+                  onTap: _confirmImport,
+                ),
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.delete_outline,

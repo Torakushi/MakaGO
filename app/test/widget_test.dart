@@ -8,7 +8,9 @@ import 'package:makago/data/puzzle_repository.dart';
 import 'package:makago/data/user_repository.dart';
 import 'package:makago/domain/language.dart';
 import 'package:makago/goban/goban_view.dart';
+import 'package:makago/l10n/app_localizations.dart';
 import 'package:makago/main.dart';
+import 'package:makago/screens/puzzle_screen.dart';
 import 'package:makago/widgets/mascot.dart';
 
 import 'fixtures/test_db.dart';
@@ -171,6 +173,38 @@ void main() {
     await tester.tap(find.byIcon(Icons.undo));
     await settleReal(tester);
     expect(stones(), before);
+  });
+
+  testWidgets('a guided puzzle only accepts the shown moves', (tester) async {
+    await tester.runAsync(() => user.setRating(15));
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: PuzzleScreen(
+          repo: repo, user: user, playlist: const [555003], mode: AttemptMode.browse),
+    ));
+    await settleReal(tester);
+
+    int stones() =>
+        tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
+    expect(stones(), 0);
+
+    // two taps to confirm, still nothing off the shown moves
+    final off = emptySpot(tester, col: 1, row: 1);
+    await tester.tapAt(off);
+    await tester.pump();
+    await tester.tapAt(off);
+    await settleReal(tester);
+    expect(stones(), 0);
+
+    // the shown move plays, no auto reply
+    final on = emptySpot(tester, col: 2, row: 2);
+    await tester.tapAt(on);
+    await tester.pump();
+    await tester.tapAt(on);
+    await settleReal(tester);
+    expect(stones(), 1);
+    expect(find.text('White to play'), findsOneWidget);
   });
 
   testWidgets('maka introduces herself once to existing users',

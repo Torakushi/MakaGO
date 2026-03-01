@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
 
 import '../engine/move_tree.dart';
 import '../goban/board.dart';
@@ -49,6 +52,11 @@ class PuzzleSummary {
       );
 }
 
+// json text, or a zlib blob in the vendored db
+String _treeJson(Object raw) => raw is String
+    ? raw
+    : utf8.decode(const ZLibDecoder().decodeBytes(raw as Uint8List));
+
 class Puzzle {
   final int id;
   final int collectionId;
@@ -59,6 +67,9 @@ class Puzzle {
   final MoveNode root;
   final Stone toPlay;
 
+  final bool fixedMoves;
+  final bool manualOpponent;
+
   const Puzzle({
     required this.id,
     required this.collectionId,
@@ -68,6 +79,8 @@ class Puzzle {
     required this.board,
     required this.root,
     required this.toPlay,
+    this.fixedMoves = false,
+    this.manualOpponent = false,
   });
 
   factory Puzzle.fromRow(Map<String, Object?> row) {
@@ -87,9 +100,11 @@ class Puzzle {
         white: (state['white'] as String?) ?? '',
       ),
       root: MoveNode.fromJson(
-          jsonDecode(row['move_tree'] as String) as Map<String, dynamic>),
+          jsonDecode(_treeJson(row['move_tree']!)) as Map<String, dynamic>),
       toPlay:
           row['initial_player'] == 'white' ? Stone.white : Stone.black,
+      fixedMoves: row['player_move_mode'] == 'fixed',
+      manualOpponent: row['opponent_move_mode'] == 'manual',
     );
   }
 }

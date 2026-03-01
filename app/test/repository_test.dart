@@ -1,7 +1,11 @@
+import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:makago/data/models.dart';
 import 'package:makago/data/puzzle_repository.dart';
 import 'package:makago/goban/board.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -59,12 +63,24 @@ void main() {
     expect(puzzle.rank, 0);
   });
 
-  test('a puzzle with marks on its initial position never reaches ranked',
+  test('marked, unsolvable and fixed-mode puzzles never reach ranked',
       () async {
     final picks = await repo.candidates(1, 38);
     final ids = picks.map((p) => p.id);
     expect(ids, contains(91331));
     expect(ids, isNot(contains(555001)));
+    expect(ids, isNot(contains(555002)));
+    expect(ids, isNot(contains(555003)));
+  });
+
+  test('the move modes reach the puzzle model', () async {
+    final guided = await repo.puzzle(555003);
+    expect(guided.fixedMoves, isTrue);
+    expect(guided.manualOpponent, isTrue);
+
+    final normal = await repo.puzzle(19357);
+    expect(normal.fixedMoves, isFalse);
+    expect(normal.manualOpponent, isFalse);
   });
 
   test('translations come back keyed by source text, misses fall out', () async {
@@ -83,6 +99,20 @@ void main() {
 
     expect(await repo.translationsFor('ja', {'WRONG!'}), isEmpty);
     expect(await repo.translationsFor('fr', {}), isEmpty);
+  });
+
+  test('a zlib move_tree loads like a plain one', () async {
+    final plain = await repo.puzzle(19357);
+    final row = Map.of(
+        (await repo.db.query('puzzles', where: 'id = ?', whereArgs: [19357]))
+            .single);
+    row['move_tree'] = Uint8List.fromList(
+        const ZLibEncoder().encode(utf8.encode(row['move_tree'] as String)));
+
+    final fromBlob = Puzzle.fromRow(row);
+    expect(fromBlob.root.branches.length, plain.root.branches.length);
+    expect(fromBlob.board.stones, plain.board.stones);
+    expect(fromBlob.description, plain.description);
   });
 
   test('a db without a translations table means english, not an error',

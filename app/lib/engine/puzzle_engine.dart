@@ -24,18 +24,24 @@ class PlayResult {
 class PuzzleEngine {
   final MoveNode root;
   final Stone playerColor;
+
+  // false = the player plays both colors, one tree step per tap
+  final bool autoReply;
   final Random _rng;
 
   Board board;
   MoveNode _cursor;
+  Stone _turn;
   bool _finished = false;
 
   PuzzleEngine({
     required this.root,
     required this.board,
     required this.playerColor,
+    this.autoReply = true,
     Random? rng,
   })  : _cursor = root,
+        _turn = playerColor,
         _rng = rng ?? Random();
 
   Stone get opponentColor =>
@@ -43,7 +49,14 @@ class PuzzleEngine {
 
   bool get finished => _finished;
 
+  Stone get toPlay => _turn;
+
   List<BoardMark> get marks => _cursor.marks;
+
+  List<Point<int>> get nextMoves => [
+        for (final b in _cursor.branches)
+          if (b.x >= 0 && b.y >= 0) b.point
+      ];
 
   PlayResult play(Point<int> p) {
     if (_finished || board.stones.containsKey(p)) {
@@ -52,10 +65,12 @@ class PuzzleEngine {
     final node = _cursor.childAt(p);
 
     if (node == null) {
-      board = board.place(p, playerColor);
+      board = board.place(p, _turn);
       _finished = true;
       return const PlayResult(PlayOutcome.wrong);
     }
+
+    if (!autoReply) return _step(node);
 
     board = board.place(p, playerColor);
     _cursor = node;
@@ -89,8 +104,24 @@ class PuzzleEngine {
         PlayOutcome.advanced, [(reply.point, opponentColor)], notes);
   }
 
+  PlayResult _step(MoveNode node) {
+    board = board.place(node.point, _turn);
+    _cursor = node;
+    _turn = _turn == Stone.black ? Stone.white : Stone.black;
+    final notes = [if (node.text != null) node.text!];
+    if (node.wrongAnswer) {
+      _finished = true;
+      return PlayResult(PlayOutcome.wrong, const [], notes);
+    }
+    if (node.correctAnswer || node.branches.isEmpty) {
+      _finished = true;
+      return PlayResult(PlayOutcome.solved, const [], notes);
+    }
+    return PlayResult(PlayOutcome.advanced, const [], notes);
+  }
+
   List<(Point<int>, Stone)> solution() {
-    var color = playerColor;
+    var color = _turn;
     final line = <(Point<int>, Stone)>[];
     for (final node in _cursor.solutionLine()) {
       line.add((node.point, color));

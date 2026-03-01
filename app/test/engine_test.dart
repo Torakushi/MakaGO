@@ -106,4 +106,51 @@ void main() {
       expect(line.last.correctAnswer, isTrue);
     });
   });
+
+  group('guided mode', () {
+    PuzzleEngine guided() => PuzzleEngine(
+          root: MoveNode.fromJson({
+            'x': -1,
+            'y': -1,
+            'branches': [
+              {
+                'x': 2, 'y': 2,
+                'branches': [
+                  {
+                    'x': 6, 'y': 6,
+                    'branches': [
+                      {'x': 6, 'y': 2, 'correct_answer': true},
+                    ],
+                  },
+                ],
+              },
+            ],
+          }),
+          board: Board.fromOgs(width: 9, height: 9, black: '', white: ''),
+          playerColor: Stone.black,
+          autoReply: false,
+        );
+
+    test('the player plays both colors, one tree step per tap', () {
+      final e = guided();
+      expect(e.nextMoves, [const Point(2, 2)]);
+      expect(e.toPlay, Stone.black);
+
+      expect(e.play(const Point(2, 2)).outcome, PlayOutcome.advanced);
+      expect(e.board.stones[const Point(2, 2)], Stone.black);
+      expect(e.toPlay, Stone.white);
+      expect(e.nextMoves, [const Point(6, 6)]);
+
+      expect(e.play(const Point(6, 6)).outcome, PlayOutcome.advanced);
+      expect(e.board.stones[const Point(6, 6)], Stone.white);
+
+      expect(e.play(const Point(6, 2)).outcome, PlayOutcome.solved);
+      expect(e.board.stones[const Point(6, 2)], Stone.black);
+    });
+
+    test('off tree still fails, the screen blocks it before the engine', () {
+      final e = guided();
+      expect(e.play(const Point(8, 8)).outcome, PlayOutcome.wrong);
+    });
+  });
 }

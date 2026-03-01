@@ -10,6 +10,7 @@ class GobanPainter extends CustomPainter {
   final Point<int>? lastMove;
   final Point<int>? ghost;
   final Point<int>? hintZone;
+  final List<Point<int>> nextMoves;
   final List<BoardMark> marks;
   final Stone toPlay;
   final Set<Point<int>> dimmed;
@@ -25,6 +26,7 @@ class GobanPainter extends CustomPainter {
     this.lastMove,
     this.ghost,
     this.hintZone,
+    this.nextMoves = const [],
     this.marks = const [],
     this.toPlay = Stone.black,
     this.dimmed = const {},
@@ -92,6 +94,26 @@ class GobanPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = max(2.0, cell * 0.08)
           ..color = Colors.deepOrange.withValues(alpha: 0.8),
+      );
+    }
+
+    // the moves the tree offers, shown on fixed-mode puzzles
+    for (final p in nextMoves) {
+      if (p.x < region.left || p.x > region.right) continue;
+      if (p.y < region.top || p.y > region.bottom) continue;
+      final c = center(p.x, p.y);
+      canvas.drawCircle(
+        c,
+        cell * 0.3,
+        Paint()..color = Colors.amber.withValues(alpha: 0.55),
+      );
+      canvas.drawCircle(
+        c,
+        cell * 0.3,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(1.5, cell * 0.05)
+          ..color = Colors.orange.withValues(alpha: 0.9),
       );
     }
 
@@ -265,6 +287,7 @@ class GobanPainter extends CustomPainter {
       old.lastMove != lastMove ||
       old.ghost != ghost ||
       old.hintZone != hintZone ||
+      old.nextMoves != nextMoves ||
       old.marks != marks ||
       old.toPlay != toPlay ||
       old.dimmed != dimmed ||

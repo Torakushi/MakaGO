@@ -92,6 +92,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         root: puzzle.root,
         board: puzzle.board,
         playerColor: puzzle.toPlay,
+        autoReply: !puzzle.manualOpponent,
       );
       _phase = _Phase.playing;
       _lastMove = null;
@@ -110,6 +111,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   void _onPlay(Point<int> p) {
     final engine = _engine!;
+    // guided mode: only the shown moves are playable
+    if (_puzzle!.fixedMoves && !engine.nextMoves.contains(p)) return;
     final result = engine.play(p);
     setState(() {
       _hintZone = null;
@@ -208,9 +211,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
     final goban = GobanView(
       board: engine.board,
-      toPlay: _phase == _Phase.playing ? puzzle.toPlay : _sandboxToPlay,
+      toPlay: _phase == _Phase.playing ? engine.toPlay : _sandboxToPlay,
       lastMove: _lastMove,
       hintZone: _hintZone,
+      nextMoves: puzzle.fixedMoves && _phase == _Phase.playing
+          ? engine.nextMoves
+          : const [],
       marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
@@ -230,7 +236,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final hasNext = widget.index + 1 < widget.playlist.length;
     final panel = TutorPanel(
       face: face,
-      status: _StatusBanner(phase: _phase, toPlay: puzzle.toPlay),
+      status: _StatusBanner(phase: _phase, toPlay: engine.toPlay),
       notes: NotesPanel(
         description: puzzle.description,
         notes: _notes,

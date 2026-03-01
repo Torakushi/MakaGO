@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:makago/data/puzzle_repository.dart' show textHash;
@@ -111,5 +113,38 @@ void main() {
     expect(root.marks[1].isLetter, isTrue);
     expect(root.marks[2].symbol, 'B');
     expect(root.branches.single.marks, isEmpty);
+  });
+
+  // same trees as solvable_agrees_with_the_app_engine on the seed side
+  test('solutionLine agrees with the seed solvable column', () {
+    bool solvable(String json) =>
+        MoveNode.fromJson(jsonDecode(json) as Map<String, dynamic>)
+            .solutionLine()
+            .any((n) => n.correctAnswer);
+
+    expect(
+        solvable(
+            '{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"correct_answer":true}]}'),
+        isTrue);
+    expect(
+        solvable('{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"branches":['
+            '{"x":1,"y":1,"branches":[{"x":2,"y":2,"correct_answer":true}]}]}]}'),
+        isTrue);
+    expect(
+        solvable('{"x":-1,"y":-1,"branches":['
+            '{"x":9,"y":9,"wrong_answer":true},'
+            '{"x":0,"y":0,"correct_answer":true}]}'),
+        isTrue);
+
+    expect(solvable('{"x":-1,"y":-1}'), isFalse);
+    expect(solvable('{"x":-1,"y":-1,"branches":[]}'), isFalse);
+    expect(
+        solvable('{"x":-1,"y":-1,"branches":[{"x":0,"y":0,'
+            '"branches":[{"x":1,"y":1}]}]}'),
+        isFalse);
+    expect(
+        solvable('{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"wrong_answer":true,'
+            '"branches":[{"x":1,"y":1,"correct_answer":true}]}]}'),
+        isFalse);
   });
 }

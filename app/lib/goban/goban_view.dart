@@ -11,6 +11,7 @@ class GobanView extends StatefulWidget {
   final Stone toPlay;
   final Point<int>? lastMove;
   final Point<int>? hintZone;
+  final List<Point<int>> nextMoves;
   final List<BoardMark> marks;
   final bool zoomed;
   final bool tapDirect;
@@ -25,6 +26,7 @@ class GobanView extends StatefulWidget {
     this.toPlay = Stone.black,
     this.lastMove,
     this.hintZone,
+    this.nextMoves = const [],
     this.marks = const [],
     this.zoomed = true,
     this.tapDirect = false,
@@ -70,6 +72,14 @@ class _GobanViewState extends State<GobanView> {
         right: max(region.right, min(widget.board.width - 1, mark.point.x)),
         bottom:
             max(region.bottom, min(widget.board.height - 1, mark.point.y)),
+      );
+    }
+    for (final p in widget.nextMoves) {
+      region = (
+        left: min(region.left, p.x),
+        top: min(region.top, p.y),
+        right: max(region.right, min(widget.board.width - 1, p.x)),
+        bottom: max(region.bottom, min(widget.board.height - 1, p.y)),
       );
     }
     final cols = region.right - region.left + 1;
@@ -120,6 +130,7 @@ class _GobanViewState extends State<GobanView> {
                 lastMove: widget.lastMove,
                 ghost: _ghost,
                 hintZone: widget.hintZone,
+                nextMoves: widget.nextMoves,
                 marks: widget.marks,
                 toPlay: widget.toPlay,
                 dimmed: widget.dimmed,

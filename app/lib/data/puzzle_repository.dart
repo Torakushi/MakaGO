@@ -176,14 +176,16 @@ class PuzzleRepository {
     return out;
   }
 
-  // marks on the initial position mean a lesson, kept out of ranked
+  // marks on the initial position mean a lesson, kept out of ranked. Same for
+  // a tree with no winning line
   Future<List<PuzzleSummary>> candidates(int minRank, int maxRank,
       {int limit = 150}) async {
     final rows = await db.query(
       'puzzles',
       columns: ['id', 'collection_id', 'name', 'rank'],
       where: 'rank BETWEEN ? AND ? AND rank >= 1 AND collection_id < ? '
-          'AND root_marks = 0',
+          'AND root_marks = 0 AND solvable = 1 '
+          "AND (player_move_mode IS NULL OR player_move_mode != 'fixed')",
       whereArgs: [minRank, maxRank, tutorialCollectionsStart],
       orderBy: 'RANDOM()',
       limit: limit,

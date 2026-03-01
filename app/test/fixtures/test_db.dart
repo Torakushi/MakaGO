@@ -32,7 +32,11 @@ Future<Database> openFixtureDb() async {
       rating         REAL    NOT NULL,
       rating_count   INTEGER NOT NULL,
       rank           INTEGER,
-      root_marks     INTEGER NOT NULL DEFAULT 0
+      root_marks     INTEGER NOT NULL DEFAULT 0,
+      solvable       INTEGER NOT NULL DEFAULT 1,
+      puzzle_type    TEXT,
+      player_move_mode   TEXT,
+      opponent_move_mode TEXT
     )''');
 
   for (final id in [19357, 91331, 100569, 102435]) {
@@ -72,6 +76,58 @@ Future<Database> openFixtureDb() async {
               0,
     });
   }
+
+  // guided joseki, played by both colors on the shown moves only
+  await db.insert('puzzles', {
+    'id': 555003,
+    'collection_id': 10093,
+    'name': 'Tiny joseki',
+    'width': 9,
+    'height': 9,
+    'initial_player': 'black',
+    'description': null,
+    'initial_state': jsonEncode({'black': '', 'white': ''}),
+    'move_tree': jsonEncode({
+      'x': -1,
+      'y': -1,
+      'branches': [
+        {
+          'x': 2, 'y': 2,
+          'branches': [
+            {
+              'x': 6, 'y': 6,
+              'branches': [
+                {'x': 6, 'y': 2, 'correct_answer': true},
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+    'rating': 4.0,
+    'rating_count': 5,
+    'rank': 15,
+    'puzzle_type': 'joseki',
+    'player_move_mode': 'fixed',
+    'opponent_move_mode': 'manual',
+  });
+
+  // no branch at all, like the real ones: candidates() must skip it
+  await db.insert('puzzles', {
+    'id': 555002,
+    'collection_id': 10093,
+    'name': 'Position with no solution',
+    'width': 9,
+    'height': 9,
+    'initial_player': 'black',
+    'description': null,
+    'initial_state': jsonEncode({'black': 'cb', 'white': 'cc'}),
+    'move_tree': jsonEncode({'x': -1, 'y': -1}),
+    'rating': 4.0,
+    'rating_count': 5,
+    'rank': 15,
+    'solvable': 0,
+  });
 
   // starts with marks on the board: candidates() must keep it out of ranked
   await db.insert('puzzles', {

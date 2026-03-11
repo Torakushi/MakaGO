@@ -92,12 +92,12 @@ Future<Database> openFixtureDb() async {
       'y': -1,
       'branches': [
         {
-          'x': 2, 'y': 2,
+          'x': 2, 'y': 2, 'text': 'Take the corner',
           'branches': [
             {
-              'x': 6, 'y': 6,
+              'x': 6, 'y': 6, 'text': 'White answers',
               'branches': [
-                {'x': 6, 'y': 2, 'correct_answer': true},
+                {'x': 6, 'y': 2, 'correct_answer': true, 'text': 'Joseki done'},
               ],
             },
           ],

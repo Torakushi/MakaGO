@@ -107,6 +107,30 @@ void main() {
     });
   });
 
+  group('undo', () {
+    test('a wrong move can be taken back and the line continued', () {
+      final e = engineFromFixture('puzzle_19357.json');
+      final good = e.root.solutionLine().first;
+      final board0 = e.board;
+
+      final bad = const Point(8, 8);
+      expect(e.play(bad).outcome, PlayOutcome.wrong);
+      expect(e.finished, isTrue);
+
+      e.undo();
+      expect(e.finished, isFalse);
+      expect(e.board.stones, board0.stones);
+      expect(e.play(good.point).outcome, isNot(PlayOutcome.wrong));
+    });
+
+    test('undo on a fresh puzzle does nothing', () {
+      final e = engineFromFixture('puzzle_19357.json');
+      expect(e.canUndo, isFalse);
+      expect(e.undo(), isNull);
+      expect(e.board.stones, isNotEmpty);
+    });
+  });
+
   group('guided mode', () {
     PuzzleEngine guided() => PuzzleEngine(
           root: MoveNode.fromJson({

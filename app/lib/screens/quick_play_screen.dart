@@ -54,6 +54,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   final List<Board> _sandboxHistory = [];
   Stone _sandboxToPlay = Stone.black;
 
+  List<String> get _notes => _noteStack.isEmpty ? const [] : _noteStack.last;
+
   double _rating = 0;
   double _sessionStartRating = 0;
   double? _lastDelta;
@@ -61,7 +63,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   int _solvedCount = 0;
   final Set<int> _sessionIds = {};
   final Set<int> _countedIds = {};
-  List<String> _notes = [];
+  final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
 
   @override
@@ -125,7 +127,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _hintZone = null;
       _lastMove = null;
       _lastDelta = null;
-      _notes = [];
+      _noteStack.clear();
       _sandboxHistory.clear();
       _phase = _Phase.playing;
     });
@@ -142,6 +144,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       if (solved) _solvedCount += 1;
     }
     if (_firstAttempt && _puzzle!.rank != null) {
+      _firstAttempt = false;
       final playerBefore = _rating;
       final updated = updatedRating(
         _rating,
@@ -195,6 +198,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     final engine = _engine!;
     setState(() {
       _sandboxHistory.add(engine.board);
+      _noteStack.add(const []);
       engine.board = engine.board.place(p, _sandboxToPlay);
       _lastMove = p;
       _sandboxToPlay =
@@ -202,13 +206,23 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     });
   }
 
-  void _sandboxUndo() {
-    if (_sandboxHistory.isEmpty) return;
+  bool get _canUndo => _sandboxHistory.isNotEmpty || _engine!.canUndo;
+
+  // pops the exploring stones first, then walks back into the puzzle
+  void _undo() {
+    final engine = _engine!;
     setState(() {
-      _engine!.board = _sandboxHistory.removeLast();
-      _sandboxToPlay =
-          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
-      _lastMove = null;
+      if (_noteStack.isNotEmpty) _noteStack.removeLast();
+      if (_sandboxHistory.isNotEmpty) {
+        engine.board = _sandboxHistory.removeLast();
+        _sandboxToPlay =
+            _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+        _lastMove = null;
+        return;
+      }
+      _lastMove = engine.undo();
+      _hintZone = null;
+      _phase = _Phase.playing;
     });
   }
 
@@ -217,7 +231,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     setState(() {
       _hintZone = null;
       _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;
-      _notes = [..._notes, ...result.notes];
+      _noteStack.add(result.notes);
     });
     if (result.outcome == PlayOutcome.advanced) return;
     final lastStone = result.replies.isEmpty
@@ -251,7 +265,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _firstAttempt = false;
       _hintZone = null;
       _lastMove = null;
-      _notes = [];
+      _noteStack.clear();
       _sandboxHistory.clear();
       _phase = _Phase.playing;
     });
@@ -385,6 +399,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
               icon: Icon(_zoomed ? Icons.zoom_out_map : Icons.zoom_in_map),
               onPressed: () => setState(() => _zoomed = !_zoomed),
             ),
+            IconButton(
+              tooltip: l10n.undoOneStone,
+              icon: const Icon(Icons.undo),
+              onPressed: _canUndo ? _undo : null,
+            ),
             if (_phase == _Phase.playing) ...[
               IconButton(
                 tooltip: l10n.hintHalves,
@@ -397,11 +416,6 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                 onPressed: () => _finish(solved: false),
               ),
             ] else ...[
-              IconButton(
-                tooltip: l10n.undoOneStone,
-                icon: const Icon(Icons.undo),
-                onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
-              ),
               IconButton(
                 tooltip: l10n.retryNoRating,
                 icon: const Icon(Icons.replay),

@@ -33,6 +33,7 @@ class PuzzleEngine {
   MoveNode _cursor;
   Stone _turn;
   bool _finished = false;
+  final List<(Board, MoveNode, Stone)> _history = [];
 
   PuzzleEngine({
     required this.root,
@@ -58,10 +59,24 @@ class PuzzleEngine {
           if (b.x >= 0 && b.y >= 0) b.point
       ];
 
+  bool get canUndo => _history.isNotEmpty;
+
+  // back to just before the last play, a wrong move included
+  Point<int>? undo() {
+    if (_history.isEmpty) return null;
+    final (board_, cursor, turn) = _history.removeLast();
+    board = board_;
+    _cursor = cursor;
+    _turn = turn;
+    _finished = false;
+    return cursor == root ? null : cursor.point;
+  }
+
   PlayResult play(Point<int> p) {
     if (_finished || board.stones.containsKey(p)) {
       return const PlayResult(PlayOutcome.wrong);
     }
+    _history.add((board, _cursor, _turn));
     final node = _cursor.childAt(p);
 
     if (node == null) {

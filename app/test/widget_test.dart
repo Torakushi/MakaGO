@@ -68,7 +68,16 @@ void main() {
   Offset emptySpot(WidgetTester tester, {int col = 0, int row = 0}) {
     final finder = find.byType(GobanView);
     final view = tester.widget<GobanView>(finder);
-    final region = view.board.regionOfInterest();
+    var region = view.board.regionOfInterest();
+    // the view widens the region the same way, keep both in step
+    for (final p in [...view.nextMoves, ...view.marks.map((m) => m.point)]) {
+      region = (
+        left: min(region.left, p.x),
+        top: min(region.top, p.y),
+        right: max(region.right, min(view.board.width - 1, p.x)),
+        bottom: max(region.bottom, min(view.board.height - 1, p.y)),
+      );
+    }
     final cols = region.right - region.left + 1;
     final rows = region.bottom - region.top + 1;
     final size = tester.getSize(finder);
@@ -205,6 +214,48 @@ void main() {
     await settleReal(tester);
     expect(stones(), 1);
     expect(find.text('White to play'), findsOneWidget);
+  });
+
+  testWidgets('the notes panel shows the current move, undo brings the last '
+      'one back', (tester) async {
+    await tester.runAsync(() => user.setRating(15));
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: PuzzleScreen(
+          repo: repo,
+          user: user,
+          playlist: const [555003],
+          mode: AttemptMode.browse),
+    ));
+    await settleReal(tester);
+
+    Future<void> play(int col, int row) async {
+      final at = emptySpot(tester, col: col, row: row);
+      await tester.tapAt(at);
+      await tester.pump();
+      await tester.tapAt(at);
+      await settleReal(tester);
+    }
+
+    await play(2, 2);
+    expect(find.text('Take the corner'), findsOneWidget);
+
+    await play(6, 6);
+    expect(find.text('White answers'), findsOneWidget);
+    expect(find.text('Take the corner'), findsNothing);
+
+    await play(6, 2);
+    expect(find.text('Joseki done'), findsOneWidget);
+    expect(find.text('White answers'), findsNothing);
+
+    // the solve opened the sandbox, an exploring stone has no note of its own
+    await play(0, 8);
+    expect(find.text('Joseki done'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.undo));
+    await settleReal(tester);
+    expect(find.text('Joseki done'), findsOneWidget);
   });
 
   testWidgets('maka introduces herself once to existing users',
@@ -445,6 +496,31 @@ void main() {
     await tester.pump();
     expect(find.text("La pierre blanche n'a plus qu'une liberté."),
         findsOneWidget);
+  });
+
+  testWidgets('undoing a ranked failure cannot win the rating back',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+    await tester.tap(find.text('Ranked'));
+    await settleReal(tester);
+
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await settleReal(tester);
+    final afterFail = await tester.runAsync(() => user.rating());
+    expect(afterFail, lessThan(15));
+
+    // walk back into the puzzle and solve it: the rating must not move again
+    await tester.tap(find.byIcon(Icons.undo));
+    await settleReal(tester);
+    final target = emptySpot(tester);
+    await tester.tapAt(target);
+    await tester.pump();
+    await tester.tapAt(target);
+    await settleReal(tester);
+
+    expect(await tester.runAsync(() => user.rating()), afterFail);
   });
 
   testWidgets('training session never touches the rating', (tester) async {

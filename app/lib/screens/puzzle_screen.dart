@@ -53,11 +53,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   bool _tapDirect = false;
   bool _showMascot = true;
   Timer? _replayTimer;
-  List<String> _notes = [];
+  final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
   final AttemptClock _clock = AttemptClock();
 
   int get _puzzleId => widget.playlist[widget.index];
+
+  List<String> get _notes => _noteStack.isEmpty ? const [] : _noteStack.last;
 
   @override
   void initState() {
@@ -98,7 +100,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _lastMove = null;
       _hintZone = null;
       _sandboxHistory.clear();
-      _notes = [];
+      _noteStack.clear();
     });
     _clock.restart();
   }
@@ -117,7 +119,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     setState(() {
       _hintZone = null;
       _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;
-      _notes = [..._notes, ...result.notes];
+      _noteStack.add(result.notes);
       switch (result.outcome) {
         case PlayOutcome.solved:
           _phase = _Phase.solved;
@@ -151,6 +153,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final engine = _engine!;
     setState(() {
       _sandboxHistory.add(engine.board);
+      _noteStack.add(const []);
       engine.board = engine.board.place(p, _sandboxToPlay);
       _lastMove = p;
       _sandboxToPlay =
@@ -158,13 +161,23 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     });
   }
 
-  void _sandboxUndo() {
-    if (_sandboxHistory.isEmpty) return;
+  bool get _canUndo => _sandboxHistory.isNotEmpty || _engine!.canUndo;
+
+  // pops the exploring stones first, then walks back into the puzzle
+  void _undo() {
+    final engine = _engine!;
     setState(() {
-      _engine!.board = _sandboxHistory.removeLast();
-      _sandboxToPlay =
-          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
-      _lastMove = null;
+      if (_noteStack.isNotEmpty) _noteStack.removeLast();
+      if (_sandboxHistory.isNotEmpty) {
+        engine.board = _sandboxHistory.removeLast();
+        _sandboxToPlay =
+            _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+        _lastMove = null;
+        return;
+      }
+      _lastMove = engine.undo();
+      _hintZone = null;
+      _phase = _Phase.playing;
     });
   }
 
@@ -265,12 +278,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               icon: const Icon(Icons.replay),
               onPressed: _load,
             ),
-            if (_phase != _Phase.playing)
-              IconButton(
-                tooltip: l10n.undoOneStone,
-                icon: const Icon(Icons.undo),
-                onPressed: _sandboxHistory.isEmpty ? null : _sandboxUndo,
-              ),
+            IconButton(
+              tooltip: l10n.undoOneStone,
+              icon: const Icon(Icons.undo),
+              onPressed: _canUndo ? _undo : null,
+            ),
             if (_phase == _Phase.failed)
               IconButton(
                 tooltip: l10n.showSolution,

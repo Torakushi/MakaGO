@@ -122,6 +122,54 @@ abstract class AppLocalizations {
   /// **'Stats'**
   String get stats;
 
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @aboutCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get aboutCodeTitle;
+
+  /// No description provided for @aboutCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GPL-3.0-only, with the section 7(b) term above: a fork may be renamed, changed and sold, but it must keep saying where it came from.'**
+  String get aboutCodeBody;
+
+  /// No description provided for @aboutContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorials, Maka and the icon'**
+  String get aboutContentTitle;
+
+  /// No description provided for @aboutContentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'CC BY-NC-SA 4.0. Credit Torakushi, link back, keep the same licence, no commercial use.'**
+  String get aboutContentBody;
+
+  /// No description provided for @aboutPuzzlesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzles from OGS'**
+  String get aboutPuzzlesTitle;
+
+  /// No description provided for @aboutPuzzlesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'About 26000 puzzles were crawled once from online-go.com. They were written by OGS users, MakaGO claims no rights over them and just ships them so you can study offline. An author who wants a collection out can open an issue, it goes in the next release.'**
+  String get aboutPuzzlesBody;
+
+  /// No description provided for @aboutThirdParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Third party licences'**
+  String get aboutThirdParty;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

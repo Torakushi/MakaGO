@@ -440,6 +440,28 @@ void main() {
     expect(find.text('Black wins by 73.5'), findsOneWidget);
   });
 
+  testWidgets('the about screen carries the attribution the licence needs',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await settleReal(tester);
+    while (find.text('About').evaluate().isEmpty) {
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await settleReal(tester);
+    }
+    await tester.ensureVisible(find.text('About'));
+    await settleReal(tester);
+    await tester.tap(find.text('About'));
+    await settleReal(tester);
+
+    expect(find.text('Based on MakaGO by Torakushi'), findsOneWidget);
+    expect(find.text('https://github.com/Torakushi/MakaGO'), findsOneWidget);
+    expect(find.textContaining('GPL-3.0-only'), findsOneWidget);
+    expect(find.textContaining('CC BY-NC-SA 4.0'), findsOneWidget);
+    expect(find.textContaining('claims no rights'), findsOneWidget);
+    expect(find.text('Third party licences'), findsOneWidget);
+  });
+
   testWidgets('locale fr translates the ui', (tester) async {
     appLocale.value = localeFor('fr');
     await pumpApp(tester);

@@ -21,6 +21,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stats => 'Stats';
 
   @override
+  String get about => 'About';
+
+  @override
+  String get aboutCodeTitle => 'Code';
+
+  @override
+  String get aboutCodeBody =>
+      'GPL-3.0-only, with the section 7(b) term above: a fork may be renamed, changed and sold, but it must keep saying where it came from.';
+
+  @override
+  String get aboutContentTitle => 'Tutorials, Maka and the icon';
+
+  @override
+  String get aboutContentBody =>
+      'CC BY-NC-SA 4.0. Credit Torakushi, link back, keep the same licence, no commercial use.';
+
+  @override
+  String get aboutPuzzlesTitle => 'Puzzles from OGS';
+
+  @override
+  String get aboutPuzzlesBody =>
+      'About 26000 puzzles were crawled once from online-go.com. They were written by OGS users, MakaGO claims no rights over them and just ships them so you can study offline. An author who wants a collection out can open an issue, it goes in the next release.';
+
+  @override
+  String get aboutThirdParty => 'Third party licences';
+
+  @override
   String get settings => 'Settings';
 
   @override

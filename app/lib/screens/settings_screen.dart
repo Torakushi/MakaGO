@@ -14,6 +14,7 @@ import '../domain/rating.dart';
 import '../domain/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/level_labels.dart';
+import 'about_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final UserRepository user;
@@ -375,6 +376,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _confirmImport,
                 ),
                 const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(l10n.about),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AboutScreen()),
+                  ),
+                ),
                 ListTile(
                   leading: Icon(Icons.delete_outline,
                       color: Theme.of(context).colorScheme.error),

@@ -21,6 +21,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stats => 'Stats';
 
   @override
+  String get about => 'À propos';
+
+  @override
+  String get aboutCodeTitle => 'Code';
+
+  @override
+  String get aboutCodeBody =>
+      'GPL-3.0-only, avec la clause 7(b) ci-dessus : un fork peut être renommé, modifié et vendu, mais il doit continuer à dire d\'où il vient.';
+
+  @override
+  String get aboutContentTitle => 'Tutoriels, Maka et l\'icône';
+
+  @override
+  String get aboutContentBody =>
+      'CC BY-NC-SA 4.0. Créditer Torakushi, remettre le lien, garder la même licence, pas d\'usage commercial.';
+
+  @override
+  String get aboutPuzzlesTitle => 'Problèmes venant d\'OGS';
+
+  @override
+  String get aboutPuzzlesBody =>
+      'Environ 26000 problèmes ont été récupérés une fois sur online-go.com. Ils ont été écrits par les utilisateurs d\'OGS, MakaGO ne revendique aucun droit dessus et les distribue juste pour étudier hors ligne. Un auteur qui veut retirer une collection peut ouvrir une issue, elle part à la version suivante.';
+
+  @override
+  String get aboutThirdParty => 'Licences tierces';
+
+  @override
   String get settings => 'Réglages';
 
   @override

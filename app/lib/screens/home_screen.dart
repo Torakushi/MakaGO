@@ -7,6 +7,7 @@ import '../domain/rating.dart';
 import 'collections_screen.dart';
 import 'free_board_screen.dart';
 import 'learn_screen.dart';
+import 'lexicon_screen.dart';
 import 'quick_play_screen.dart';
 import 'settings_screen.dart';
 import 'stats_screen.dart';
@@ -108,10 +109,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  minHeight: box.maxHeight - 32, minWidth: box.maxWidth),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
               if (_rating != null) ...[
                 Text(
                   ratingLabel(_rating!),
@@ -161,6 +167,15 @@ class _HomeScreenState extends State<HomeScreen> {
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(
                   context,
+                  MaterialPageRoute(builder: (_) => const LexiconScreen()),
+                ),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(l10n.lexicon),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
                   MaterialPageRoute(
                     builder: (_) => FreeBoardScreen(user: widget.user),
                   ),
@@ -168,7 +183,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Icons.grid_on),
                 label: Text(l10n.freeBoard),
               ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

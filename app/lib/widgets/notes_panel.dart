@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../domain/lexicon.dart';
 import '../l10n/app_localizations.dart';
+import 'go_text.dart';
 
 class NotesPanel extends StatefulWidget {
   final String? description;
   final List<String> notes;
   final Map<String, String> translations;
+  final List<LexiconEntry> lexicon;
 
   const NotesPanel({
     super.key,
     this.description,
     this.notes = const [],
     this.translations = const {},
+    this.lexicon = const [],
   });
 
   @override
@@ -60,12 +64,15 @@ class _NotesPanelState extends State<NotesPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (description != null) Text(_display(description), style: style),
+            if (description != null)
+              GoText(_display(description),
+                  style: style, lexicon: widget.lexicon),
             for (final note in _deduped())
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(note,
-                    style: style?.copyWith(fontStyle: FontStyle.italic)),
+                child: GoText(note,
+                    style: style?.copyWith(fontStyle: FontStyle.italic),
+                    lexicon: widget.lexicon),
               ),
           ],
         ),

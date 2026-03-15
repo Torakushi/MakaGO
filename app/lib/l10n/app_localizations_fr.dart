@@ -48,6 +48,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutThirdParty => 'Licences tierces';
 
   @override
+  String get lexicon => 'Lexique du Go';
+
+  @override
+  String get searchTerms => 'Rechercher un terme';
+
+  @override
+  String get tapToTry => 'Touche le plateau pour essayer';
+
+  @override
+  String get tryDone => 'C\'est l\'idée';
+
+  @override
   String get settings => 'Réglages';
 
   @override

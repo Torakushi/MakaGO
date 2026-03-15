@@ -170,6 +170,30 @@ abstract class AppLocalizations {
   /// **'Third party licences'**
   String get aboutThirdParty;
 
+  /// No description provided for @lexicon.
+  ///
+  /// In en, this message translates to:
+  /// **'Go lexicon'**
+  String get lexicon;
+
+  /// No description provided for @searchTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Search terms'**
+  String get searchTerms;
+
+  /// No description provided for @tapToTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the board to try it'**
+  String get tapToTry;
+
+  /// No description provided for @tryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'That is the idea'**
+  String get tryDone;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

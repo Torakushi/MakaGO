@@ -8,6 +8,7 @@ import '../data/user_repository.dart';
 import '../domain/attempt_clock.dart';
 import '../domain/calibration.dart';
 import '../domain/language.dart';
+import '../domain/lexicon.dart';
 import '../domain/quick_play.dart';
 import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
@@ -65,6 +66,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   final Set<int> _countedIds = {};
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
+  List<LexiconEntry> _lexicon = const [];
 
   @override
   void dispose() {
@@ -72,7 +74,14 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     super.dispose();
   }
 
+  // decoration only, it must never hold the board back
+  Future<void> _loadLexicon() async {
+    final l = await loadLexicon(await effectiveLanguage(widget.user));
+    if (mounted) setState(() => _lexicon = l);
+  }
+
   Future<void> _startSession() async {
+    _loadLexicon();
     _calibration = await Calibration.load(widget.user);
     _picker = QuickPlayPicker(
         puzzles: widget.repo, user: widget.user, calibration: _calibration);
@@ -381,6 +390,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         description: puzzle.description,
         notes: _notes,
         translations: _translations,
+        lexicon: _lexicon,
       ),
     );
     final controls = Column(

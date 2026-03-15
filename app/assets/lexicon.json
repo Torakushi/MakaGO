@@ -1,0 +1,1108 @@
+{
+  "version": 1,
+  "terms": [
+    {
+      "id": "atari",
+      "name": {
+        "en": "Atari",
+        "fr": "Atari"
+      },
+      "short": {
+        "en": "A stone or group with one liberty left: one more move captures it.",
+        "fr": "Une pierre ou un groupe à qui il ne reste qu'une liberté : un coup de plus et il est capturé."
+      },
+      "long": {
+        "en": "Liberties are the empty points touching a group. A group with a single liberty is in atari, so the opponent can take it next move. Saying it out loud is a courtesy, not a rule.\n\nBeing in atari is not always an emergency. You can extend to gain liberties, capture the attacker first, or let the stone go if it has done its job. Chasing every atari is a beginner reflex that loses whole games.",
+        "fr": "Les libertés sont les points vides qui touchent un groupe. Un groupe à qui il ne reste qu'une liberté est en atari : l'adversaire peut le prendre au coup suivant. L'annoncer à voix haute est une politesse, pas une règle.\n\nÊtre en atari n'est pas toujours une urgence. On peut s'étendre pour gagner des libertés, capturer l'attaquant d'abord, ou abandonner la pierre si elle a fait son travail. Courir après chaque atari est un réflexe de débutant qui coûte des parties entières."
+      },
+      "also": [
+        "ataris"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          "...X...",
+          "..Xo1..",
+          "...X...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The white stone (square) has one liberty, the triangle. Play there to capture it.",
+          "fr": "La pierre blanche (carré) n'a qu'une liberté, le triangle. Joue là pour la capturer."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "ko",
+      "name": {
+        "en": "Ko",
+        "fr": "Ko"
+      },
+      "short": {
+        "en": "A single stone capture that could be taken straight back: you must play elsewhere first.",
+        "fr": "Une prise d'une pierre qui pourrait être reprise aussitôt : il faut d'abord jouer ailleurs."
+      },
+      "long": {
+        "en": "Without a rule the two players would recapture the same stone forever. The ko rule forbids recreating the position at once, so the player who was captured must play somewhere else first.\n\nThat elsewhere is a ko threat: a move big enough that the opponent answers it instead of filling the ko. A game where a big ko is fought turns into a hunt for threats all over the board.",
+        "fr": "Sans règle, les deux joueurs reprendraient la même pierre indéfiniment. La règle de ko interdit de recréer la position immédiatement : le joueur repris doit d'abord jouer ailleurs.\n\nCet ailleurs est une menace de ko : un coup assez gros pour que l'adversaire y réponde au lieu de combler le ko. Une partie où un gros ko se joue devient une chasse aux menaces sur tout le plateau."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          "...XO..",
+          "..XO1O.",
+          "...XO..",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black takes at the marked point. White may not take straight back, that would repeat the position.",
+          "fr": "Noir prend au point marqué. Blanc ne peut pas reprendre aussitôt, cela répéterait la position."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "geta",
+      "name": {
+        "en": "Geta (net)",
+        "fr": "Geta (filet)"
+      },
+      "short": {
+        "en": "A loose capture that leaves no escape, without touching the stone.",
+        "fr": "Une capture souple qui ne laisse aucune fuite, sans toucher la pierre."
+      },
+      "long": {
+        "en": "Instead of chasing a stone at contact, you place a stone one step away so every escape route is already covered. The prisoner stays on the board but it is dead: running only adds stones to the capture.\n\nA net is often better than a ladder because it does not depend on the rest of the board. A ladder can be broken by a far away stone, a net cannot.",
+        "fr": "Au lieu de poursuivre une pierre au contact, on pose une pierre à distance de sorte que toutes les fuites soient déjà couvertes. Le prisonnier reste sur le plateau mais il est mort : fuir ne fait qu'ajouter des pierres à la capture.\n\nUn filet vaut souvent mieux qu'une échelle, car il ne dépend pas du reste du plateau. Une échelle peut être brisée par une pierre lointaine, un filet non."
+      },
+      "also": [
+        "net"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          "..X....",
+          ".XO....",
+          "...x...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The black stone (square) is the net. Try to escape with white: every run stays caught.",
+          "fr": "La pierre noire (carré) est le filet. Essaie de fuir avec Blanc : chaque sortie reste prise."
+        },
+        "try": 1,
+        "first": "white"
+      }
+    },
+    {
+      "id": "shicho",
+      "name": {
+        "en": "Shicho (ladder)",
+        "fr": "Shicho (échelle)"
+      },
+      "short": {
+        "en": "A capture that drives a stone across the board in a staircase, one atari after another.",
+        "fr": "Une capture qui pousse une pierre en escalier à travers le plateau, atari après atari."
+      },
+      "long": {
+        "en": "Each move puts the running group back in atari, so it must extend again, and the staircase crosses the whole board until it hits the edge and dies.\n\nAlways read a ladder to the end before starting one. A single opponent stone anywhere on the path, a ladder breaker, turns the whole staircase into a disaster for the chaser.",
+        "fr": "Chaque coup remet le groupe en fuite en atari, il doit donc s'étendre encore, et l'escalier traverse tout le plateau jusqu'au bord où il meurt.\n\nLisez toujours une échelle jusqu'au bout avant de la lancer. Une seule pierre adverse sur le trajet, une casse-échelle, transforme tout l'escalier en désastre pour le poursuivant."
+      },
+      "also": [
+        "ladder"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          "..X....",
+          ".XO1...",
+          "..X....",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "White has one liberty left at the marked point after black plays there: the staircase begins.",
+          "fr": "Blanc n'aura plus qu'une liberté quand Noir jouera au point marqué : l'escalier commence."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "snapback",
+      "name": {
+        "en": "Snapback",
+        "fr": "Snapback"
+      },
+      "short": {
+        "en": "You let one stone be taken, then take the whole group right back.",
+        "fr": "On laisse prendre une pierre, puis on reprend tout le groupe aussitôt."
+      },
+      "long": {
+        "en": "A stone is thrown into a shape that looks like it can capture it. The opponent takes, and the capture opens a single point from which you take the whole group back.\n\nThe give and take is the point: one stone against several. Beginners avoid the throw-in because it looks like a gift.",
+        "fr": "On jette une pierre dans une forme qui semble pouvoir la prendre. L'adversaire prend, et cette prise ouvre le point unique d'où l'on reprend tout le groupe.\n\nLe donnant-donnant est l'idée même : une pierre contre plusieurs. Les débutants évitent ce sacrifice parce qu'il ressemble à un cadeau."
+      },
+      "also": [
+        "uttegaeshi"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          "..XXX..",
+          "..OOX..",
+          "..1OX..",
+          "..XXX..",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black plays the marked point. White takes it, and black takes the three white stones back.",
+          "fr": "Noir joue au point marqué. Blanc le prend, et Noir reprend les trois pierres blanches."
+        },
+        "try": 3,
+        "first": "black"
+      }
+    },
+    {
+      "id": "uttegaeshi",
+      "name": {
+        "en": "Uttegaeshi",
+        "fr": "Uttegaeshi"
+      },
+      "short": {
+        "en": "The japanese name of the snapback.",
+        "fr": "Le nom japonais du snapback."
+      },
+      "long": {
+        "en": "Same technique as the snapback: a stone is sacrificed, the capture leaves a single point, and the whole group falls.\n\nOGS comments use both words, so both are listed here.",
+        "fr": "Même technique que le snapback : une pierre est sacrifiée, la prise laisse un point unique, et tout le groupe tombe.\n\nLes commentaires d'OGS emploient les deux mots, donc les deux figurent ici."
+      }
+    },
+    {
+      "id": "oiotoshi",
+      "name": {
+        "en": "Oiotoshi (connect and die)",
+        "fr": "Oiotoshi (connexion fatale)"
+      },
+      "short": {
+        "en": "Connecting only makes the loss bigger: the whole chain falls anyway.",
+        "fr": "Se connecter ne fait qu'aggraver la perte : toute la chaîne tombe quand même."
+      },
+      "long": {
+        "en": "A group is in atari and connecting it to a friendly stone does not add liberties, so the bigger unit is captured in one move. The defender loses more than if the first stones had been given up.\n\nRecognising it is mostly counting liberties before connecting by reflex.",
+        "fr": "Un groupe est en atari, et le connecter à une pierre amie n'ajoute pas de liberté : l'ensemble plus gros est capturé d'un coup. Le défenseur perd davantage que s'il avait abandonné les premières pierres.\n\nLe reconnaître, c'est surtout compter ses libertés avant de se connecter par réflexe."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          "..XXXX.",
+          "..OOOX.",
+          "..XXOX.",
+          "....1X.",
+          "..XXXX.",
+          "......."
+        ],
+        "caption": {
+          "en": "White is short of liberties: connecting at the marked point loses every white stone at once.",
+          "fr": "Blanc manque de libertés : se connecter au point marqué perd toutes les pierres blanches d'un coup."
+        },
+        "try": 1,
+        "first": "white"
+      }
+    },
+    {
+      "id": "nakade",
+      "name": {
+        "en": "Nakade",
+        "fr": "Nakade"
+      },
+      "short": {
+        "en": "Playing inside a dead shape so it can never make two eyes.",
+        "fr": "Jouer à l'intérieur d'une forme morte pour l'empêcher d'avoir deux yeux."
+      },
+      "long": {
+        "en": "Some enclosed shapes of three, four, five or six points have a vital point. Played there, the space cannot be divided into two eyes and the group dies as it stands.\n\nLearning the dead shapes by heart, the straight three, the bent four, the bulky five, saves reading them out every time.",
+        "fr": "Certaines formes fermées de trois, quatre, cinq ou six points ont un point vital. Joué là, l'espace ne peut plus être divisé en deux yeux et le groupe meurt tel quel.\n\nApprendre les formes mortes par cœur, le trois droit, le quatre coudé, le cinq massif, évite de les relire à chaque partie."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".XXXXX.",
+          ".XOOOX.",
+          ".XO1OX.",
+          ".XOOOX.",
+          ".XXXXX.",
+          "......."
+        ],
+        "caption": {
+          "en": "The white space is a square of eight. Black plays the marked point and white can never split it in two.",
+          "fr": "L'espace blanc est un carré de huit. Noir joue au point marqué et Blanc ne pourra jamais le couper en deux."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "seki",
+      "name": {
+        "en": "Seki",
+        "fr": "Seki"
+      },
+      "short": {
+        "en": "A standoff: two groups share liberties and neither can capture without dying first.",
+        "fr": "Une impasse : deux groupes partagent des libertés et aucun ne peut capturer sans mourir d'abord."
+      },
+      "long": {
+        "en": "Both groups live without two eyes, because filling the shared liberties would put the filler in atari first. Nobody plays there and both live to the end of the game.\n\nUnder japanese rules the points inside a seki count for nobody, which surprises players who expect to own the space they surround.",
+        "fr": "Les deux groupes vivent sans avoir deux yeux, car combler les libertés communes mettrait le combleur en atari le premier. Personne n'y joue et les deux vivent jusqu'à la fin.\n\nEn règles japonaises, les points d'un seki ne comptent pour personne, ce qui surprend qui s'attend à posséder l'espace qu'il entoure."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".XXX...",
+          ".O.X...",
+          ".O.X...",
+          ".OOO...",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The two empty points belong to both. Whoever fills one goes into atari, so nobody does. Assume the outside is settled.",
+          "fr": "Les deux points vides appartiennent aux deux. Celui qui en comble un se met en atari, donc personne n'y touche. L'extérieur est supposé réglé."
+        }
+      }
+    },
+    {
+      "id": "damezumari",
+      "name": {
+        "en": "Damezumari",
+        "fr": "Damezumari"
+      },
+      "short": {
+        "en": "Shortage of liberties: the move you want to play does not work because your own group is too tight.",
+        "fr": "Manque de libertés : le coup que vous voulez jouer ne marche pas parce que votre groupe est trop serré."
+      },
+      "long": {
+        "en": "Your stones are correct in shape but they have no room left, so the atari you were counting on becomes self atari, or the cut cannot be defended.\n\nMost tesuji work because of the opponent's damezumari. Counting liberties before reading variations saves time.",
+        "fr": "Vos pierres ont la bonne forme mais plus d'air, si bien que l'atari sur lequel vous comptiez devient un auto-atari, ou que la coupe ne peut plus être défendue.\n\nLa plupart des tesuji fonctionnent grâce au damezumari de l'adversaire. Compter les libertés avant de lire les variantes fait gagner du temps."
+      }
+    },
+    {
+      "id": "nobi",
+      "name": {
+        "en": "Nobi (extension)",
+        "fr": "Nobi (extension)"
+      },
+      "short": {
+        "en": "Playing right next to your own stone, solid and slow.",
+        "fr": "Jouer juste à côté de sa propre pierre, solide et lent."
+      },
+      "long": {
+        "en": "The most solid move there is: no cutting point, one more liberty, and the group gains shape. It is slow, so it is played when solidity matters more than speed.\n\nWhen a fight is unclear, extending is rarely the best move and almost never a bad one.",
+        "fr": "Le coup le plus solide qui soit : aucune coupe, une liberté de plus, et le groupe gagne en forme. Il est lent, donc on le joue quand la solidité compte plus que la vitesse.\n\nQuand un combat est confus, s'étendre est rarement le meilleur coup et presque jamais un mauvais."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..X1...",
+          ".......",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black extends to the marked point, stones side by side.",
+          "fr": "Noir s'étend au point marqué, les pierres côte à côte."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "kosumi",
+      "name": {
+        "en": "Kosumi (diagonal)",
+        "fr": "Kosumi (diagonale)"
+      },
+      "short": {
+        "en": "A diagonal move, impossible to cut.",
+        "fr": "Un coup en diagonale, impossible à couper."
+      },
+      "long": {
+        "en": "Two stones on a diagonal are not connected on the board, but they cannot be separated: any cut can be answered on the other side. It is solid, short and often the calm answer to a contact fight.\n\nOn the second line it is the classic way to live small along the edge.",
+        "fr": "Deux pierres en diagonale ne sont pas reliées sur le plateau, mais on ne peut pas les séparer : toute coupe se répond de l'autre côté. C'est solide, court, et souvent la réponse calme à un combat de contact.\n\nSur la deuxième ligne, c'est la façon classique de vivre petit le long du bord."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..X....",
+          "...1...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The marked point is a kosumi from the black stone.",
+          "fr": "Le point marqué est un kosumi depuis la pierre noire."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "tobi",
+      "name": {
+        "en": "Tobi (one space jump)",
+        "fr": "Tobi (saut d'un espace)"
+      },
+      "short": {
+        "en": "A jump leaving one empty point, fast and hard to cut.",
+        "fr": "Un saut laissant un point vide, rapide et difficile à couper."
+      },
+      "long": {
+        "en": "The standard way to run into the centre. It covers ground faster than an extension and the gap is very hard to exploit: cutting between two jumped stones usually costs more than it gains.\n\nThe proverb says the one space jump is never bad.",
+        "fr": "La façon standard de fuir vers le centre. Il couvre plus de terrain qu'une extension et l'écart est très difficile à exploiter : couper entre deux pierres sautées coûte en général plus que cela ne rapporte.\n\nLe proverbe dit que le saut d'un espace n'est jamais mauvais."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..X.1..",
+          ".......",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "One empty point between the stone and the marked jump.",
+          "fr": "Un point vide entre la pierre et le saut marqué."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "keima",
+      "name": {
+        "en": "Keima (knight's move)",
+        "fr": "Keima (coup du cavalier)"
+      },
+      "short": {
+        "en": "The knight's move: fast, but it can be cut.",
+        "fr": "Le coup du cavalier : rapide, mais coupable."
+      },
+      "long": {
+        "en": "Two steps one way, one step across, exactly like the knight in chess. It covers more ground than a jump and is the standard way to approach or to seal an opponent in.\n\nUnlike the one space jump it has a real cutting point, so it is a move for a position where the cut does not work.",
+        "fr": "Deux pas dans un sens, un pas de côté, exactement comme le cavalier aux échecs. Il couvre plus de terrain qu'un saut et c'est la façon standard d'approcher ou d'enfermer.\n\nContrairement au saut d'un espace, il a une vraie coupe : c'est un coup pour une position où la coupe ne marche pas."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..X....",
+          "....1..",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The marked point is a keima from the black stone.",
+          "fr": "Le point marqué est un keima depuis la pierre noire."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "hane",
+      "name": {
+        "en": "Hane",
+        "fr": "Hane"
+      },
+      "short": {
+        "en": "A diagonal move that wraps around the opponent's stone.",
+        "fr": "Un coup en diagonale qui contourne la pierre adverse."
+      },
+      "long": {
+        "en": "Played from a stone already in contact, it reaches around the enemy stone and takes the outside. It is the sharp answer in a contact fight: it takes liberties and builds on the side you want.\n\nIt leaves a cutting point, so hane and cut is one of the first fighting patterns to learn.",
+        "fr": "Joué depuis une pierre déjà au contact, il contourne la pierre adverse et prend l'extérieur. C'est la réponse tranchante dans un combat de contact : il enlève des libertés et construit du côté voulu.\n\nIl laisse une coupe, donc hane puis coupe est l'un des premiers schémas de combat à connaître."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..XO...",
+          "...1...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black wraps around the white stone at the marked point.",
+          "fr": "Noir contourne la pierre blanche au point marqué."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "magari",
+      "name": {
+        "en": "Magari (turn)",
+        "fr": "Magari (tournant)"
+      },
+      "short": {
+        "en": "Turning the corner with your own stones, making a solid bend.",
+        "fr": "Tourner l'angle avec ses propres pierres, en formant un coude solide."
+      },
+      "long": {
+        "en": "Where an extension goes straight, a turn changes direction and takes the outside. It is solid, adds liberties and often faces the opponent's weak side.\n\nThe turn after a hane is one of the most common shapes in a fight.",
+        "fr": "Là où une extension va tout droit, le tournant change de direction et prend l'extérieur. Il est solide, ajoute des libertés et fait souvent face au côté faible de l'adversaire.\n\nLe tournant après un hane est l'une des formes les plus courantes en combat."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..XX...",
+          "...1...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black turns at the marked point rather than pushing straight on.",
+          "fr": "Noir tourne au point marqué plutôt que de pousser tout droit."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "sagari",
+      "name": {
+        "en": "Sagari (descent)",
+        "fr": "Sagari (descente)"
+      },
+      "short": {
+        "en": "A move straight down toward the edge.",
+        "fr": "Un coup droit vers le bord."
+      },
+      "long": {
+        "en": "Descending toward the edge is worth more than it looks: it takes liberties from the opponent, secures the corner underneath and often decides a capturing race on the side.\n\nOn the first line it is frequently the tesuji that kills or lives.",
+        "fr": "Descendre vers le bord vaut plus qu'il n'y paraît : cela enlève des libertés à l'adversaire, sécurise le dessous et décide souvent une course aux libertés sur le côté.\n\nSur la première ligne, c'est fréquemment le tesuji qui tue ou qui vit."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          ".......",
+          ".......",
+          "..X....",
+          "..1....",
+          "......."
+        ],
+        "caption": {
+          "en": "Black descends toward the edge at the marked point.",
+          "fr": "Noir descend vers le bord au point marqué."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "hiki",
+      "name": {
+        "en": "Hiki (pull back)",
+        "fr": "Hiki (retrait)"
+      },
+      "short": {
+        "en": "Pulling back to solidity instead of pushing on.",
+        "fr": "Se retirer vers la solidité au lieu de pousser."
+      },
+      "long": {
+        "en": "After a contact exchange, pulling back removes the cut and settles the group. It is humble and often correct: the stones behind become strong and the opponent gains little.\n\nBeginners push one time too many; pulling back at the right moment is a sign of reading.",
+        "fr": "Après un échange au contact, se retirer supprime la coupe et installe le groupe. C'est humble et souvent juste : les pierres derrière deviennent fortes et l'adversaire gagne peu.\n\nLes débutants poussent une fois de trop ; se retirer au bon moment est un signe de lecture."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..OX...",
+          "...1...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Rather than pushing on, black pulls back to the marked point.",
+          "fr": "Plutôt que de pousser, Noir se retire au point marqué."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "tsuke",
+      "name": {
+        "en": "Tsuke (attachment)",
+        "fr": "Tsuke (contact)"
+      },
+      "short": {
+        "en": "Playing right against an enemy stone.",
+        "fr": "Jouer directement contre une pierre adverse."
+      },
+      "long": {
+        "en": "Attaching starts a close fight. It makes both sides stronger, so it is used to settle a lone stone or to provoke an answer, rarely to attack: strengthening what you attack is a beginner's mistake.\n\nThe proverb says answer an attachment with a hane.",
+        "fr": "Le contact déclenche un combat rapproché. Il renforce les deux camps, on l'emploie donc pour installer une pierre isolée ou provoquer une réponse, rarement pour attaquer : renforcer ce qu'on attaque est une erreur de débutant.\n\nLe proverbe dit qu'on répond à un contact par un hane."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "...O...",
+          "...1...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black attaches at the marked point, right against the white stone.",
+          "fr": "Noir se colle au point marqué, contre la pierre blanche."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "nozoki",
+      "name": {
+        "en": "Nozoki (peep)",
+        "fr": "Nozoki (coup d'œil)"
+      },
+      "short": {
+        "en": "Threatening to cut a gap, asking the opponent to connect.",
+        "fr": "Menacer de couper un écart, en demandant à l'adversaire de se connecter."
+      },
+      "long": {
+        "en": "A peep looks into the gap of a jump. The opponent usually connects, which costs them a move and takes away their own options, while you gain a forcing exchange.\n\nPeeping when you could cut is a proverb warning: do not spend the threat if the cut itself works.",
+        "fr": "Le coup d'œil regarde dans l'écart d'un saut. L'adversaire se connecte en général, ce qui lui coûte un coup et lui retire des options, tandis que vous gagnez un échange forçant.\n\nUn proverbe met en garde : ne jetez pas un coup d'œil là où la coupe elle-même fonctionne."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..O.O..",
+          "...1...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black peeps at the marked point, threatening to cut the white jump.",
+          "fr": "Noir jette un coup d'œil au point marqué, menaçant de couper le saut blanc."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "warikomi",
+      "name": {
+        "en": "Warikomi (wedge)",
+        "fr": "Warikomi (coin enfoncé)"
+      },
+      "short": {
+        "en": "Playing between two enemy stones so one of them must fall.",
+        "fr": "Jouer entre deux pierres adverses pour qu'une des deux tombe."
+      },
+      "long": {
+        "en": "The wedge is thrown into a gap the opponent thought was safe. Whichever side they answer on, the other side is cut, and the wedge stone is often given up once it has done its work.\n\nIt is a classic tesuji to break a wall or to gain liberties in a capturing race.",
+        "fr": "Le coin enfoncé se jette dans un écart que l'adversaire croyait sûr. De quelque côté qu'il réponde, l'autre est coupé, et la pierre enfoncée est souvent abandonnée une fois son travail fait.\n\nC'est un tesuji classique pour briser un mur ou gagner des libertés dans une course."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          "..X....",
+          "..O1O..",
+          "....X..",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black wedges between the two white stones: one of them will be cut off.",
+          "fr": "Noir s'enfonce entre les deux pierres blanches : l'une des deux sera coupée."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "horikomi",
+      "name": {
+        "en": "Horikomi (throw in)",
+        "fr": "Horikomi (sacrifice jeté)"
+      },
+      "short": {
+        "en": "Giving a stone away on purpose to spoil the opponent's shape.",
+        "fr": "Donner une pierre exprès pour abîmer la forme adverse."
+      },
+      "long": {
+        "en": "A stone is played where it will be captured. The capture fills a liberty, turns an eye false or sets up a snapback: the sacrifice buys a bigger result.\n\nAny move that looks absurd and is answered by a capture deserves a second reading.",
+        "fr": "On joue une pierre là où elle sera prise. La prise comble une liberté, rend un œil faux ou prépare un snapback : le sacrifice achète un résultat plus gros.\n\nTout coup qui semble absurde et se répond par une prise mérite une deuxième lecture."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          "..XXX..",
+          "..O1O..",
+          "..XXX..",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black throws a stone in at the marked point; the capture ruins white's eye space.",
+          "fr": "Noir jette une pierre au point marqué ; la prise ruine l'espace d'œil du Blanc."
+        },
+        "try": 2,
+        "first": "black"
+      }
+    },
+    {
+      "id": "boshi",
+      "name": {
+        "en": "Boshi (cap)",
+        "fr": "Boshi (chapeau)"
+      },
+      "short": {
+        "en": "A move placed on top of an enemy stone, one line above.",
+        "fr": "Un coup posé au-dessus d'une pierre adverse, une ligne plus haut."
+      },
+      "long": {
+        "en": "The cap blocks the way to the centre. It does not touch, so it does not strengthen the stone underneath, and it works with your own influence outside.\n\nThe classic answer to a cap is the knight's move underneath.",
+        "fr": "Le chapeau barre la route du centre. Il ne touche pas, donc il ne renforce pas la pierre en dessous, et il travaille avec votre influence extérieure.\n\nLa réponse classique à un chapeau est le coup du cavalier en dessous."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "...1...",
+          ".......",
+          "...O...",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black caps two lines above the white stone, closing the centre.",
+          "fr": "Noir coiffe deux lignes au-dessus de la pierre blanche, fermant le centre."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "katatsuki",
+      "name": {
+        "en": "Katatsuki (shoulder hit)",
+        "fr": "Katatsuki (coup d'épaule)"
+      },
+      "short": {
+        "en": "A move played diagonally on top of an enemy stone.",
+        "fr": "Un coup joué en diagonale au-dessus d'une pierre adverse."
+      },
+      "long": {
+        "en": "The shoulder hit takes the outside while letting the opponent have the ground underneath. It is the standard way to reduce a low position without invading it.\n\nIt is a trade: you gain height and speed, they gain solid points.",
+        "fr": "Le coup d'épaule prend l'extérieur en laissant à l'adversaire le terrain du dessous. C'est la façon standard de réduire une position basse sans l'envahir.\n\nC'est un échange : vous gagnez la hauteur et la vitesse, il gagne des points solides."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          ".......",
+          "..1....",
+          "..O....",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black hits the shoulder of the white stone, taking the outside.",
+          "fr": "Noir frappe l'épaule de la pierre blanche et prend l'extérieur."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "hai",
+      "name": {
+        "en": "Hai (crawl)",
+        "fr": "Hai (rampement)"
+      },
+      "short": {
+        "en": "Pushing along the edge, one point at a time.",
+        "fr": "Pousser le long du bord, un point à la fois."
+      },
+      "long": {
+        "en": "Crawling on the second line gains a few sure points and gives the opponent a wall facing the board. It is fine once or twice, painful four times: the proverb warns that crawling on the second line loses the game.\n\nOn the third line the same move is normal play.",
+        "fr": "Ramper sur la deuxième ligne gagne quelques points sûrs et offre à l'adversaire un mur tourné vers le plateau. Passe une ou deux fois, douloureux quatre fois : le proverbe dit que ramper sur la deuxième ligne perd la partie.\n\nSur la troisième ligne, le même coup est un jeu normal."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          ".......",
+          ".......",
+          "..OO...",
+          "..XX1..",
+          "......."
+        ],
+        "caption": {
+          "en": "Black crawls one more point along the edge, under the white wall.",
+          "fr": "Noir rampe d'un point de plus le long du bord, sous le mur blanc."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "hasami",
+      "name": {
+        "en": "Hasami (pincer)",
+        "fr": "Hasami (pince)"
+      },
+      "short": {
+        "en": "Answering an approach by attacking from the other side.",
+        "fr": "Répondre à une approche en attaquant de l'autre côté."
+      },
+      "long": {
+        "en": "Instead of defending the corner, you take the offensive and squeeze the approaching stone between two of yours. It is the aggressive answer, and it works when the whole side is yours.\n\nThe pincer starts a fight, so it suits players who are happy in one.",
+        "fr": "Au lieu de défendre le coin, on prend l'offensive et on serre la pierre d'approche entre deux des siennes. C'est la réponse agressive, et elle marche quand tout le côté est à vous.\n\nLa pince déclenche un combat, elle convient donc à qui s'y sent bien."
+      },
+      "diagram": {
+        "art": [
+          ".........",
+          ".........",
+          "..X..O1..",
+          ".........",
+          ".........",
+          ".........",
+          ".........",
+          ".........",
+          "........."
+        ],
+        "caption": {
+          "en": "The white stone approached; black pincers at the marked point, squeezing it from the far side.",
+          "fr": "La pierre blanche s'est approchée ; Noir pince au point marqué, la serrant depuis l'autre côté."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "hasamitsuke",
+      "name": {
+        "en": "Hasamitsuke (clamp)",
+        "fr": "Hasamitsuke (pincement)"
+      },
+      "short": {
+        "en": "Clamping a stone from both sides at once.",
+        "fr": "Pincer une pierre des deux côtés à la fois."
+      },
+      "long": {
+        "en": "The clamp attaches on the far side of a lone stone that is already touched, so it is squeezed between two enemies. It usually aims at the stone's liberties rather than at territory.\n\nIt is a tesuji, not an opening move: it works when the reading behind it works.",
+        "fr": "Le pincement se colle de l'autre côté d'une pierre isolée déjà touchée, qui se retrouve serrée entre deux adversaires. Il vise en général les libertés de la pierre plutôt que le territoire.\n\nC'est un tesuji, pas un coup d'ouverture : il marche quand la lecture derrière lui marche."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "..X....",
+          "..O....",
+          "..1....",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black clamps the white stone between two of its own.",
+          "fr": "Noir pince la pierre blanche entre deux des siennes."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "sente",
+      "name": {
+        "en": "Sente",
+        "fr": "Sente"
+      },
+      "short": {
+        "en": "A move the opponent must answer, so you keep the initiative.",
+        "fr": "Un coup auquel l'adversaire doit répondre, donc vous gardez l'initiative."
+      },
+      "long": {
+        "en": "A move is sente when ignoring it costs more than answering it. You play, the opponent replies, and you are free to play elsewhere first: you kept the initiative.\n\nSente is not a property of a move by itself, it depends on the position. The same move is sente while the threat is big and becomes gote once the threat is gone. Keeping sente is how small advantages add up.",
+        "fr": "Un coup est sente quand l'ignorer coûte plus cher que d'y répondre. Vous jouez, l'adversaire répond, et vous êtes libre de jouer ailleurs le premier : vous avez gardé l'initiative.\n\nSente n'est pas une propriété du coup en soi, cela dépend de la position. Le même coup est sente tant que la menace est grosse, et devient gote quand la menace a disparu. Garder le sente, c'est ainsi que les petits avantages s'additionnent."
+      }
+    },
+    {
+      "id": "gote",
+      "name": {
+        "en": "Gote",
+        "fr": "Gote"
+      },
+      "short": {
+        "en": "The opposite of sente: after your move, the opponent plays where they want.",
+        "fr": "L'inverse du sente : après votre coup, l'adversaire joue où il veut."
+      },
+      "long": {
+        "en": "A gote move does not force an answer, so the turn passes. That is not a mistake in itself: a big gote move can be worth more than a small sente one.\n\nThe usual endgame order is to play your sente moves first, then the biggest gote move, because after it the opponent takes over.",
+        "fr": "Un coup gote n'oblige pas à répondre, donc la main passe. Ce n'est pas une faute en soi : un gros coup gote peut valoir plus qu'un petit sente.\n\nL'ordre habituel en fin de partie est de jouer d'abord ses coups sente, puis le plus gros coup gote, car après lui l'adversaire reprend la main."
+      }
+    },
+    {
+      "id": "tenuki",
+      "name": {
+        "en": "Tenuki",
+        "fr": "Tenuki"
+      },
+      "short": {
+        "en": "Ignoring the local exchange and playing the big point elsewhere.",
+        "fr": "Ignorer l'échange local et jouer le gros point ailleurs."
+      },
+      "long": {
+        "en": "Answering every move where it was played is the most common way to lose slowly. Tenuki is judging that what is happening here is smaller than what is waiting there.\n\nIt takes counting, and the courage to leave something unfinished.",
+        "fr": "Répondre à chaque coup là où il est joué est la façon la plus courante de perdre lentement. Le tenuki, c'est juger que ce qui se passe ici est plus petit que ce qui attend là-bas.\n\nCela demande de compter, et le courage de laisser quelque chose d'inachevé."
+      }
+    },
+    {
+      "id": "aji",
+      "name": {
+        "en": "Aji",
+        "fr": "Aji"
+      },
+      "short": {
+        "en": "Leftover potential in a position: dead stones that are not quite dead.",
+        "fr": "Le potentiel qui reste dans une position : des pierres mortes qui ne le sont pas tout à fait."
+      },
+      "long": {
+        "en": "Literally taste. Captured or abandoned stones often keep a threat: a cut that might work later, a group that could come back to life if the surroundings change.\n\nGood players keep their aji instead of using it: once played out, the possibility is gone. Erasing the opponent's aji is worth a move.",
+        "fr": "Littéralement le goût. Des pierres prises ou abandonnées gardent souvent une menace : une coupe qui pourrait marcher plus tard, un groupe qui pourrait revivre si les alentours changent.\n\nLes bons joueurs conservent leur aji au lieu de le dépenser : une fois joué, la possibilité disparaît. Effacer l'aji de l'adversaire vaut un coup."
+      }
+    },
+    {
+      "id": "miai",
+      "name": {
+        "en": "Miai",
+        "fr": "Miai"
+      },
+      "short": {
+        "en": "Two points of equal value: if the opponent takes one, you take the other.",
+        "fr": "Deux points de valeur égale : si l'adversaire prend l'un, vous prenez l'autre."
+      },
+      "long": {
+        "en": "When two moves do the same job, neither is urgent. A group with two ways to make an eye is alive without playing, a framework with two ways to expand does not need defending yet.\n\nSeeing miai is how strong players decide a position needs no move at all.",
+        "fr": "Quand deux coups font le même travail, aucun n'est urgent. Un groupe avec deux façons de faire un œil est vivant sans jouer, un cadre avec deux façons de s'étendre n'a pas encore besoin d'être défendu.\n\nVoir les miai, c'est ainsi que les joueurs forts décident qu'une position ne demande aucun coup."
+      },
+      "diagram": {
+        "art": [
+          ".......",
+          ".XXXX..",
+          ".XOOX..",
+          ".A..BX.",
+          ".XOOX..",
+          ".XXXX..",
+          "......."
+        ],
+        "caption": {
+          "en": "A and B are miai for the white eye space: black takes one, white takes the other.",
+          "fr": "A et B sont miai pour l'espace blanc : Noir prend l'un, Blanc prend l'autre."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "moyo",
+      "name": {
+        "en": "Moyo (framework)",
+        "fr": "Moyo (cadre)"
+      },
+      "short": {
+        "en": "A large loose area that is not territory yet but could become one.",
+        "fr": "Une grande zone lâche qui n'est pas encore du territoire mais pourrait le devenir."
+      },
+      "long": {
+        "en": "A framework is built with fast, high moves rather than solid walls. It is not points: the opponent can still invade or reduce it. Its value is that every invasion is a fight in your own strength.\n\nThe usual mistake is to try to turn a whole moyo into territory. It is a weapon, not a bank account.",
+        "fr": "Un cadre se bâtit avec des coups rapides et hauts plutôt qu'avec des murs solides. Ce ne sont pas des points : l'adversaire peut encore envahir ou réduire. Sa valeur est que chaque invasion est un combat dans votre propre force.\n\nL'erreur habituelle est de vouloir transformer tout un moyo en territoire. C'est une arme, pas un compte en banque."
+      },
+      "diagram": {
+        "art": [
+          ".........",
+          ".........",
+          "..X...X..",
+          ".........",
+          "..X...X..",
+          ".........",
+          ".........",
+          ".........",
+          "........."
+        ],
+        "caption": {
+          "en": "Four fast black stones sketch a framework. Nothing is territory yet.",
+          "fr": "Quatre pierres noires rapides esquissent un cadre. Rien n'est encore du territoire."
+        }
+      }
+    },
+    {
+      "id": "fuseki",
+      "name": {
+        "en": "Fuseki (opening)",
+        "fr": "Fuseki (ouverture)"
+      },
+      "short": {
+        "en": "The opening: the first moves, corners before sides, sides before centre.",
+        "fr": "L'ouverture : les premiers coups, les coins avant les côtés, les côtés avant le centre."
+      },
+      "long": {
+        "en": "Corners need the fewest stones to make territory, so they come first, then the sides, then the centre. Opening moves are about direction and balance more than about points.\n\nOne good habit beats memorised openings: play where the board is empty and where both sides want to play.",
+        "fr": "Les coins demandent le moins de pierres pour faire du territoire, ils viennent donc en premier, puis les côtés, puis le centre. Les coups d'ouverture parlent de direction et d'équilibre plus que de points.\n\nUne bonne habitude vaut mieux que des ouvertures apprises : jouez là où le plateau est vide et là où les deux camps veulent jouer."
+      },
+      "diagram": {
+        "art": [
+          ".........",
+          ".........",
+          "..X...O..",
+          ".........",
+          ".........",
+          ".........",
+          "..O...X..",
+          ".........",
+          "........."
+        ],
+        "caption": {
+          "en": "The four corner points taken first, the usual start of a game.",
+          "fr": "Les quatre points de coin pris en premier, le début habituel d'une partie."
+        }
+      }
+    },
+    {
+      "id": "joseki",
+      "name": {
+        "en": "Joseki",
+        "fr": "Joseki"
+      },
+      "short": {
+        "en": "A known corner sequence that leaves both sides with a fair result.",
+        "fr": "Une séquence de coin connue qui laisse un résultat équitable aux deux camps."
+      },
+      "long": {
+        "en": "Josekis are settled patterns, studied for centuries, where neither side comes out ahead locally. There are thousands, and knowing them by heart is worth much less than knowing why each move is played.\n\nThe proverb says learning joseki loses two stones in strength: a joseki played in the wrong direction is simply a bad move.",
+        "fr": "Les josekis sont des schémas établis, étudiés depuis des siècles, où aucun camp ne sort gagnant localement. Il en existe des milliers, et les connaître par cœur vaut bien moins que comprendre pourquoi chaque coup est joué.\n\nLe proverbe dit qu'apprendre les josekis fait perdre deux pierres : un joseki joué dans la mauvaise direction n'est qu'un mauvais coup."
+      }
+    },
+    {
+      "id": "tesuji",
+      "name": {
+        "en": "Tesuji",
+        "fr": "Tesuji"
+      },
+      "short": {
+        "en": "The skilful move: the one that works where the obvious one does not.",
+        "fr": "Le coup habile : celui qui marche là où le coup évident échoue."
+      },
+      "long": {
+        "en": "A tesuji is the sharp local move, often a sacrifice, a wedge or a placement, that turns a position around. It is not a trick: it works because of liberties, shape or a shortage on the other side.\n\nThey are learned by seeing them again and again, which is what tsumego collections are for.",
+        "fr": "Un tesuji est le coup local tranchant, souvent un sacrifice, un coin enfoncé ou un placement, qui retourne une position. Ce n'est pas une astuce : il marche à cause des libertés, de la forme ou d'un manque d'air en face.\n\nOn les apprend en les revoyant encore et encore, ce à quoi servent les recueils de tsumego."
+      }
+    },
+    {
+      "id": "tsumego",
+      "name": {
+        "en": "Tsumego",
+        "fr": "Tsumego"
+      },
+      "short": {
+        "en": "A life and death problem: make the group live, or kill it.",
+        "fr": "Un problème de vie et de mort : faire vivre le groupe, ou le tuer."
+      },
+      "long": {
+        "en": "The whole of MakaGO is built on these. A position is given, one side to play, and there is one move that works. Solving them trains reading more than any other exercise.\n\nThe advice that everyone gives and few follow: do easy problems, many of them, again and again, rather than a few hard ones.",
+        "fr": "Tout MakaGO est bâti là-dessus. Une position est donnée, un camp au trait, et un seul coup fonctionne. Les résoudre entraîne la lecture mieux que tout autre exercice.\n\nLe conseil que tout le monde donne et que peu suivent : faites des problèmes faciles, beaucoup, encore et encore, plutôt que quelques difficiles."
+      }
+    },
+    {
+      "id": "semeai",
+      "name": {
+        "en": "Semeai (capturing race)",
+        "fr": "Semeai (course aux libertés)"
+      },
+      "short": {
+        "en": "Two groups without eyes, side by side: whoever fills the other's liberties first wins.",
+        "fr": "Deux groupes sans yeux, côte à côte : le premier qui comble les libertés de l'autre gagne."
+      },
+      "long": {
+        "en": "Neither group can live on its own, so it is a race. Count both sides' liberties, count the shared ones last, and remember that an eye is worth extra liberties to the side that has it.\n\nMost lost semeai are lost by filling an outside liberty in the wrong order.",
+        "fr": "Aucun groupe ne peut vivre seul, c'est donc une course. Comptez les libertés des deux camps, comptez les communes en dernier, et rappelez-vous qu'un œil vaut des libertés supplémentaires à celui qui l'a.\n\nLa plupart des semeai perdus le sont en comblant une liberté extérieure dans le mauvais ordre."
+      }
+    },
+    {
+      "id": "kikashi",
+      "name": {
+        "en": "Kikashi (forcing move)",
+        "fr": "Kikashi (coup forçant)"
+      },
+      "short": {
+        "en": "A move that must be answered and helps you, played before it loses value.",
+        "fr": "Un coup auquel il faut répondre et qui vous aide, joué avant qu'il ne perde sa valeur."
+      },
+      "long": {
+        "en": "A forcing move gains something small for free: a liberty, a defect, a stone in the right place. The opponent answers because not answering costs more.\n\nThe hard part is not playing them too early. Once played the exchange is fixed, and it may turn out you wanted a different one.",
+        "fr": "Un coup forçant obtient quelque chose de petit gratuitement : une liberté, un défaut, une pierre bien placée. L'adversaire répond parce que ne pas répondre coûte plus cher.\n\nLe difficile est de ne pas les jouer trop tôt. Une fois joué, l'échange est figé, et il se peut qu'on en voulait un autre."
+      }
+    },
+    {
+      "id": "sabaki",
+      "name": {
+        "en": "Sabaki",
+        "fr": "Sabaki"
+      },
+      "short": {
+        "en": "Settling weak stones lightly, ready to give some of them up.",
+        "fr": "Installer des pierres faibles avec légèreté, prêt à en abandonner."
+      },
+      "long": {
+        "en": "Deep in enemy territory, heavy stones die. Sabaki is playing so that the group has options: contact moves, sacrifices, shapes with two ways out.\n\nThe mindset matters more than the moves: do not try to save everything.",
+        "fr": "En territoire adverse, les pierres lourdes meurent. Le sabaki, c'est jouer pour que le groupe garde des options : coups de contact, sacrifices, formes à deux issues.\n\nL'état d'esprit compte plus que les coups : ne cherchez pas à tout sauver."
+      }
+    },
+    {
+      "id": "shibori",
+      "name": {
+        "en": "Shibori (squeeze)",
+        "fr": "Shibori (pressage)"
+      },
+      "short": {
+        "en": "Sacrificing stones to force the opponent into a lump of bad shape.",
+        "fr": "Sacrifier des pierres pour forcer l'adversaire à une forme lourde."
+      },
+      "long": {
+        "en": "Stones are given away so that capturing them fills the opponent's own liberties and leaves them with a clumsy, eyeless mass while you build a wall outside.\n\nIt looks like losing material. Count the wall, not the prisoners.",
+        "fr": "On donne des pierres pour que leur capture comble les libertés de l'adversaire et lui laisse une masse maladroite et sans yeux, pendant que vous construisez un mur à l'extérieur.\n\nCela ressemble à une perte de matériel. Comptez le mur, pas les prisonniers."
+      }
+    }
+  ]
+}

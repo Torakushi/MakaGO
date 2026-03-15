@@ -48,6 +48,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutThirdParty => 'Third party licences';
 
   @override
+  String get lexicon => 'Go lexicon';
+
+  @override
+  String get searchTerms => 'Search terms';
+
+  @override
+  String get tapToTry => 'Tap the board to try it';
+
+  @override
+  String get tryDone => 'That is the idea';
+
+  @override
   String get settings => 'Settings';
 
   @override

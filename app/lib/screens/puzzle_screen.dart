@@ -10,6 +10,7 @@ import '../data/user_repository.dart';
 import '../engine/puzzle_engine.dart';
 import '../domain/attempt_clock.dart';
 import '../domain/language.dart';
+import '../domain/lexicon.dart';
 import '../domain/rating.dart' show rankLabel;
 import '../goban/board.dart';
 import '../l10n/app_localizations.dart';
@@ -55,6 +56,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   Timer? _replayTimer;
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
+  List<LexiconEntry> _lexicon = const [];
   final AttemptClock _clock = AttemptClock();
 
   int get _puzzleId => widget.playlist[widget.index];
@@ -64,8 +66,15 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   @override
   void initState() {
     super.initState();
+    _loadLexicon();
     _load();
   }
+  // decoration only, it must never hold the board back
+  Future<void> _loadLexicon() async {
+    final l = await loadLexicon(await effectiveLanguage(widget.user));
+    if (mounted) setState(() => _lexicon = l);
+  }
+
 
   @override
   void dispose() {
@@ -254,6 +263,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         description: puzzle.description,
         notes: _notes,
         translations: _translations,
+        lexicon: _lexicon,
       ),
     );
     final controls = Column(

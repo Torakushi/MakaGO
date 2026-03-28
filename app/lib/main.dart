@@ -10,6 +10,7 @@ import 'data/puzzle_repository.dart';
 import 'data/user_repository.dart';
 import 'domain/language.dart';
 import 'domain/theme.dart';
+import 'goban/goban_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
   final onboarded = await user.rating() != null;
   appLocale.value = localeFor(await languageSetting(user));
   appThemeMode.value = themeModeFor(await themeSetting(user));
+  appGobanTheme.value = await gobanThemeSetting(user);
   runApp(MakaGoApp(repo: repo, user: user, onboarded: onboarded));
   if (Platform.isAndroid) _watchOpenedPacks(repo);
 }

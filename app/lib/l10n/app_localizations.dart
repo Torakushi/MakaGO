@@ -194,6 +194,42 @@ abstract class AppLocalizations {
   /// **'That is the idea'**
   String get tryDone;
 
+  /// No description provided for @gobanTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get gobanTheme;
+
+  /// No description provided for @gobanThemeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The goban colours, independent from the app theme'**
+  String get gobanThemeHint;
+
+  /// No description provided for @gobanKaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Light kaya'**
+  String get gobanKaya;
+
+  /// No description provided for @gobanWalnut.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark walnut'**
+  String get gobanWalnut;
+
+  /// No description provided for @gobanSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get gobanSlate;
+
+  /// No description provided for @display.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get display;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/move_tree.dart';
 import 'board.dart';
+import 'goban_theme.dart';
 
 class GobanPainter extends CustomPainter {
   final Board board;
@@ -15,10 +16,8 @@ class GobanPainter extends CustomPainter {
   final Stone toPlay;
   final Set<Point<int>> dimmed;
   final Map<Point<int>, Stone> territory;
+  final GobanTheme theme;
 
-  static const _wood = Color(0xFFDCB35C);
-  static const _woodDark = Color(0xFFC89B45);
-  static const _line = Color(0xFF5B4423);
 
   GobanPainter({
     required this.board,
@@ -31,6 +30,7 @@ class GobanPainter extends CustomPainter {
     this.toPlay = Stone.black,
     this.dimmed = const {},
     this.territory = const {},
+    this.theme = GobanTheme.kaya,
   });
 
   int get _cols => region.right - region.left + 1;
@@ -47,7 +47,8 @@ class GobanPainter extends CustomPainter {
           originY + (y - region.top + 0.5) * cell,
         );
 
-    _paintWood(canvas, size);
+    _paintWood(
+        canvas, Rect.fromLTWH(originX, originY, cell * _cols, cell * _rows));
     _paintGrid(canvas, cell, center);
     _paintHoshi(canvas, cell, center);
 
@@ -131,10 +132,10 @@ class GobanPainter extends CustomPainter {
 
   void _paintMark(Canvas canvas, Offset c, double cell, BoardMark mark) {
     final stone = board.stones[mark.point];
-    final color = stone == Stone.black ? Colors.white : const Color(0xFF7A2E12);
+    final color = stone == Stone.black ? Colors.white : theme.markOnWhite;
     if (mark.isLetter) {
       if (stone == null) {
-        canvas.drawCircle(c, cell * 0.34, Paint()..color = _wood);
+        canvas.drawCircle(c, cell * 0.34, Paint()..color = theme.wood);
       }
       final tp = TextPainter(
         text: TextSpan(
@@ -173,25 +174,29 @@ class GobanPainter extends CustomPainter {
     }
   }
 
-  void _paintWood(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = _wood);
+  // the board only, so a wide box shows the goban and not a wooden wall
+  void _paintWood(Canvas canvas, Rect rect) {
+    canvas.save();
+    canvas.clipRect(rect);
+    canvas.drawRect(rect, Paint()..color = theme.wood);
     final rng = Random(7);
-    final grain = Paint()..color = _woodDark.withValues(alpha: 0.12);
+    final grain = Paint()..color = theme.woodDark.withValues(alpha: 0.12);
     for (var i = 0; i < 14; i++) {
-      final y = rng.nextDouble() * size.height;
+      final y = rect.top + rng.nextDouble() * rect.height;
       final h = 2.0 + rng.nextDouble() * 5.0;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-            Rect.fromLTWH(0, y, size.width, h), const Radius.circular(3)),
+            Rect.fromLTWH(rect.left, y, rect.width, h),
+            const Radius.circular(3)),
         grain,
       );
     }
+    canvas.restore();
   }
 
   void _paintGrid(Canvas canvas, double cell, Offset Function(int, int) center) {
     final paint = Paint()
-      ..color = _line
+      ..color = theme.line
       ..strokeWidth = max(1.0, cell * 0.03);
     for (var x = region.left; x <= region.right; x++) {
       final top = region.top == 0 ? center(x, 0) : center(x, region.top) - Offset(0, cell / 2);
@@ -210,7 +215,7 @@ class GobanPainter extends CustomPainter {
   }
 
   void _paintHoshi(Canvas canvas, double cell, Offset Function(int, int) center) {
-    final paint = Paint()..color = _line;
+    final paint = Paint()..color = theme.line;
     for (final p in board.hoshi) {
       if (p.x < region.left || p.x > region.right) continue;
       if (p.y < region.top || p.y > region.bottom) continue;
@@ -291,5 +296,6 @@ class GobanPainter extends CustomPainter {
       old.marks != marks ||
       old.toPlay != toPlay ||
       old.dimmed != dimmed ||
-      old.territory != territory;
+      old.territory != territory ||
+      old.theme != theme;
 }

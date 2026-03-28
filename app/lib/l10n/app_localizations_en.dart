@@ -60,6 +60,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryDone => 'That is the idea';
 
   @override
+  String get gobanTheme => 'Board';
+
+  @override
+  String get gobanThemeHint =>
+      'The goban colours, independent from the app theme';
+
+  @override
+  String get gobanKaya => 'Light kaya';
+
+  @override
+  String get gobanWalnut => 'Dark walnut';
+
+  @override
+  String get gobanSlate => 'Slate';
+
+  @override
+  String get display => 'Display';
+
+  @override
   String get settings => 'Settings';
 
   @override

@@ -12,6 +12,7 @@ import '../data/user_repository.dart';
 import '../domain/language.dart';
 import '../domain/rating.dart';
 import '../domain/theme.dart';
+import '../goban/goban_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/level_labels.dart';
 import 'about_screen.dart';
@@ -34,6 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String? _language;
   String? _puzzleLanguage;
   String? _themeMode;
+  String? _gobanTheme;
   Set<String> _translationLanguages = const {};
 
   @override
@@ -58,6 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             .stringSetting(UserRepository.settingPuzzleLanguage) ??
         puzzleLanguageApp;
     final theme = await themeSetting(widget.user);
+    final goban = (await gobanThemeSetting(widget.user)).id;
     final translationLanguages = await widget.repo.translationLanguages();
     if (!mounted) return;
     setState(() {
@@ -68,6 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _language = language;
       _puzzleLanguage = puzzleLanguage;
       _themeMode = theme;
+      _gobanTheme = goban;
       _translationLanguages = translationLanguages;
     });
   }
@@ -228,7 +232,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _showMascot != null &&
         _language != null &&
         _puzzleLanguage != null &&
-        _themeMode != null;
+        _themeMode != null &&
+        _gobanTheme != null;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
       body: !loaded
@@ -331,6 +336,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       await widget.user
                           .setStringSetting(UserRepository.settingThemeMode, v);
                       appThemeMode.value = themeModeFor(v);
+                      _load();
+                    },
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.grid_on),
+                  title: Text(l10n.gobanTheme),
+                  subtitle: Text(l10n.gobanThemeHint),
+                  trailing: DropdownButton<String>(
+                    value: _gobanTheme,
+                    items: [
+                      for (final t in GobanTheme.all)
+                        DropdownMenuItem(
+                            value: t.id, child: Text(gobanThemeName(l10n, t))),
+                    ],
+                    onChanged: (v) async {
+                      if (v == null) return;
+                      await widget.user.setStringSetting(
+                          UserRepository.settingGobanTheme, v);
+                      appGobanTheme.value = GobanTheme.byId(v);
                       _load();
                     },
                   ),

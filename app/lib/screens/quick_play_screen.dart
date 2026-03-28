@@ -15,6 +15,7 @@ import '../engine/puzzle_engine.dart';
 import '../goban/board.dart';
 import '../l10n/app_localizations.dart';
 import '../goban/goban_view.dart';
+import '../widgets/display_sheet.dart';
 import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
 
@@ -252,6 +253,18 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     );
   }
 
+  Future<void> _reloadTexts() async {
+    final puzzle = _puzzle;
+    if (puzzle == null) return;
+    final lang = await effectivePuzzleLanguage(widget.user);
+    final translations = await widget.repo.translationsFor(lang, {
+      if (puzzle.description != null) puzzle.description!,
+      ...puzzle.root.allTexts(),
+    });
+    if (!mounted) return;
+    setState(() => _translations = translations);
+  }
+
   void _hint() {
     final moves = _engine!.solution();
     if (moves.isEmpty) return;
@@ -298,7 +311,17 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _ => '${l10n.quickPlay} • ${ratingLabel(_rating)}',
     };
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          IconButton(
+            tooltip: l10n.display,
+            icon: const Icon(Icons.tune),
+            onPressed: () => showDisplaySheet(context,
+                user: widget.user, repo: widget.repo, onPuzzleLanguageChanged: _reloadTexts),
+          ),
+        ],
+      ),
       body: SafeArea(child: _body(context)),
     );
   }

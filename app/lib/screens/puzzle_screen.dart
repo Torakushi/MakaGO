@@ -15,6 +15,7 @@ import '../domain/rating.dart' show rankLabel;
 import '../goban/board.dart';
 import '../l10n/app_localizations.dart';
 import '../goban/goban_view.dart';
+import '../widgets/display_sheet.dart';
 import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
 
@@ -112,6 +113,19 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _noteStack.clear();
     });
     _clock.restart();
+  }
+
+  // only the texts change, the position and the notes stack stay put
+  Future<void> _reloadTexts() async {
+    final puzzle = _puzzle;
+    if (puzzle == null) return;
+    final lang = await effectivePuzzleLanguage(widget.user);
+    final translations = await widget.repo.translationsFor(lang, {
+      if (puzzle.description != null) puzzle.description!,
+      ...puzzle.root.allTexts(),
+    });
+    if (!mounted) return;
+    setState(() => _translations = translations);
   }
 
   void _hint() {
@@ -315,6 +329,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         title: Text(puzzle.rank == null
             ? puzzle.name
             : '${puzzle.name} • ${rankLabel(puzzle.rank!)}'),
+        actions: [
+          IconButton(
+            tooltip: l10n.display,
+            icon: const Icon(Icons.tune),
+            onPressed: () => showDisplaySheet(context,
+                user: widget.user, repo: widget.repo, onPuzzleLanguageChanged: _reloadTexts),
+          ),
+        ],
       ),
       body: SafeArea(
         child: OrientationBuilder(

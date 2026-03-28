@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../engine/move_tree.dart';
 import 'board.dart';
 import 'goban_painter.dart';
+import 'goban_theme.dart';
 
 class GobanView extends StatefulWidget {
   final Board board;
@@ -94,7 +95,9 @@ class _GobanViewState extends State<GobanView> {
           final originX = (size.width - cell * cols) / 2;
           final originY = (size.height - cell * rows) / 2;
 
-          return GestureDetector(
+          return ValueListenableBuilder<GobanTheme>(
+            valueListenable: appGobanTheme,
+            builder: (context, gobanTheme, _) => GestureDetector(
             onTapUp: (details) {
               final x = region.left + ((details.localPosition.dx - originX) / cell).floor();
               final y = region.top + ((details.localPosition.dy - originY) / cell).floor();
@@ -135,9 +138,11 @@ class _GobanViewState extends State<GobanView> {
                 toPlay: widget.toPlay,
                 dimmed: widget.dimmed,
                 territory: widget.territory,
+                theme: gobanTheme,
               ),
             ),
-          );
+          ),
+        );
         },
       ),
     );

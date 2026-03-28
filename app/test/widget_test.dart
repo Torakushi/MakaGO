@@ -462,6 +462,31 @@ void main() {
     expect(find.text('Third party licences'), findsOneWidget);
   });
 
+  testWidgets('the display sheet swaps the puzzle language mid game',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Learn'));
+    await settleReal(tester);
+    await tester.tap(find.text('Capturing Stones'));
+    await settleReal(tester);
+    await tester.tap(find.text('Capture in atari'));
+    await settleReal(tester);
+    expect(find.text('The white stone has one liberty left.'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.tune));
+    await settleReal(tester);
+    await tester.tap(find.text('Same as app'));
+    await settleReal(tester);
+    await tester.tap(find.text('Français').last);
+    await settleReal(tester);
+    // close the sheet by tapping its barrier
+    await tester.tapAt(const Offset(200, 40));
+    await settleReal(tester);
+
+    expect(find.text("La pierre blanche n'a plus qu'une liberté."),
+        findsOneWidget);
+  });
+
   testWidgets('locale fr translates the ui', (tester) async {
     appLocale.value = localeFor('fr');
     await pumpApp(tester);

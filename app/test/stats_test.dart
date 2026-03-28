@@ -45,4 +45,21 @@ void main() {
     expect(formatDuration(65000), '1min 05s');
     expect(formatDuration(125000), '2min 05s');
   });
+
+  group('solved per day', () {
+    final now = DateTime(2026, 8, 16, 14);
+    test('counts land on the right day, today last', () {
+      final bars = solvedPerDay([
+        DateTime(2026, 8, 16, 9),
+        DateTime(2026, 8, 16, 21),
+        DateTime(2026, 8, 15, 8),
+      ], now, days: 3);
+      expect(bars, [0, 1, 2]);
+    });
+
+    test('anything older than the window is dropped', () {
+      final bars = solvedPerDay([DateTime(2026, 7, 1)], now, days: 3);
+      expect(bars, [0, 0, 0]);
+    });
+  });
 }

@@ -22,6 +22,7 @@
   "gobanWalnut": "Dark walnut",
   "gobanSlate": "Slate",
   "display": "Display",
+  "solvedPerDay": "Solved per day, last two weeks",
   "settings": "Settings",
   "makaIntro": "Woof! I'm Maka, your Go tutor.",
   "makaIntroBody": "I'll cheer for you while you solve puzzles and guide you through the tutorials. You can hide me in the settings.",

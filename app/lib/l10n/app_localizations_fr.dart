@@ -79,6 +79,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get display => 'Affichage';
 
   @override
+  String get solvedPerDay => 'Résolus par jour, deux dernières semaines';
+
+  @override
   String get settings => 'Réglages';
 
   @override

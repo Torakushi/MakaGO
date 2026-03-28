@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Display'**
   String get display;
 
+  /// No description provided for @solvedPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved per day, last two weeks'**
+  String get solvedPerDay;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

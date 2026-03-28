@@ -22,6 +22,7 @@
   "gobanWalnut": "Noyer sombre",
   "gobanSlate": "Ardoise",
   "display": "Affichage",
+  "solvedPerDay": "Résolus par jour, deux dernières semaines",
   "settings": "Réglages",
   "makaIntro": "Wouf ! Je suis Maka, ta tutrice de go.",
   "makaIntroBody": "Je t'encourage pendant les problèmes et je te guide dans les tutoriels. Tu peux me cacher dans les réglages.",

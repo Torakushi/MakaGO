@@ -41,3 +41,16 @@ String formatDuration(int ms) {
   if (seconds < 60) return '${seconds}s';
   return '${seconds ~/ 60}min ${(seconds % 60).toString().padLeft(2, '0')}s';
 }
+
+// solved puzzles per day over the last [days] days, oldest first
+List<int> solvedPerDay(Iterable<DateTime> solvedAt, DateTime now,
+    {int days = 14}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final counts = List.filled(days, 0);
+  for (final d in solvedAt) {
+    final day = DateTime(d.year, d.month, d.day);
+    final back = today.difference(day).inDays;
+    if (back >= 0 && back < days) counts[days - 1 - back]++;
+  }
+  return counts;
+}

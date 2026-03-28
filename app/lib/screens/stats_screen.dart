@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../data/puzzle_repository.dart';
@@ -25,6 +28,8 @@ class _StatsData {
   final int bestStreak;
   final int? medianMs;
   final List<(String, int, int?)> buckets;
+  final List<int> perDay;
+  final Map<String, (int, int)> bucketRates;
 
   const _StatsData({
     required this.rating,
@@ -35,6 +40,8 @@ class _StatsData {
     required this.bestStreak,
     required this.medianMs,
     required this.buckets,
+    required this.perDay,
+    required this.bucketRates,
   });
 }
 
@@ -79,6 +86,16 @@ class _StatsScreenState extends State<StatsScreen> {
         byBucket.putIfAbsent(bucket, () => []).add(r['duration_ms'] as int);
       }
     }
+    // attempts and solves per bucket
+    final rates = <String, (int, int)>{};
+    for (final r in rows) {
+      final rank = ranks[r['puzzle_id'] as int];
+      if (rank == null) continue;
+      final b = rankBucket(rank);
+      final (a, sv) = rates[b] ?? (0, 0);
+      rates[b] = (a + 1, sv + (r['solved'] == 1 ? 1 : 0));
+    }
+
     final buckets = [
       for (final b in rankBuckets)
         if (solvedByBucket.containsKey(b))
@@ -96,6 +113,12 @@ class _StatsScreenState extends State<StatsScreen> {
         bestStreak: best,
         medianMs: medianInt(durations),
         buckets: buckets,
+        perDay: solvedPerDay(
+          solvedRows.map(
+              (r) => DateTime.fromMillisecondsSinceEpoch(r['at'] as int)),
+          DateTime.now(),
+        ),
+        bucketRates: rates,
       );
     });
   }
@@ -166,21 +189,72 @@ class _StatsScreenState extends State<StatsScreen> {
                               l10n.medianSolve),
                       ],
                     ),
+                    if (data.perDay.any((n) => n > 0)) ...[
+                      const SizedBox(height: 24),
+                      Text(l10n.solvedPerDay,
+                          style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 90,
+                        child: CustomPaint(
+                          size: Size.infinite,
+                          painter: _PerDayPainter(
+                            counts: data.perDay,
+                            color: Theme.of(context).colorScheme.primary,
+                            axis: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                     if (data.buckets.isNotEmpty) ...[
                       const SizedBox(height: 24),
                       Text(l10n.byLevel,
                           style: Theme.of(context).textTheme.titleSmall),
                       for (final (label, solved, median) in data.buckets)
-                        ListTile(
-                          dense: true,
-                          title: Text(label),
-                          subtitle: Text(l10n.nSolved(solved)),
-                          trailing:
-                              median == null ? null : Text(formatDuration(median)),
-                        ),
+                        _bucketRow(context, l10n, data, label, solved, median),
                     ],
                   ],
                 ),
+    );
+  }
+
+  // too few attempts, the rate means nothing
+  static const _minForRate = 5;
+
+  Widget _bucketRow(BuildContext context, AppLocalizations l10n,
+      _StatsData data, String label, int solved, int? median) {
+    final (tries, won) = data.bucketRates[label] ?? (0, 0);
+    final rate = tries >= _minForRate ? won / tries : null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(label)),
+              Text(
+                rate == null
+                    ? l10n.nSolved(solved)
+                    : '${(rate * 100).round()}%  ·  ${l10n.nSolved(solved)}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              if (median != null) ...[
+                const SizedBox(width: 8),
+                Text(formatDuration(median),
+                    style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ],
+          ),
+          if (rate != null) ...[
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(value: rate, minHeight: 6),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -221,12 +295,19 @@ class _RatingCurvePainter extends CustomPainter {
     const leftPad = 36.0;
     final plot = Rect.fromLTRB(leftPad, 8, size.width - 8, size.height - 8);
 
-    var lo = points.reduce((a, b) => a < b ? a : b);
-    var hi = points.reduce((a, b) => a > b ? a : b);
-    if (hi - lo < 1) {
-      final mid = (hi + lo) / 2;
-      lo = mid - 0.5;
-      hi = mid + 0.5;
+    // whole ranks only, else three labels show the same rank
+    var lo = points.reduce((a, b) => a < b ? a : b).floorToDouble();
+    var hi = points.reduce((a, b) => a > b ? a : b).ceilToDouble();
+    if (hi - lo < 2) {
+      final mid = ((hi + lo) / 2).roundToDouble();
+      lo = mid - 1;
+      hi = mid + 1;
+    } else if ((hi - lo) % 2 != 0) {
+      hi += 1;
+    }
+    if (lo < 0) {
+      hi -= lo;
+      lo = 0;
     }
 
     double y(double v) =>
@@ -271,4 +352,39 @@ class _RatingCurvePainter extends CustomPainter {
   @override
   bool shouldRepaint(_RatingCurvePainter old) =>
       old.points != points || old.line != line;
+}
+
+class _PerDayPainter extends CustomPainter {
+  final List<int> counts;
+  final Color color;
+  final Color axis;
+
+  _PerDayPainter({required this.counts, required this.color, required this.axis});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (counts.isEmpty) return;
+    final peak = counts.reduce(max);
+    if (peak == 0) return;
+    final slot = size.width / counts.length;
+    final barWidth = slot * 0.6;
+    canvas.drawLine(Offset(0, size.height), Offset(size.width, size.height),
+        Paint()..color = axis);
+    for (var i = 0; i < counts.length; i++) {
+      if (counts[i] == 0) continue;
+      final h = (size.height - 4) * counts[i] / peak;
+      final left = i * slot + (slot - barWidth) / 2;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(left, size.height - h, barWidth, h),
+          const Radius.circular(2),
+        ),
+        Paint()..color = color,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PerDayPainter old) =>
+      !listEquals(old.counts, counts) || old.color != color;
 }

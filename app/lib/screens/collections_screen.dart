@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/language.dart';
+import '../domain/puzzle_type.dart';
 import '../domain/rating.dart';
 import '../l10n/app_localizations.dart';
 import 'puzzle_list_screen.dart';
@@ -34,6 +35,9 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   bool _favoritesOnly = false;
   RangeValues _rankRange = const RangeValues(0, 38);
   RangeValues _ratingRange = const RangeValues(3, 5);
+  List<String> _types = const [];
+  String? _type;
+  Set<int> _withType = const {};
 
   @override
   void initState() {
@@ -52,12 +56,14 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
         .toSet();
     final solved = await widget.repo.solvedCounts(solvedIds);
     final rating = await widget.user.rating();
+    final types = await widget.repo.puzzleTypes();
     final lang = await effectivePuzzleLanguage(widget.user);
     final names = await widget.repo
         .translationsFor(lang, {for (final c in collections) c.name});
     if (!mounted) return;
     setState(() {
       _collections = collections;
+      _types = types;
       _names = names;
       _avgRanks = avgRanks;
       _solved = solved;
@@ -70,6 +76,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     final rating = _rating;
     if (rating == null) return const [];
     final candidates = _collections!.where((c) {
+      if (_type != null && !_withType.contains(c.id)) return false;
       final avg = _avgRanks[c.id];
       return avg != null &&
           (avg - rating).abs() <= 4 &&
@@ -83,7 +90,19 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
 
   bool get _filtersActive =>
       _rankRange != const RangeValues(0, 38) ||
-      _ratingRange != const RangeValues(3, 5);
+      _ratingRange != const RangeValues(3, 5) ||
+      _type != null;
+
+  Future<void> _setType(String? type) async {
+    final ids = type == null
+        ? const <int>{}
+        : await widget.repo.collectionsWithType(type);
+    if (!mounted) return;
+    setState(() {
+      _type = type;
+      _withType = ids;
+    });
+  }
 
   String _name(PuzzleCollection c) => _names[c.name] ?? c.name;
 
@@ -97,6 +116,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
         return false;
       }
       if (_favoritesOnly && !_favorites.contains(c.id)) return false;
+      if (_type != null && !_withType.contains(c.id)) return false;
       if (c.rating < _ratingRange.start || c.rating > _ratingRange.end) {
         return false;
       }
@@ -175,12 +195,33 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                   ),
                   onChanged: (v) => both(() => _ratingRange = v),
                 ),
+                if (_types.isNotEmpty) ...[
+                  Text(AppLocalizations.of(context)!.filterType,
+                      style: Theme.of(context).textTheme.titleSmall),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final t in _types)
+                        FilterChip(
+                          label: Text(puzzleTypeName(
+                              AppLocalizations.of(context)!, t)),
+                          selected: _type == t,
+                          onSelected: (on) async {
+                            await _setType(on ? t : null);
+                            setSheet(() {});
+                          },
+                        ),
+                    ],
+                  ),
+                ],
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () => both(() {
                       _rankRange = const RangeValues(0, 38);
                       _ratingRange = const RangeValues(3, 5);
+                      _type = null;
+                      _withType = const {};
                     }),
                     child: Text(AppLocalizations.of(context)!.reset),
                   ),
@@ -231,7 +272,10 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
           context,
           MaterialPageRoute(
             builder: (_) => PuzzleListScreen(
-                repo: widget.repo, user: widget.user, collection: c),
+                repo: widget.repo,
+                user: widget.user,
+                collection: c,
+                type: _type),
           ),
         );
         _load();

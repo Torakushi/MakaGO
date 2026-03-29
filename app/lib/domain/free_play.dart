@@ -47,6 +47,7 @@ class FreeGame {
 
   bool get over => passes >= 2;
   bool get canUndo => _history.isNotEmpty;
+  int get moveNumber => _history.length;
 
   // positional superko, any earlier position is illegal again
   static String _signature(Board b) {

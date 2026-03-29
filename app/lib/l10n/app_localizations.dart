@@ -236,6 +236,78 @@ abstract class AppLocalizations {
   /// **'Solved per day, last two weeks'**
   String get solvedPerDay;
 
+  /// No description provided for @filterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterType;
+
+  /// No description provided for @typeLifeAndDeath.
+  ///
+  /// In en, this message translates to:
+  /// **'Life and death'**
+  String get typeLifeAndDeath;
+
+  /// No description provided for @typeTesuji.
+  ///
+  /// In en, this message translates to:
+  /// **'Tesuji'**
+  String get typeTesuji;
+
+  /// No description provided for @typeJoseki.
+  ///
+  /// In en, this message translates to:
+  /// **'Joseki'**
+  String get typeJoseki;
+
+  /// No description provided for @typeFuseki.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuseki'**
+  String get typeFuseki;
+
+  /// No description provided for @typeBestMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Best move'**
+  String get typeBestMove;
+
+  /// No description provided for @typeEndgame.
+  ///
+  /// In en, this message translates to:
+  /// **'Endgame'**
+  String get typeEndgame;
+
+  /// No description provided for @typeElementary.
+  ///
+  /// In en, this message translates to:
+  /// **'Elementary'**
+  String get typeElementary;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @moveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {n}'**
+  String moveNumber(int n);
+
+  /// No description provided for @estimateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate: black {black} • white {white}'**
+  String estimateLine(String black, String white);
+
+  /// No description provided for @resetView.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset view'**
+  String get resetView;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

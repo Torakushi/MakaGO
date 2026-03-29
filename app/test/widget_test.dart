@@ -10,6 +10,8 @@ import 'package:makago/domain/language.dart';
 import 'package:makago/goban/goban_view.dart';
 import 'package:makago/l10n/app_localizations.dart';
 import 'package:makago/main.dart';
+import 'package:makago/goban/board.dart';
+import 'package:makago/screens/free_board_screen.dart';
 import 'package:makago/screens/puzzle_screen.dart';
 import 'package:makago/widgets/mascot.dart';
 
@@ -487,6 +489,67 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('the type filter also narrows the recommended row',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    expect(find.textContaining('Recommended for you'), findsOneWidget);
+    expect(find.text('Popular tesuji set'), findsNWidgets(2));
+
+    await tester.tap(find.byIcon(Icons.tune));
+    await settleReal(tester);
+    await tester.tap(find.text('Joseki'));
+    await settleReal(tester);
+    await tester.tapAt(const Offset(20, 20)); // close the sheet
+    await settleReal(tester);
+
+    expect(find.textContaining('Recommended for you'), findsNothing);
+    expect(find.text('Popular tesuji set'), findsNothing);
+    expect(find.textContaining("Alex's Basic Shapes"), findsOneWidget);
+  });
+
+  testWidgets('the zoomed free board still plays under the finger',
+      (tester) async {
+    await tester.runAsync(
+        () => user.setBoolSetting(UserRepository.settingTapDirect, true));
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: FreeBoardScreen(user: user),
+    ));
+    await settleReal(tester);
+    await tester.tap(find.byIcon(Icons.play_arrow));
+    await settleReal(tester);
+
+    final goban = find.byType(GobanView);
+    final before = tester.getRect(goban);
+    final centre = before.center;
+
+    final left = await tester.startGesture(centre - const Offset(24, 0));
+    final right = await tester.startGesture(centre + const Offset(24, 0));
+    for (var i = 0; i < 10; i++) {
+      await left.moveBy(const Offset(-8, 0));
+      await right.moveBy(const Offset(8, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await left.up();
+    await right.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(goban).width, greaterThan(before.width * 1.5));
+
+    // the pinch keeps its focal point, so the centre is still tengen
+    await tester.tapAt(centre);
+    await settleReal(tester);
+    final stones = tester.widget<GobanView>(goban).board.stones;
+    expect(stones, {const Point(9, 9): Stone.black});
+
+    await tester.tap(find.byIcon(Icons.zoom_out_map));
+    await settleReal(tester);
+    expect(tester.getRect(goban).width, before.width);
+    expect(find.byIcon(Icons.zoom_out_map), findsNothing);
+  });
   testWidgets('locale fr translates the ui', (tester) async {
     appLocale.value = localeFor('fr');
     await pumpApp(tester);

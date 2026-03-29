@@ -82,6 +82,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get solvedPerDay => 'Résolus par jour, deux dernières semaines';
 
   @override
+  String get filterType => 'Type';
+
+  @override
+  String get typeLifeAndDeath => 'Vie et mort';
+
+  @override
+  String get typeTesuji => 'Tesuji';
+
+  @override
+  String get typeJoseki => 'Joseki';
+
+  @override
+  String get typeFuseki => 'Fuseki';
+
+  @override
+  String get typeBestMove => 'Meilleur coup';
+
+  @override
+  String get typeEndgame => 'Fin de partie';
+
+  @override
+  String get typeElementary => 'Élémentaire';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String moveNumber(int n) {
+    return 'Coup $n';
+  }
+
+  @override
+  String estimateLine(String black, String white) {
+    return 'Estimation : noir $black • blanc $white';
+  }
+
+  @override
+  String get resetView => 'Recadrer la vue';
+
+  @override
   String get settings => 'Réglages';
 
   @override

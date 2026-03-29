@@ -21,7 +21,7 @@ void main() {
 
   test('lists the collections best rated first', () async {
     final collections = await repo.collections();
-    expect(collections.length, 4);
+    expect(collections.length, 5);
     expect(collections.first.rating,
         greaterThanOrEqualTo(collections.last.rating));
   });
@@ -81,6 +81,19 @@ void main() {
     final normal = await repo.puzzle(19357);
     expect(normal.fixedMoves, isFalse);
     expect(normal.manualOpponent, isFalse);
+  });
+
+  test('the puzzle type filter narrows collections and their puzzles',
+      () async {
+    expect(await repo.puzzleTypes(), contains('joseki'));
+
+    final withJoseki = await repo.collectionsWithType('joseki');
+    expect(withJoseki, contains(10093));
+
+    final all = await repo.puzzlesOf(10093);
+    final joseki = await repo.puzzlesOf(10093, type: 'joseki');
+    expect(joseki.map((p) => p.id), [555003]);
+    expect(all.length, greaterThan(joseki.length));
   });
 
   test('translations come back keyed by source text, misses fall out', () async {

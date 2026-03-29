@@ -12,13 +12,15 @@ class PuzzleListScreen extends StatefulWidget {
   final UserRepository user;
   final PuzzleCollection collection;
   final AttemptMode mode;
+  final String? type;
 
   const PuzzleListScreen(
       {super.key,
       required this.repo,
       required this.user,
       required this.collection,
-      this.mode = AttemptMode.browse});
+      this.mode = AttemptMode.browse,
+      this.type});
 
   @override
   State<PuzzleListScreen> createState() => _PuzzleListScreenState();
@@ -46,7 +48,7 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(_title ?? widget.collection.name)),
       body: FutureBuilder<List<PuzzleSummary>>(
-        future: widget.repo.puzzlesOf(widget.collection.id),
+        future: widget.repo.puzzlesOf(widget.collection.id, type: widget.type),
         builder: (context, snapshot) {
           final puzzles = snapshot.data;
           if (puzzles == null) {

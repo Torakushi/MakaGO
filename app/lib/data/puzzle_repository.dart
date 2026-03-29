@@ -70,15 +70,33 @@ class PuzzleRepository {
     return rows.map(PuzzleCollection.fromRow).toList();
   }
 
-  Future<List<PuzzleSummary>> puzzlesOf(int collectionId) async {
+  Future<List<PuzzleSummary>> puzzlesOf(int collectionId,
+      {String? type}) async {
     final rows = await db.query(
       'puzzles',
       columns: ['id', 'collection_id', 'name', 'rank'],
-      where: 'collection_id = ?',
-      whereArgs: [collectionId],
+      where: 'collection_id = ?${type == null ? '' : ' AND puzzle_type = ?'}',
+      whereArgs: [collectionId, ?type],
       orderBy: 'id',
     );
     return rows.map(PuzzleSummary.fromRow).toList();
+  }
+
+  // the ogs puzzle types actually present, most common first
+  Future<List<String>> puzzleTypes() async {
+    final rows = await db.rawQuery(
+      'SELECT puzzle_type AS t, COUNT(*) AS n FROM puzzles '
+      'WHERE puzzle_type IS NOT NULL GROUP BY t ORDER BY n DESC',
+    );
+    return [for (final r in rows) r['t'] as String];
+  }
+
+  Future<Set<int>> collectionsWithType(String type) async {
+    final rows = await db.rawQuery(
+      'SELECT DISTINCT collection_id FROM puzzles WHERE puzzle_type = ?',
+      [type],
+    );
+    return {for (final r in rows) r['collection_id'] as int};
   }
 
   Future<Map<int, double>> collectionAvgRanks() async {

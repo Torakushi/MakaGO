@@ -7,6 +7,7 @@ import '../data/user_repository.dart';
 import '../domain/free_play.dart';
 import '../goban/board.dart';
 import '../goban/goban_view.dart';
+import '../widgets/display_sheet.dart';
 import '../l10n/app_localizations.dart';
 
 class FreeBoardScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
   bool _tapDirect = false;
   Point<int>? _lastMove;
   final Set<Point<int>> _dead = {};
+  final _zoom = TransformationController();
 
   @override
   void initState() {
@@ -37,11 +39,18 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
+
   void _start() {
     setState(() {
       _game = FreeGame(_size);
       _lastMove = null;
       _dead.clear();
+      _zoom.value = Matrix4.identity();
     });
   }
 
@@ -93,6 +102,11 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
       appBar: AppBar(
         title: Text(l10n.freeBoard),
         actions: [
+          IconButton(
+            tooltip: l10n.display,
+            icon: const Icon(Icons.tune),
+            onPressed: () => showDisplaySheet(context, user: widget.user),
+          ),
           if (_game != null)
             IconButton(
               tooltip: l10n.newGame,
@@ -109,9 +123,8 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
 
   Widget _setup(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    final form = Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(l10n.boardSize, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
@@ -163,9 +176,20 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
             label: Text(l10n.startGame),
           ),
         ],
-      ),
     );
+    return _scrollCentered(form);
   }
+
+  // keeps the block centered on a tall screen and scrollable on a short one
+  Widget _scrollCentered(Widget child) => LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight - 24),
+            child: Center(child: child),
+          ),
+        ),
+      );
 
   Widget _board(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -175,16 +199,22 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
         ? game.score(dead: _dead, rules: _rules, komi: _komi)
         : null;
 
-    final goban = GobanView(
-      board: game.board,
-      toPlay: game.toPlay,
-      lastMove: _lastMove,
-      zoomed: false,
-      tapDirect: _tapDirect,
-      onPlay: over ? null : _play,
-      onTapStone: over ? _toggleDead : null,
-      dimmed: _dead,
-      territory: score?.territory ?? const {},
+    // pinch to zoom a corner, the board itself never moves
+    final goban = InteractiveViewer(
+      transformationController: _zoom,
+      maxScale: 4,
+      clipBehavior: Clip.hardEdge,
+      child: GobanView(
+        board: game.board,
+        toPlay: game.toPlay,
+        lastMove: _lastMove,
+        zoomed: false,
+        tapDirect: _tapDirect,
+        onPlay: over ? null : _play,
+        onTapStone: over ? _toggleDead : null,
+        dimmed: _dead,
+        territory: score?.territory ?? const {},
+      ),
     );
 
     final status = over
@@ -211,76 +241,105 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
               ),
             ],
           )
-        : Column(
-            children: [
-              Text(
-                game.toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (game.passes == 1)
-                Text(
-                  game.toPlay == Stone.black
-                      ? l10n.whitePassed
-                      : l10n.blackPassed,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              Text(
-                '⚫ ${game.blackPrisoners}   ⚪ ${game.whitePrisoners}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          );
+        : _running(context, l10n, game);
 
     final controls = Wrap(
       alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        IconButton(
-          tooltip: l10n.undoOneStone,
+        ValueListenableBuilder<Matrix4>(
+          valueListenable: _zoom,
+          builder: (context, m, _) => m.getMaxScaleOnAxis() <= 1.01
+              ? const SizedBox.shrink()
+              : OutlinedButton.icon(
+                  icon: const Icon(Icons.zoom_out_map),
+                  label: Text(l10n.resetView),
+                  onPressed: () => _zoom.value = Matrix4.identity(),
+                ),
+        ),
+        OutlinedButton.icon(
           icon: const Icon(Icons.undo),
+          label: Text(l10n.undo),
           onPressed: game.canUndo ? _undo : null,
         ),
         if (!over)
-          IconButton(
-            tooltip: l10n.pass,
+          OutlinedButton.icon(
             icon: const Icon(Icons.skip_next),
+            label: Text(l10n.pass),
             onPressed: _pass,
           ),
         if (over)
-          IconButton(
-            tooltip: l10n.newGame,
+          FilledButton.icon(
             icon: const Icon(Icons.restart_alt),
+            label: Text(l10n.newGame),
             onPressed: () => setState(() => _game = null),
           ),
       ],
     );
 
+    // one slot under the board: status now, an analysis panel later
+    final panel = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [status, const SizedBox(height: 12), controls],
+      ),
+    );
+
     return OrientationBuilder(
       builder: (context, orientation) {
         if (orientation == Orientation.portrait) {
-          return Column(
+          return _scrollCentered(Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Padding(padding: const EdgeInsets.all(12), child: goban),
-              Expanded(child: Center(child: status)),
-              controls,
+              panel,
             ],
-          );
+          ));
         }
         return Row(
           children: [
             Expanded(
                 child: Padding(padding: const EdgeInsets.all(12), child: goban)),
-            SizedBox(
-              width: 220,
-              child: Column(
-                children: [
-                  Expanded(child: Center(child: status)),
-                  controls,
-                ],
-              ),
-            ),
+            SizedBox(width: 260, child: _scrollCentered(panel)),
           ],
         );
       },
+    );
+  }
+
+  // only fully enclosed regions count, so it stays near zero at the start
+  Widget _running(BuildContext context, AppLocalizations l10n, FreeGame game) {
+    final estimate = game.score(dead: const {}, rules: _rules, komi: _komi);
+    final text = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        Text(
+          game.toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,
+          style: text.titleMedium,
+        ),
+        if (game.passes == 1)
+          Text(
+            game.toPlay == Stone.black ? l10n.whitePassed : l10n.blackPassed,
+            style: text.bodySmall,
+          ),
+        const SizedBox(height: 4),
+        Text(
+          '${l10n.moveNumber(game.moveNumber)}  ·  '
+          '⚫ ${game.blackPrisoners}  ⚪ ${game.whitePrisoners}',
+          style: text.bodySmall,
+        ),
+        Text(
+          l10n.estimateLine(_fmt(estimate.black), _fmt(estimate.white)),
+          style: text.bodySmall,
+        ),
+        Text(
+          '${_rules == FreeRules.chinese ? l10n.rulesChinese : l10n.rulesJapanese}'
+          '  ·  ${l10n.komi} $_komi',
+          style: text.bodySmall,
+        ),
+      ],
     );
   }
 

@@ -154,6 +154,35 @@ Future<Database> openFixtureDb() async {
     'root_marks': 2,
   });
 
+  // rated and popular enough to reach the recommended row, no joseki inside
+  await db.insert('collections', {
+    'id': 10500,
+    'name': 'Popular tesuji set',
+    'puzzle_count': 1,
+    'rating': 4.6,
+    'rating_count': 60,
+  });
+  await db.insert('puzzles', {
+    'id': 555004,
+    'collection_id': 10500,
+    'name': 'A tesuji',
+    'width': 9,
+    'height': 9,
+    'initial_player': 'black',
+    'description': null,
+    'initial_state': jsonEncode({'black': '', 'white': ''}),
+    'move_tree': jsonEncode({
+      'branches': [
+        {'x': 3, 'y': 2, 'correct_answer': true},
+      ],
+    }),
+    'rating': 4.0,
+    'rating_count': 5,
+    'rank': 15,
+    'puzzle_type': 'tesuji',
+    'player_move_mode': 'fixed',
+  });
+
   await db.insert('collections', {
     'id': 900000001,
     'name': '[MakaGO] Capturing Stones',

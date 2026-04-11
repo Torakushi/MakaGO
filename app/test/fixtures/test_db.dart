@@ -209,6 +209,39 @@ Future<Database> openFixtureDb() async {
     'rank': 0,
   });
 
+  // two more tutorials whose ids run the other way round from their ranks,
+  // so the learn order cannot pass by sorting on the id
+  for (final (collectionId, puzzleId, rank) in [
+    (900000005, 900005001, 9),
+    (900000009, 900009001, 3),
+  ]) {
+    await db.insert('collections', {
+      'id': collectionId,
+      'name': '[MakaGO] Lesson $collectionId',
+      'puzzle_count': 1,
+      'rating': 5.0,
+      'rating_count': 1,
+    });
+    await db.insert('puzzles', {
+      'id': puzzleId,
+      'collection_id': collectionId,
+      'name': 'Lesson $puzzleId',
+      'width': 9,
+      'height': 9,
+      'initial_player': 'black',
+      'description': null,
+      'initial_state': jsonEncode({'black': 'cbbccd', 'white': 'cc'}),
+      'move_tree': jsonEncode({
+        'branches': [
+          {'x': 3, 'y': 2, 'correct_answer': true},
+        ],
+      }),
+      'rating': 5.0,
+      'rating_count': 1,
+      'rank': rank,
+    });
+  }
+
   // same schema as ogs-seed store.rs, keyed by hash of the cleaned text
   await db.execute('''
     CREATE TABLE translations (

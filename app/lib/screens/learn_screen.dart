@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
+import '../domain/language.dart';
 import '../l10n/app_localizations.dart';
 import 'puzzle_list_screen.dart';
 
@@ -26,6 +27,7 @@ class _TutorialEntry {
 
 class _LearnScreenState extends State<LearnScreen> {
   List<_TutorialEntry>? _entries;
+  Map<String, String> _names = const {};
 
   @override
   void initState() {
@@ -44,11 +46,17 @@ class _LearnScreenState extends State<LearnScreen> {
           .length;
       entries.add(_TutorialEntry(c, solved, puzzles.length));
     }
-    if (mounted) setState(() => _entries = entries);
+    final lang = await effectivePuzzleLanguage(widget.user);
+    final names = await widget.repo
+        .translationsFor(lang, {for (final e in entries) e.collection.title});
+    if (!mounted) return;
+    setState(() {
+      _entries = entries;
+      _names = names;
+    });
   }
 
-  String _title(String name) =>
-      name.replaceFirst(RegExp(r'^\[MakaGO\]\s*'), '');
+  String _title(PuzzleCollection c) => _names[c.title] ?? c.title;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +73,7 @@ class _LearnScreenState extends State<LearnScreen> {
                 return ListTile(
                   leading: CircleAvatar(child: Text('${i + 1}')),
                   title: Text(
-                    _title(entry.collection.name),
+                    _title(entry.collection),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

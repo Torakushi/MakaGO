@@ -30,8 +30,9 @@ void main() {
     final collections = await repo.collections();
     expect(collections.any((c) => c.id >= tutorialCollectionsStart), isFalse);
 
+    // easiest first, whatever the ids say
     final tutorials = await repo.tutorialCollections();
-    expect(tutorials.map((c) => c.id), [900000001]);
+    expect(tutorials.map((c) => c.id), [900000001, 900000009, 900000005]);
     expect(tutorials.first.name, contains('Capturing Stones'));
   });
 

@@ -28,29 +28,38 @@ class PuzzleListScreen extends StatefulWidget {
 
 class _PuzzleListScreenState extends State<PuzzleListScreen> {
   String? _title;
+  Map<String, String> _names = const {};
+  List<PuzzleSummary>? _puzzles;
 
   @override
   void initState() {
     super.initState();
-    _loadTitle();
+    _load();
   }
 
-  Future<void> _loadTitle() async {
+  Future<void> _load() async {
+    final puzzles =
+        await widget.repo.puzzlesOf(widget.collection.id, type: widget.type);
     final lang = await effectivePuzzleLanguage(widget.user);
-    final tr =
-        await widget.repo.translationsFor(lang, {widget.collection.name});
+    final tr = await widget.repo.translationsFor(lang, {
+      widget.collection.title,
+      for (final p in puzzles) p.name,
+    });
     if (!mounted) return;
-    setState(() => _title = tr[widget.collection.name]);
+    setState(() {
+      _puzzles = puzzles;
+      _title = tr[widget.collection.title];
+      _names = tr;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_title ?? widget.collection.name)),
-      body: FutureBuilder<List<PuzzleSummary>>(
-        future: widget.repo.puzzlesOf(widget.collection.id, type: widget.type),
-        builder: (context, snapshot) {
-          final puzzles = snapshot.data;
+      appBar: AppBar(title: Text(_title ?? widget.collection.title)),
+      body: Builder(
+        builder: (context) {
+          final puzzles = _puzzles;
           if (puzzles == null) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -59,7 +68,7 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
             itemBuilder: (context, i) {
               final p = puzzles[i];
               return ListTile(
-                title: Text(p.name),
+                title: Text(_names[p.name] ?? p.name),
                 trailing: p.rank == null ? null : Text(rankLabel(p.rank!)),
                 onTap: () => Navigator.push(
                   context,

@@ -30,6 +30,10 @@ class PuzzleCollection {
         rating: (row['rating'] as num).toDouble(),
         ratingCount: row['rating_count'] as int,
       );
+
+  // the prefix marks our own collections, it is not part of the title
+  String get title =>
+      name.replaceFirst(RegExp(r'^\[MakaGO\]\s*'), '');
 }
 
 class PuzzleSummary {

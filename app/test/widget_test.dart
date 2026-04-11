@@ -132,7 +132,8 @@ void main() {
     await settleReal(tester);
 
     expect(find.text('Capturing Stones'), findsOneWidget);
-    expect(find.text('0/1 solved'), findsOneWidget);
+    // one badge per tutorial collection in the fixture
+    expect(find.text('0/1 solved'), findsNWidgets(3));
 
     await tester.tap(find.text('Capturing Stones'));
     await settleReal(tester);

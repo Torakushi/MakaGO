@@ -113,6 +113,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     final countsForRating = await widget.user.countsForRating(summary.id);
     final lang = await effectivePuzzleLanguage(widget.user);
     final translations = await widget.repo.translationsFor(lang, {
+      puzzle.name,
       if (puzzle.description != null) puzzle.description!,
       ...puzzle.root.allTexts(),
     });
@@ -258,6 +259,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     if (puzzle == null) return;
     final lang = await effectivePuzzleLanguage(widget.user);
     final translations = await widget.repo.translationsFor(lang, {
+      puzzle.name,
       if (puzzle.description != null) puzzle.description!,
       ...puzzle.root.allTexts(),
     });

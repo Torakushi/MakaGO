@@ -60,12 +60,13 @@ class PuzzleRepository {
     return rows.map(PuzzleCollection.fromRow).toList();
   }
 
+  // easiest first: the id only says when a collection was written
   Future<List<PuzzleCollection>> tutorialCollections() async {
-    final rows = await db.query(
-      'collections',
-      where: 'id >= ?',
-      whereArgs: [tutorialCollectionsStart],
-      orderBy: 'id',
+    final rows = await db.rawQuery(
+      'SELECT c.* FROM collections c WHERE c.id >= ? '
+      'ORDER BY (SELECT AVG(rank) FROM puzzles p WHERE p.collection_id = c.id),'
+      ' c.id',
+      [tutorialCollectionsStart],
     );
     return rows.map(PuzzleCollection.fromRow).toList();
   }

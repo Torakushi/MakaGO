@@ -93,6 +93,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final puzzle = await widget.repo.puzzle(_puzzleId);
     final lang = await effectivePuzzleLanguage(widget.user);
     final translations = await widget.repo.translationsFor(lang, {
+      puzzle.name,
       if (puzzle.description != null) puzzle.description!,
       ...puzzle.root.allTexts(),
     });
@@ -121,6 +122,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     if (puzzle == null) return;
     final lang = await effectivePuzzleLanguage(widget.user);
     final translations = await widget.repo.translationsFor(lang, {
+      puzzle.name,
       if (puzzle.description != null) puzzle.description!,
       ...puzzle.root.allTexts(),
     });
@@ -326,9 +328,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(puzzle.rank == null
-            ? puzzle.name
-            : '${puzzle.name} • ${rankLabel(puzzle.rank!)}'),
+        title: Builder(builder: (context) {
+          final name = _translations[puzzle.name] ?? puzzle.name;
+          return Text(puzzle.rank == null
+              ? name
+              : '$name • ${rankLabel(puzzle.rank!)}');
+        }),
         actions: [
           IconButton(
             tooltip: l10n.display,

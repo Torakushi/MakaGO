@@ -5,9 +5,8 @@ use regex::Regex;
 
 // go terms are masculine in french
 const MASC: [&str; 21] = [
-    "ko", "tesuji", "miai", "aji", "joseki", "hane", "seki", "sabaki", "kiri",
-    "nakade", "atari", "moyo", "dame", "shimari", "keima", "geta", "fuseki",
-    "tenuki", "kikashi", "semeai", "yose",
+    "ko", "tesuji", "miai", "aji", "joseki", "hane", "seki", "sabaki", "kiri", "nakade", "atari",
+    "moyo", "dame", "shimari", "keima", "geta", "fuseki", "tenuki", "kikashi", "semeai", "yose",
 ];
 const ADJ: [(&str, &str); 6] = [
     ("belle", "beau"),
@@ -19,6 +18,7 @@ const ADJ: [(&str, &str); 6] = [
 ];
 
 // how I write go in french. Any model, any run
+#[rustfmt::skip]
 static GLOSSARY: &[(&str, &str)] = &[
         // headers: one label per field, colour letters are notation.
         // BLACK/WHITE only on a label, never alone in a sentence
@@ -128,6 +128,7 @@ static GLOSSARY: &[(&str, &str)] = &[
 
 // slips of translategemma:27b, not rules
 // Other model, other slips: delete this list
+#[rustfmt::skip]
 static MODEL_SLIPS: &[(&str, &str)] = &[
     (r"\b(?:RANGEMENT|RANQUE)(?:\s+D[EU])?\s+(NOIR|BLANC)\b", "RANG ${1}"),
     (r"\bl['’]œil illusoire\b", "le faux œil"),
@@ -228,6 +229,7 @@ pub fn apply(rules: &[(Regex, String)], source: &str, text: &str) -> String {
 
 // "Black to live" is a task, "Noir vit" reads as the answer. The source
 // decides
+#[rustfmt::skip]
 const TASKS: &[(&str, &str, &str)] = &[
     ("live", "vit", "vivre"),
     ("kill", "tue", "tuer"),
@@ -330,6 +332,7 @@ fn tsuke_words(part: &str) -> String {
 }
 
 // the source names the thing, so the french word is not a guess
+#[rustfmt::skip]
 const FROM_SOURCE: &[(&str, &[(&str, &str)])] = &[
     ("Making Life", &[(
         r"Section (\d+) - (?:Créer la vie|Création de vie|Création de la vie|Créer une vie|Créer de la vie|Se faire la vie|Créer une forme vivante|Créer un territoire vivant|Créer un groupe vivant|Se créer une base|Créer une base|Faire la vie|Se faire vivre|Faire vivre un groupe|Faire vivre des groupes)",
@@ -420,7 +423,10 @@ const OURS: &str = "plateau|tsuke|shimari|filet|cavalier|joint";
 
 static ELISION: LazyLock<Vec<(Regex, String)>> = LazyLock::new(|| {
     [
-        (format!(r"\b([Ll])['’](\s*«\s*)?({OURS})\b"), "${1}e ${2}${3}"),
+        (
+            format!(r"\b([Ll])['’](\s*«\s*)?({OURS})\b"),
+            "${1}e ${2}${3}",
+        ),
         (format!(r"\bd['’]({OURS})\b"), "de ${1}"),
         (format!(r"\bà le ({OURS})\b"), "au ${1}"),
         (format!(r"\bde le ({OURS})\b"), "du ${1}"),
@@ -442,14 +448,15 @@ fn elision(text: &str) -> String {
 static UN_NET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bun net\b(.?)").unwrap());
 
 fn un_net(text: &str) -> String {
-    UN_NET.replace_all(text, |caps: &regex::Captures| {
-        if &caps[1] == "." {
-            caps[0].to_string()
-        } else {
-            format!("un filet{}", &caps[1])
-        }
-    })
-    .into_owned()
+    UN_NET
+        .replace_all(text, |caps: &regex::Captures| {
+            if &caps[1] == "." {
+                caps[0].to_string()
+            } else {
+                format!("un filet{}", &caps[1])
+            }
+        })
+        .into_owned()
 }
 
 // the model flips W and B in result codes, take the letters from the source
@@ -497,7 +504,9 @@ fn credit_letters(source: &str, text: &str) -> String {
         let wrong = if letter == "w" { "b" } else { "w" };
         let pattern = format!(r"{}\s*\({wrong}\)", regex::escape(name));
         let re = Regex::new(&pattern).unwrap();
-        fixed = re.replace_all(&fixed, format!("{name} ({letter})")).into_owned();
+        fixed = re
+            .replace_all(&fixed, format!("{name} ({letter})"))
+            .into_owned();
     }
     fixed
 }
@@ -527,10 +536,15 @@ static FRENCH_WORDS: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 static COLOUR_WORDS: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
-    [("Black", "Noir"), ("White", "Blanc"), ("black", "noir"), ("white", "blanc")]
-        .into_iter()
-        .map(|(from, to)| (Regex::new(&format!(r"\b{from}\b")).unwrap(), to))
-        .collect()
+    [
+        ("Black", "Noir"),
+        ("White", "Blanc"),
+        ("black", "noir"),
+        ("white", "blanc"),
+    ]
+    .into_iter()
+    .map(|(from, to)| (Regex::new(&format!(r"\b{from}\b")).unwrap(), to))
+    .collect()
 });
 
 fn colours(text: &str) -> String {
@@ -618,7 +632,10 @@ mod tests {
         assert_eq!(apply("espace oculaire"), "espace des yeux");
         assert_eq!(apply("de l'enclosure"), "du shimari");
         assert_eq!(apply("une enceinte"), "un shimari");
-        assert_eq!(apply("bent four dans le coin"), "quatre courbé dans le coin");
+        assert_eq!(
+            apply("bent four dans le coin"),
+            "quatre courbé dans le coin"
+        );
         assert_eq!(apply("jonction en bambou"), "joint de bambou");
     }
 
@@ -634,8 +651,10 @@ mod tests {
     #[test]
     fn recurring_headers_get_one_rendering() {
         assert_eq!(
-            apply_with("Section 1 - Making Life. 117 problems.",
-                       "Section 1 - Création de vie. 117 problèmes."),
+            apply_with(
+                "Section 1 - Making Life. 117 problems.",
+                "Section 1 - Création de vie. 117 problèmes."
+            ),
             "Section 1 - Faire vivre. 117 problèmes."
         );
         assert_eq!(
@@ -643,30 +662,47 @@ mod tests {
             "Section 1 - Faire vivre."
         );
         assert_eq!(apply_with("Failure 4. Ko", "Problème 4. Ko"), "Échec 4. Ko");
-        assert_eq!(apply_with("Section 3 - Killing Eyes", "Section 3 - Les yeux qui tuent"),
-                   "Section 3 - Tuer les yeux");
+        assert_eq!(
+            apply_with("Section 3 - Killing Eyes", "Section 3 - Les yeux qui tuent"),
+            "Section 3 - Tuer les yeux"
+        );
         // no marker in the source, nothing moves
-        assert_eq!(apply_with("Problem 4. Ko", "Problème 4. Ko"), "Problème 4. Ko");
+        assert_eq!(
+            apply_with("Problem 4. Ko", "Problème 4. Ko"),
+            "Problème 4. Ko"
+        );
     }
 
     #[test]
     fn russian_colour_letters_come_back_in_french() {
         assert_eq!(
-            apply_with("Ход Ч.1 — критический пункт", "Le coup C.1 est le point critique"),
+            apply_with(
+                "Ход Ч.1 — критический пункт",
+                "Le coup C.1 est le point critique"
+            ),
             "Le coup Noir 1 est le point critique"
         );
         assert_eq!(
-            apply_with("Ч.1 предотвращает атаку Б.А", "C.1 empêche l'attaque en B.A"),
+            apply_with(
+                "Ч.1 предотвращает атаку Б.А",
+                "C.1 empêche l'attaque en B.A"
+            ),
             "Noir 1 empêche l'attaque en Blanc A"
         );
         // no marker in the source: B2 stays a coordinate
-        assert_eq!(apply_with("Black plays B2", "Noir joue en B2"), "Noir joue en B2");
+        assert_eq!(
+            apply_with("Black plays B2", "Noir joue en B2"),
+            "Noir joue en B2"
+        );
     }
 
     #[test]
     fn marked_stones_are_not_triangle_shaped() {
         assert_eq!(
-            apply_with("the two triangled White stones", "les deux pierres blanches triangulaires"),
+            apply_with(
+                "the two triangled White stones",
+                "les deux pierres blanches triangulaires"
+            ),
             "les deux pierres blanches marquées d'un triangle"
         );
         assert_eq!(
@@ -674,42 +710,69 @@ mod tests {
             "La position marquée d'un triangle"
         );
         assert_eq!(
-            apply_with("after the square liberties are filled", "après que les libertés carrées"),
+            apply_with(
+                "after the square liberties are filled",
+                "après que les libertés carrées"
+            ),
             "après que les libertés marquées d'un carré"
         );
         assert_eq!(
-            apply_with("the triangle marked stone", "la pierre triangulaire marquée"),
+            apply_with(
+                "the triangle marked stone",
+                "la pierre triangulaire marquée"
+            ),
             "la pierre marquée d'un triangle"
         );
         assert_eq!(
-            apply_with("an empty triangle is bad shape", "un triangle vide est une mauvaise forme"),
+            apply_with(
+                "an empty triangle is bad shape",
+                "un triangle vide est une mauvaise forme"
+            ),
             "un triangle vide est une mauvaise forme"
         );
         assert_eq!(
-            apply_with("White's square-shaped group looks alive", "le groupe carré de Blanc semble vivant"),
+            apply_with(
+                "White's square-shaped group looks alive",
+                "le groupe carré de Blanc semble vivant"
+            ),
             "le groupe carré de Blanc semble vivant"
         );
     }
 
     #[test]
     fn a_played_game_is_une_partie() {
-        assert_eq!(apply_with("vs AlphaGo Master, game 11", "contre AlphaGo Master, jeu 11"),
-                   "contre AlphaGo Master, partie 11");
-        assert_eq!(apply_with("This is the end of the game.", "Ceci est la fin du jeu."),
-                   "Ceci est la fin de la partie.");
+        assert_eq!(
+            apply_with(
+                "vs AlphaGo Master, game 11",
+                "contre AlphaGo Master, jeu 11"
+            ),
+            "contre AlphaGo Master, partie 11"
+        );
+        assert_eq!(
+            apply_with("This is the end of the game.", "Ceci est la fin du jeu."),
+            "Ceci est la fin de la partie."
+        );
         // "jeu" without a game in the source is left alone
-        assert_eq!(apply_with("White's play is solid", "Le jeu de Blanc est solide"),
-                   "Le jeu de Blanc est solide");
+        assert_eq!(
+            apply_with("White's play is solid", "Le jeu de Blanc est solide"),
+            "Le jeu de Blanc est solide"
+        );
     }
 
     #[test]
     fn a_nakade_is_counted_in_points() {
         assert_eq!(
-            apply_with("４目ナカデになり２眼作れません", "Cela crée un nakade de 4 yeux."),
+            apply_with(
+                "４目ナカデになり２眼作れません",
+                "Cela crée un nakade de 4 yeux."
+            ),
             "Cela crée un nakade de 4 points."
         );
         assert_eq!(
-            apply_with("３目中手で２眼作れません", "Impossible avec un nakade à 3 cases."),
+            apply_with(
+                "３目中手で２眼作れません",
+                "Impossible avec un nakade à 3 cases."
+            ),
             "Impossible avec un nakade de 3 points."
         );
         // an english source talking points is already right
@@ -718,11 +781,17 @@ mod tests {
             "un nakade de trois points"
         );
         assert_eq!(
-            apply_with("隅のマガリ四目になり黒死", "Échec avec magari quatre yeux dans le coin"),
+            apply_with(
+                "隅のマガリ四目になり黒死",
+                "Échec avec magari quatre yeux dans le coin"
+            ),
             "Échec avec quatre courbé dans le coin"
         );
         assert_eq!(
-            apply_with("隅のマガリ四目で白死", "un magari de quatre points dans le coin"),
+            apply_with(
+                "隅のマガリ四目で白死",
+                "un magari de quatre points dans le coin"
+            ),
             "un quatre courbé dans le coin"
         );
     }
@@ -733,9 +802,14 @@ mod tests {
         assert_eq!(apply("un coup sur l'échiquier"), "un coup sur le plateau");
         assert_eq!(apply("le bord de l’échiquier"), "le bord du plateau");
         assert_eq!(apply("en partant de l'enclos"), "en partant du shimari");
-        assert_eq!(apply_with("attachment", "Réponds à l’attachement"), "Réponds au tsuke");
-        assert_eq!(apply_with("attachment", "une dette sur l'« attachement »"),
-                   "une dette sur le « tsuke »");
+        assert_eq!(
+            apply_with("attachment", "Réponds à l’attachement"),
+            "Réponds au tsuke"
+        );
+        assert_eq!(
+            apply_with("attachment", "une dette sur l'« attachement »"),
+            "une dette sur le « tsuke »"
+        );
         // a word the rules did not put there keeps its elision
         assert_eq!(apply("l'échelle de Noir"), "l'échelle de Noir");
         assert_eq!(apply("l'aji reste"), "l'aji reste");
@@ -745,7 +819,10 @@ mod tests {
     fn net_keeps_the_english_sentence_endings() {
         assert_eq!(apply("faire un net ici"), "faire un filet ici");
         assert_eq!(apply("catch in un net."), "catch in un net.");
-        assert_eq!(apply("la toile capture les pierres"), "le filet capture les pierres");
+        assert_eq!(
+            apply("la toile capture les pierres"),
+            "le filet capture les pierres"
+        );
     }
 
     #[test]
@@ -771,7 +848,10 @@ mod tests {
             "ÉVALUATION : W+2.5"
         );
         assert_eq!(
-            apply_with("RESULT: W+R\nEVAL: B+1.5", "RÉSULTAT : B+R\nÉVALUATION : B+1.5"),
+            apply_with(
+                "RESULT: W+R\nEVAL: B+1.5",
+                "RÉSULTAT : B+R\nÉVALUATION : B+1.5"
+            ),
             "RÉSULTAT : W+R\nÉVALUATION : B+1.5"
         );
         assert_eq!(
@@ -782,19 +862,41 @@ mod tests {
 
     #[test]
     fn a_task_stays_a_task() {
-        assert_eq!(apply_with("Black to live.", "Noir vit."), "Noir doit vivre.");
-        assert_eq!(apply_with("#Black to live unconditionally.", "Noir vit inconditionnellement."),
-                   "Noir doit vivre inconditionnellement.");
-        assert_eq!(apply_with("White to kill.", "Le blanc tue."), "Le blanc doit tuer.");
-        assert_eq!(apply_with("Black first to connect", "Noir connecte en premier"),
-                   "Noir doit connecter en premier");
+        assert_eq!(
+            apply_with("Black to live.", "Noir vit."),
+            "Noir doit vivre."
+        );
+        assert_eq!(
+            apply_with(
+                "#Black to live unconditionally.",
+                "Noir vit inconditionnellement."
+            ),
+            "Noir doit vivre inconditionnellement."
+        );
+        assert_eq!(
+            apply_with("White to kill.", "Le blanc tue."),
+            "Le blanc doit tuer."
+        );
+        assert_eq!(
+            apply_with("Black first to connect", "Noir connecte en premier"),
+            "Noir doit connecter en premier"
+        );
         // a source that states a result keeps its result
-        assert_eq!(apply_with("Black lives after A.", "Noir vit après A."), "Noir vit après A.");
+        assert_eq!(
+            apply_with("Black lives after A.", "Noir vit après A."),
+            "Noir vit après A."
+        );
         // and a sentence about another subject is untouched
-        assert_eq!(apply_with("Black to live.", "Le groupe vit."), "Le groupe vit.");
+        assert_eq!(
+            apply_with("Black to live.", "Le groupe vit."),
+            "Le groupe vit."
+        );
         // mid sentence it is a subordinate clause, not the task
         assert_eq!(
-            apply_with("Black to play at B.", "Si Noir joue à B, Blanc se connecte en A."),
+            apply_with(
+                "Black to play at B.",
+                "Si Noir joue à B, Blanc se connecte en A."
+            ),
             "Si Noir joue à B, Blanc se connecte en A."
         );
     }
@@ -806,29 +908,56 @@ mod tests {
             apply_with(src, "L'attachement de Blanc en 2 devient le point vital."),
             "Le tsuke de Blanc en 2 devient le point vital."
         );
-        assert_eq!(apply_with(src, "un attachement au ventre"), "un tsuke au ventre");
+        assert_eq!(
+            apply_with(src, "un attachement au ventre"),
+            "un tsuke au ventre"
+        );
         assert_eq!(apply_with(src, "l'attache de Blanc"), "le tsuke de Blanc");
         assert_eq!(apply_with(src, "Noir attache en 2"), "Noir joue tsuke en 2");
-        assert_eq!(apply_with(src, "tu pourrais vouloir attacher en 3"),
-                   "tu pourrais vouloir jouer tsuke en 3");
-        assert_eq!(apply_with(src, "en s'attachant en Noir 2"), "en jouant tsuke en Noir 2");
-        assert_eq!(apply_with(src, "celles qui s'attachent aux pierres"),
-                   "celles qui jouent tsuke aux pierres");
+        assert_eq!(
+            apply_with(src, "tu pourrais vouloir attacher en 3"),
+            "tu pourrais vouloir jouer tsuke en 3"
+        );
+        assert_eq!(
+            apply_with(src, "en s'attachant en Noir 2"),
+            "en jouant tsuke en Noir 2"
+        );
+        assert_eq!(
+            apply_with(src, "celles qui s'attachent aux pierres"),
+            "celles qui jouent tsuke aux pierres"
+        );
         // starting a sentence, the noun keeps its capital
-        assert_eq!(apply_with(src, "Attachement.\n\nBlanc joue en 1"),
-                   "Tsuke.\n\nBlanc joue en 1");
+        assert_eq!(
+            apply_with(src, "Attachement.\n\nBlanc joue en 1"),
+            "Tsuke.\n\nBlanc joue en 1"
+        );
         // the elision is not "à le"
-        assert_eq!(apply_with(src, "en réponse à l'attachement"), "en réponse au tsuke");
-        assert_eq!(apply_with(src, "la dette de l'attachement"), "la dette du tsuke");
-        assert_eq!(apply_with(src, "les attachements sont mauvais"), "les tsuke sont mauvais");
+        assert_eq!(
+            apply_with(src, "en réponse à l'attachement"),
+            "en réponse au tsuke"
+        );
+        assert_eq!(
+            apply_with(src, "la dette de l'attachement"),
+            "la dette du tsuke"
+        );
+        assert_eq!(
+            apply_with(src, "les attachements sont mauvais"),
+            "les tsuke sont mauvais"
+        );
         // a source that does not name the move is left alone
         assert_eq!(
-            apply_with("Black connects at 1.", "Noir attache une corde à la fenêtre"),
+            apply_with(
+                "Black connects at 1.",
+                "Noir attache une corde à la fenêtre"
+            ),
             "Noir attache une corde à la fenêtre"
         );
         // and a url keeps its words
         assert_eq!(
-            apply_with(src, "Voir https://gomagic.org/lessons/attachement-1 pour la suite"),
+            apply_with(
+                src,
+                "Voir https://gomagic.org/lessons/attachement-1 pour la suite"
+            ),
             "Voir https://gomagic.org/lessons/attachement-1 pour la suite"
         );
     }
@@ -836,7 +965,10 @@ mod tests {
     #[test]
     fn credit_letters_follow_the_source() {
         assert_eq!(
-            apply_with("Takagawa (w) vs. Shimamura (b)", "Takagawa (b) contre Shimamura (w)"),
+            apply_with(
+                "Takagawa (w) vs. Shimamura (b)",
+                "Takagawa (b) contre Shimamura (w)"
+            ),
             "Takagawa (w) contre Shimamura (b)"
         );
         // already right, untouched
@@ -848,7 +980,10 @@ mod tests {
 
     #[test]
     fn korean_labels_come_from_the_dictionary() {
-        assert_eq!(apply_with("흑선백사", "Heixianbaisha"), "Noir joue, Blanc meurt.");
+        assert_eq!(
+            apply_with("흑선백사", "Heixianbaisha"),
+            "Noir joue, Blanc meurt."
+        );
         assert_eq!(apply_with("백선패", "Blanc perd."), "Blanc joue, ko.");
     }
 
@@ -871,7 +1006,10 @@ mod tests {
             "Après que Noir a joué, Blanc 5 attaque."
         );
         assert_eq!(
-            apply_with("", "Voir le lien https://a.com/black-to-play pour la suite."),
+            apply_with(
+                "",
+                "Voir le lien https://a.com/black-to-play pour la suite."
+            ),
             "Voir le lien https://a.com/black-to-play pour la suite."
         );
         assert_eq!(

@@ -15,8 +15,8 @@ pub fn run(conn: &Connection, lang: Lang) -> Result<(), Box<dyn std::error::Erro
 
     let mut rows: Vec<(i64, String, String)> = Vec::new();
     {
-        let mut stmt = conn
-            .prepare("SELECT rowid, hash, translation FROM translations WHERE lang = ?1")?;
+        let mut stmt =
+            conn.prepare("SELECT rowid, hash, translation FROM translations WHERE lang = ?1")?;
         let mut found = stmt.query([lang.code()])?;
         while let Some(row) = found.next()? {
             rows.push((row.get(0)?, row.get(1)?, row.get(2)?));
@@ -26,8 +26,12 @@ pub fn run(conn: &Connection, lang: Lang) -> Result<(), Box<dyn std::error::Erro
     // the reason names match drops-<lang>.log
     type Check = fn(Lang, &str, &str) -> bool;
     const CHECKS: [(&str, Check); 6] = [
-        ("wrong language", |lang, _, answer| guard::wrong_language(lang, answer)),
-        ("wrong register", |lang, _, answer| guard::wrong_register(lang, answer)),
+        ("wrong language", |lang, _, answer| {
+            guard::wrong_language(lang, answer)
+        }),
+        ("wrong register", |lang, _, answer| {
+            guard::wrong_register(lang, answer)
+        }),
         ("lost url or coordinate", |_, source, answer| {
             guard::lost_invariants(source, answer)
         }),
@@ -39,8 +43,10 @@ pub fn run(conn: &Connection, lang: Lang) -> Result<(), Box<dyn std::error::Erro
     ];
 
     let mut orphans: Vec<(i64, &str)> = Vec::new();
-    let mut found: Vec<(&str, Vec<(i64, &str)>)> =
-        CHECKS.iter().map(|(reason, _)| (*reason, Vec::new())).collect();
+    let mut found: Vec<(&str, Vec<(i64, &str)>)> = CHECKS
+        .iter()
+        .map(|(reason, _)| (*reason, Vec::new()))
+        .collect();
     // harmless, the app shows the same text either way. Counted apart
     let mut identical = 0usize;
 

@@ -2,9 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::models::{
-    ENGLISH, FR_NOT_A_VERB, FR_POLITE, GO_TERMS, Lang, Markers,
-};
+use super::models::{ENGLISH, FR_NOT_A_VERB, FR_POLITE, GO_TERMS, Lang, Markers};
 
 // emoji, scores or a bare go term, nothing to send
 pub fn nothing_to_translate(text: &str) -> bool {
@@ -59,6 +57,7 @@ fn shared_words(one: &[String], other: &[String]) -> usize {
 
 // a term the source names must survive. Without this the nakade and the
 // magari came back flattened
+#[rustfmt::skip]
 static TERMS: LazyLock<Vec<(Regex, &'static [&'static str])>> = LazyLock::new(|| {
     [
         (r"[0-9０-９一二三四五六]目(中手|ナカデ)", &["nakade"] as &[&str]),
@@ -139,9 +138,9 @@ pub fn wrong_register(lang: Lang, text: &str) -> bool {
     }
     let padded = padded_words(text);
     FR_POLITE.iter().any(|w| padded.contains(w))
-        || padded.split_whitespace().any(|w| {
-            w.ends_with("ez") && w.chars().count() > 3 && !FR_NOT_A_VERB.contains(&w)
-        })
+        || padded
+            .split_whitespace()
+            .any(|w| w.ends_with("ez") && w.chars().count() > 3 && !FR_NOT_A_VERB.contains(&w))
 }
 
 pub fn in_target_language(lang: Lang, text: &str) -> bool {
@@ -149,8 +148,7 @@ pub fn in_target_language(lang: Lang, text: &str) -> bool {
         Markers::Kana => text.chars().any(is_cjk),
         Markers::Words { words, letters } => {
             let padded = padded_words(text);
-            padded.chars().any(|c| letters.contains(c))
-                || words.iter().any(|w| padded.contains(w))
+            padded.chars().any(|c| letters.contains(c)) || words.iter().any(|w| padded.contains(w))
         }
     }
 }
@@ -272,12 +270,31 @@ mod tests {
 
     #[test]
     fn texts_with_nothing_to_translate_are_spotted() {
-        for text in ["😁", "A", "F", "10", "B+5", ":)", "o_o", "⋯⋯", "???",
-                     "Ko", "ko", "Atari!", "sente / gote"] {
+        for text in [
+            "😁",
+            "A",
+            "F",
+            "10",
+            "B+5",
+            ":)",
+            "o_o",
+            "⋯⋯",
+            "???",
+            "Ko",
+            "ko",
+            "Atari!",
+            "sente / gote",
+        ] {
             assert!(nothing_to_translate(text), "should be skipped: {text}");
         }
-        for text in ["Good try", "Ko threat", "SUS", "백선패", "10 points",
-                     "Capture the stone"] {
+        for text in [
+            "Good try",
+            "Ko threat",
+            "SUS",
+            "백선패",
+            "10 points",
+            "Capture the stone",
+        ] {
             assert!(!nothing_to_translate(text), "should be sent: {text}");
         }
     }
@@ -301,7 +318,11 @@ mod tests {
             other,
             "Joue tenuki, les pierres sont sûres."
         ));
-        assert!(!echoes_the_example(Lang::Fr, other, "Noir doit vivre dans le coin."));
+        assert!(!echoes_the_example(
+            Lang::Fr,
+            other,
+            "Noir doit vivre dans le coin."
+        ));
         // a long text sharing "la pierre noire" with the example is not a copy
         assert!(!echoes_the_example(
             Lang::Fr,
@@ -324,16 +345,36 @@ mod tests {
 
     #[test]
     fn a_named_term_must_survive() {
-        assert!(lost_term(Lang::Fr, "３目ナカデで２眼作れません",
-                          "Avec ce coup au centre, impossible de faire deux yeux."));
-        assert!(!lost_term(Lang::Fr, "３目ナカデで２眼作れません",
-                           "Avec un nakade de 3 points, impossible de faire deux yeux."));
-        assert!(lost_term(Lang::En, "隅のマガリ四目になり黒死",
-                          "It becomes a four-space bend and Black dies."));
-        assert!(!lost_term(Lang::En, "隅のマガリ四目になり黒死",
-                           "It becomes bent four in the corner and Black dies."));
-        assert!(lost_term(Lang::En, "这样就叫征子！", "This is called a ko!"));
-        assert!(!lost_term(Lang::En, "这样就叫征子！", "This is called a ladder!"));
+        assert!(lost_term(
+            Lang::Fr,
+            "３目ナカデで２眼作れません",
+            "Avec ce coup au centre, impossible de faire deux yeux."
+        ));
+        assert!(!lost_term(
+            Lang::Fr,
+            "３目ナカデで２眼作れません",
+            "Avec un nakade de 3 points, impossible de faire deux yeux."
+        ));
+        assert!(lost_term(
+            Lang::En,
+            "隅のマガリ四目になり黒死",
+            "It becomes a four-space bend and Black dies."
+        ));
+        assert!(!lost_term(
+            Lang::En,
+            "隅のマガリ四目になり黒死",
+            "It becomes bent four in the corner and Black dies."
+        ));
+        assert!(lost_term(
+            Lang::En,
+            "这样就叫征子！",
+            "This is called a ko!"
+        ));
+        assert!(!lost_term(
+            Lang::En,
+            "这样就叫征子！",
+            "This is called a ladder!"
+        ));
         // a source without those terms never triggers
         assert!(!lost_term(Lang::Fr, "Black to live.", "Noir doit vivre."));
         // the japanese run keeps its own words
@@ -361,7 +402,10 @@ mod tests {
     fn a_text_without_invariants_is_never_refused() {
         assert!(!lost_invariants("Black to live.", "Noir doit vivre."));
         // 9p and 2011 are not coordinates, T is the last legal column
-        assert!(!lost_invariants("Hane Yasumasa 9p, 2011", "Hane Yasumasa 9p"));
+        assert!(!lost_invariants(
+            "Hane Yasumasa 9p, 2011",
+            "Hane Yasumasa 9p"
+        ));
         assert!(!lost_invariants("Play at U5", "Jouez en U5"));
     }
 
@@ -378,7 +422,10 @@ mod tests {
     #[test]
     fn english_is_the_target_of_the_en_run() {
         assert!(!wrong_language(Lang::En, "Kill the group!"));
-        assert!(!wrong_language(Lang::En, "White is dead. The group will die."));
+        assert!(!wrong_language(
+            Lang::En,
+            "White is dead. The group will die."
+        ));
         assert!(wrong_language(Lang::Fr, "Kill the group!"));
     }
 }

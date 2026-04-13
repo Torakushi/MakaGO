@@ -48,9 +48,8 @@ pub fn collect_source_texts(
 
     // tutorial names only. OGS names are "Problem 24" or an author, not worth
     // the hours
-    let mut stmt = conn.prepare(
-        "SELECT name FROM puzzles WHERE collection_id >= ?1 AND name IS NOT NULL",
-    )?;
+    let mut stmt =
+        conn.prepare("SELECT name FROM puzzles WHERE collection_id >= ?1 AND name IS NOT NULL")?;
     let mut rows = stmt.query([crate::local::RESERVED_ID_START])?;
     while let Some(row) = rows.next()? {
         let name: String = row.get(0)?;
@@ -321,14 +320,10 @@ mod tests {
     }
 
     #[test]
-    fn collect_reads_zlib_trees_from_a_restored_master()
-    -> Result<(), Box<dyn std::error::Error>> {
+    fn collect_reads_zlib_trees_from_a_restored_master() -> Result<(), Box<dyn std::error::Error>> {
         use std::io::Write;
         let conn = puzzles_db()?;
-        let mut enc = flate2::write::ZlibEncoder::new(
-            Vec::new(),
-            flate2::Compression::best(),
-        );
+        let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::best());
         enc.write_all(br#"{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"text":"deep in a blob"}]}"#)?;
         conn.execute(
             "INSERT INTO puzzles (id, collection_id, description, move_tree) VALUES (1, 1, NULL, ?1)",

@@ -280,7 +280,11 @@ mod tests {
             &master,
             &[
                 ("fr", &live, "Capturez la pierre"),
-                ("fr", &norm::hash("a note nobody shows anymore"), "vieille note"),
+                (
+                    "fr",
+                    &norm::hash("a note nobody shows anymore"),
+                    "vieille note",
+                ),
             ],
         );
 
@@ -307,11 +311,8 @@ mod tests {
             })
             .unwrap();
         let mut back = String::new();
-        io::Read::read_to_string(
-            &mut flate2::read::ZlibDecoder::new(&blob[..]),
-            &mut back,
-        )
-        .unwrap();
+        io::Read::read_to_string(&mut flate2::read::ZlibDecoder::new(&blob[..]), &mut back)
+            .unwrap();
         assert_eq!(back, TREE);
 
         // the master itself stays plain text
@@ -346,11 +347,8 @@ mod tests {
             })
             .unwrap();
         let mut back = String::new();
-        io::Read::read_to_string(
-            &mut flate2::read::ZlibDecoder::new(&blob[..]),
-            &mut back,
-        )
-        .unwrap();
+        io::Read::read_to_string(&mut flate2::read::ZlibDecoder::new(&blob[..]), &mut back)
+            .unwrap();
         assert_eq!(back, TREE);
     }
 }

@@ -64,37 +64,112 @@ pub const EXAMPLE: &str = "1|Capture the white stone\n\
     10|外ダメが詰まると５目ナカデか隅のマガリ四目になり失敗";
 
 pub const ENGLISH: [&str; 21] = [
-    " the ", " is ", " and ", " with ", " this ", " that ", " you ", " are ",
-    " of ", " they ", " which ", " will ", " white ", " black ", " to ",
-    " not ", " but ", " at ", " if ", " it ", " your ",
+    " the ", " is ", " and ", " with ", " this ", " that ", " you ", " are ", " of ", " they ",
+    " which ", " will ", " white ", " black ", " to ", " not ", " but ", " at ", " if ", " it ",
+    " your ",
 ];
 
 pub const FRENCH: [&str; 38] = [
-    " le ", " la ", " les ", " un ", " une ", " des ", " du ", " de ", " en ",
-    " est ", " et ", " ne ", " pas ", " mais ", " avec ", " sans ", " vous ",
-    " votre ", " sont ", " dans ", " pour ", " sur ", " au ", " aux ", " ce ",
-    " cette ", " qui ", " que ", " noir ", " blanc ", " pierre ", " pierres ",
-    " coup ", " jouez ", " coupez ", " joue ", " coupe ", " tu ",
+    " le ",
+    " la ",
+    " les ",
+    " un ",
+    " une ",
+    " des ",
+    " du ",
+    " de ",
+    " en ",
+    " est ",
+    " et ",
+    " ne ",
+    " pas ",
+    " mais ",
+    " avec ",
+    " sans ",
+    " vous ",
+    " votre ",
+    " sont ",
+    " dans ",
+    " pour ",
+    " sur ",
+    " au ",
+    " aux ",
+    " ce ",
+    " cette ",
+    " qui ",
+    " que ",
+    " noir ",
+    " blanc ",
+    " pierre ",
+    " pierres ",
+    " coup ",
+    " jouez ",
+    " coupez ",
+    " joue ",
+    " coupe ",
+    " tu ",
 ];
 
 // these words prove a vous answer. Most vous verbs end in ez, faites and dites
 // do not
 pub const FR_POLITE: [&str; 9] = [
-    " vous ", " votre ", " vos ", " veuillez ", " faites ", " dites ",
-    " soyez ", " ayez ", " sachez ",
+    " vous ",
+    " votre ",
+    " vos ",
+    " veuillez ",
+    " faites ",
+    " dites ",
+    " soyez ",
+    " ayez ",
+    " sachez ",
 ];
 pub const FR_NOT_A_VERB: [&str; 4] = ["chez", "assez", "nez", "rez"];
 
 // the go terms the prompt copies as they are. A text made only of them is
 // never sent, see guard::nothing_to_translate
 pub const GO_TERMS: [&str; 41] = [
-    "atari", "ko", "seki", "sente", "gote", "semeai", "joseki", "fuseki",
-    "tesuji", "tsumego", "hane", "nobi", "sagari", "hiki", "kosumi", "keima",
-    "tobi", "moyo", "aji", "miai", "damezumari", "oiotoshi", "snapback",
-    "geta", "shicho", "nakade", "hasami", "tenuki", "kikashi", "sabaki",
+    "atari",
+    "ko",
+    "seki",
+    "sente",
+    "gote",
+    "semeai",
+    "joseki",
+    "fuseki",
+    "tesuji",
+    "tsumego",
+    "hane",
+    "nobi",
+    "sagari",
+    "hiki",
+    "kosumi",
+    "keima",
+    "tobi",
+    "moyo",
+    "aji",
+    "miai",
+    "damezumari",
+    "oiotoshi",
+    "snapback",
+    "geta",
+    "shicho",
+    "nakade",
+    "hasami",
+    "tenuki",
+    "kikashi",
+    "sabaki",
     // the moves the model invented a french name for, run after run
-    "tsuke", "nozoki", "boshi", "warikomi", "magari", "shibori", "horikomi",
-    "katatsuki", "hai", "hasamitsuke", "uttegaeshi",
+    "tsuke",
+    "nozoki",
+    "boshi",
+    "warikomi",
+    "magari",
+    "shibori",
+    "horikomi",
+    "katatsuki",
+    "hai",
+    "hasamitsuke",
+    "uttegaeshi",
 ];
 
 pub enum Markers {
@@ -234,9 +309,7 @@ impl FromStr for Lang {
         Self::ALL
             .into_iter()
             .find(|lang| lang.code() == code)
-            .ok_or_else(|| {
-                format!("unknown language \"{s}\", supported: {}", Lang::supported())
-            })
+            .ok_or_else(|| format!("unknown language \"{s}\", supported: {}", Lang::supported()))
     }
 }
 

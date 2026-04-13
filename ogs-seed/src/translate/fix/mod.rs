@@ -33,7 +33,9 @@ pub(super) fn russian_colours(source: &str, text: &str, black: &str, white: &str
         for wrong in wrongs {
             let pattern = format!(r"\b{}\b", regex::escape(&wrong));
             let re = Regex::new(&pattern).unwrap();
-            fixed = re.replace_all(&fixed, format!("{colour} {point}")).into_owned();
+            fixed = re
+                .replace_all(&fixed, format!("{colour} {point}"))
+                .into_owned();
         }
     }
     fixed
@@ -95,7 +97,12 @@ pub fn run(conn: &mut Connection, lang: Lang) -> Result<(), Box<dyn std::error::
         }
     }
 
-    println!("{} {} rows, {} fixed", rows.len(), lang.code(), changed.len());
+    println!(
+        "{} {} rows, {} fixed",
+        rows.len(),
+        lang.code(),
+        changed.len()
+    );
     report_hits(&rules, functions, &counts);
     if changed.is_empty() {
         return Ok(());
@@ -103,8 +110,8 @@ pub fn run(conn: &mut Connection, lang: Lang) -> Result<(), Box<dyn std::error::
 
     let tx = conn.transaction()?;
     {
-        let mut stmt = tx
-            .prepare("UPDATE translations SET translation = ?1 WHERE lang = ?2 AND hash = ?3")?;
+        let mut stmt =
+            tx.prepare("UPDATE translations SET translation = ?1 WHERE lang = ?2 AND hash = ?3")?;
         for (hash, new) in &changed {
             stmt.execute((new, lang.code(), hash))?;
         }

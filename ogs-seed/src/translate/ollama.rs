@@ -4,8 +4,8 @@ use std::time::Duration;
 use reqwest::blocking::Client;
 
 use crate::translate::models::{
-    EXAMPLE, Lang, OllamaChatRequest, OllamaChatResponse, OllamaMessage,
-    OllamaModelTags, OllamaOptions,
+    EXAMPLE, Lang, OllamaChatRequest, OllamaChatResponse, OllamaMessage, OllamaModelTags,
+    OllamaOptions,
 };
 
 const BASE_URL: &str = "http://localhost:11434/api";
@@ -317,7 +317,11 @@ mod tests {
         assert_ne!(Lang::Fr.example_answer(), Lang::Ja.example_answer());
         assert!(Lang::Fr.example_answer().contains("sente"));
         assert!(Lang::Ja.example_answer().contains("先手"));
-        assert!(Lang::En.example_answer().contains("1|Capture the white stone"));
+        assert!(
+            Lang::En
+                .example_answer()
+                .contains("1|Capture the white stone")
+        );
         assert!(Lang::En.example_answer().contains("4|Capture White X."));
     }
 }

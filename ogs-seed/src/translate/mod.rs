@@ -3,8 +3,8 @@ mod guard;
 pub mod lint;
 mod models;
 mod norm;
-pub mod pack;
 mod ollama;
+pub mod pack;
 mod store;
 
 use std::collections::HashMap;
@@ -16,8 +16,8 @@ use std::time::{Duration, Instant};
 use rusqlite::Connection;
 
 use crate::translate::guard::{
-    echoes_the_example, in_target_language, lost_invariants, lost_term,
-    nothing_to_translate, wrong_language, wrong_register,
+    echoes_the_example, in_target_language, lost_invariants, lost_term, nothing_to_translate,
+    wrong_language, wrong_register,
 };
 pub use crate::translate::models::Lang;
 
@@ -97,8 +97,7 @@ pub fn run(conn: &mut Connection, lang: &str) -> Result<(), Box<dyn std::error::
                 let Some(chunk) = queue.lock().unwrap().pop() else {
                     break;
                 };
-                let batch: Vec<String> =
-                    chunk.iter().map(|(_, text)| text.clone()).collect();
+                let batch: Vec<String> = chunk.iter().map(|(_, text)| text.clone()).collect();
                 let result = match ollama::translate_batch(&client, lang, &batch) {
                     Ok(answer) => {
                         let answers = ollama::parse_numbered(&answer);
@@ -385,7 +384,11 @@ mod tests {
         // long texts: the character budget decides first
         let long: Batch = (0..10).map(|n| item(n, 2000)).collect();
         let got = batches(long);
-        assert!(got.iter().all(|b| b.len() <= 3), "{:?}", got.iter().map(Vec::len).collect::<Vec<_>>());
+        assert!(
+            got.iter().all(|b| b.len() <= 3),
+            "{:?}",
+            got.iter().map(Vec::len).collect::<Vec<_>>()
+        );
         assert_eq!(got.iter().map(Vec::len).sum::<usize>(), 10);
     }
 

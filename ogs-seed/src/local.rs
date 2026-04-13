@@ -49,7 +49,10 @@ pub fn import_from(conn: &Connection, dir: &str) -> Result<usize, Box<dyn Error>
         "DELETE FROM puzzles WHERE collection_id >= ?1",
         [RESERVED_ID_START],
     )?;
-    conn.execute("DELETE FROM collections WHERE id >= ?1", [RESERVED_ID_START])?;
+    conn.execute(
+        "DELETE FROM collections WHERE id >= ?1",
+        [RESERVED_ID_START],
+    )?;
     let mut count = 0;
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();

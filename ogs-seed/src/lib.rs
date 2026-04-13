@@ -33,10 +33,7 @@ pub fn run_recrawl() -> Result<(), Box<dyn std::error::Error>> {
     run_with(false, false)
 }
 
-pub fn run_with(
-    with_local: bool,
-    skip_existing: bool,
-) -> Result<(), Box<dyn std::error::Error>> {
+pub fn run_with(with_local: bool, skip_existing: bool) -> Result<(), Box<dyn std::error::Error>> {
     let conn = db::open(DB_NAME)?;
     db::init_schema(&conn)?;
 
@@ -154,8 +151,8 @@ pub fn run_with(
     // We only work with clone, don't forget to drop the original tx to avoid deadlock
     drop(tx);
 
-    let total = db::expected_puzzle_count(&conn, MIN_RATING, MIN_VOTES)?
-        .saturating_sub(existing.len());
+    let total =
+        db::expected_puzzle_count(&conn, MIN_RATING, MIN_VOTES)?.saturating_sub(existing.len());
     let started = Instant::now();
     let mut stored = 0;
     for (collection_id, puzzle_detail) in rx {

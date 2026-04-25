@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:makago/data/puzzle_repository.dart' show textHash;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-Future<Database> openFixtureDb() async {
+Future<Database> openFixtureDb({bool extraRanked = false}) async {
   sqfliteFfiInit();
   final db = await databaseFactoryFfi.openDatabase(
     inMemoryDatabasePath,
@@ -74,6 +74,32 @@ Future<Database> openFixtureDb() async {
           ((puzzle['move_tree'] as Map<String, dynamic>)['marks'] as List?)
                   ?.length ??
               0,
+    });
+  }
+
+  // three plain one-move puzzles so the daily draw cannot drain the pool.
+  // the domain tests expect exact ids, so these are opt in
+  for (final (id, rank)
+      in extraRanked ? [(555010, 6), (555011, 11), (555012, 16)] : <(int, int)>[]) {
+    await db.insert('puzzles', {
+      'id': id,
+      'collection_id': 10093,
+      'name': 'Simple capture $rank',
+      'width': 9,
+      'height': 9,
+      'initial_player': 'black',
+      'description': null,
+      'initial_state': jsonEncode({'black': 'cbdc', 'white': 'cc'}),
+      'move_tree': jsonEncode({
+        'x': -1,
+        'y': -1,
+        'branches': [
+          {'x': 2, 'y': 3, 'correct_answer': true, 'text': 'Captured'},
+        ],
+      }),
+      'rating': 4.0,
+      'rating_count': 5,
+      'rank': rank,
     });
   }
 

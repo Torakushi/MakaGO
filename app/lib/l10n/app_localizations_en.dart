@@ -122,6 +122,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetView => 'Reset view';
 
   @override
+  String get dailyTitle => 'Daily puzzles';
+
+  @override
+  String dailyStreak(int n) {
+    return '$n days in a row';
+  }
+
+  @override
   String get settings => 'Settings';
 
   @override

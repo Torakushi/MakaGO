@@ -308,6 +308,18 @@ abstract class AppLocalizations {
   /// **'Reset view'**
   String get resetView;
 
+  /// No description provided for @dailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily puzzles'**
+  String get dailyTitle;
+
+  /// No description provided for @dailyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days in a row'**
+  String dailyStreak(int n);
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

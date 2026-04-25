@@ -51,6 +51,11 @@ class UserRepository {
   static const settingThemeMode = 'theme_mode';
   static const settingGobanTheme = 'goban_theme';
   static const kvMakaIntroduced = 'maka_introduced';
+  static const kvDailyDate = 'daily_date';
+  static const kvDailyIds = 'daily_ids';
+  static const kvDailyState = 'daily_state';
+  static const kvDailyStreak = 'daily_streak';
+  static const kvDailyLastDone = 'daily_last_done';
 
   Database db;
   final DatabaseFactory? _factory;
@@ -168,11 +173,16 @@ class UserRepository {
     return rows.isEmpty ? null : rows.single['value'] as String;
   }
 
-  Future<void> setStringSetting(String key, String value) => db.insert(
-        'kv',
-        {'key': key, 'value': value},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+  // a screen can still be writing when the database closes under it, and
+  // every kv row here is a cache that gets rebuilt
+  Future<void> setStringSetting(String key, String value) async {
+    if (!db.isOpen) return;
+    await db.insert(
+      'kv',
+      {'key': key, 'value': value},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 
   Future<PuzzleProgress?> progressOf(int puzzleId) async {
     final rows = await db

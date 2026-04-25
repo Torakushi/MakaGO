@@ -22,7 +22,7 @@ void main() {
   late UserRepository user;
 
   setUpAll(() async {
-    repo = PuzzleRepository(await openFixtureDb());
+    repo = PuzzleRepository(await openFixtureDb(extraRanked: true));
   });
 
   setUp(() async {
@@ -414,6 +414,8 @@ void main() {
     await tester.runAsync(
         () => user.setBoolSetting(UserRepository.settingTapDirect, true));
     await pumpApp(tester);
+    // the daily card pushed this button below the test viewport
+    await tester.ensureVisible(find.text('Free board'));
     await tester.tap(find.text('Free board'));
     await settleReal(tester);
 
@@ -551,6 +553,47 @@ void main() {
     expect(tester.getRect(goban).width, before.width);
     expect(find.byIcon(Icons.zoom_out_map), findsNothing);
   });
+  testWidgets('home shows the three dailies of the day', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Daily puzzles'), findsOneWidget);
+    expect(find.byType(GobanView), findsNWidgets(3));
+  });
+
+  testWidgets('failing a daily marks its slot and moves the rating',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byType(GobanView).first);
+    await settleReal(tester);
+
+    expect(find.text('Daily puzzles • ~15k'), findsOneWidget);
+    expect(find.textContaining('1/3'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await settleReal(tester);
+    expect(find.textContaining('Wrong'), findsOneWidget);
+
+    await tester.pageBack();
+    await settleReal(tester);
+    expect(find.byIcon(Icons.close), findsOneWidget);
+    final rating = await tester.runAsync(() => user.rating());
+    expect(rating, lessThan(15));
+  });
+
+  testWidgets('leaving a daily mid solve burns the attempt', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byType(GobanView).first);
+    await settleReal(tester);
+    expect(find.textContaining('1/3'), findsOneWidget);
+
+    // the android back button, the screen records the fail before it closes
+    await tester.binding.handlePopRoute();
+    await settleReal(tester);
+
+    expect(find.text('Daily puzzles'), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsOneWidget);
+    final rating = await tester.runAsync(() => user.rating());
+    expect(rating, lessThan(15));
+  });
+
   testWidgets('locale fr translates the ui', (tester) async {
     appLocale.value = localeFor('fr');
     await pumpApp(tester);

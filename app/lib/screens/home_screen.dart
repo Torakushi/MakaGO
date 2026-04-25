@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../data/user_repository.dart';
+import '../domain/calibration.dart';
+import '../domain/daily.dart';
 import '../domain/rating.dart';
+import '../goban/goban_theme.dart';
+import '../goban/goban_view.dart';
 import 'collections_screen.dart';
 import 'free_board_screen.dart';
 import 'learn_screen.dart';
@@ -25,6 +30,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   double? _rating;
+  DailyState? _daily;
+  List<Puzzle>? _dailyPuzzles;
 
   @override
   void initState() {
@@ -36,6 +43,123 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refresh() async {
     final rating = await widget.user.rating();
     if (mounted) setState(() => _rating = rating);
+    if (rating == null) return;
+    final store = DailyStore(puzzles: widget.repo, user: widget.user);
+    final daily = await store.load(DateTime.now(),
+        rating: rating, calibration: await Calibration.load(widget.user));
+    if (daily == null) return;
+    final puzzles = [for (final id in daily.ids) await widget.repo.puzzle(id)];
+    if (!mounted) return;
+    setState(() {
+      _daily = daily;
+      _dailyPuzzles = puzzles;
+    });
+  }
+
+  Future<void> _openDaily(int slot) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => QuickPlayScreen(
+            repo: widget.repo,
+            user: widget.user,
+            dailyIds: _daily!.ids,
+            dailyStartSlot: slot),
+      ),
+    );
+    _refresh();
+  }
+
+  Widget _dailyCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final daily = _daily!;
+    final puzzles = _dailyPuzzles!;
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(l10n.dailyTitle,
+                    style: Theme.of(context).textTheme.titleSmall),
+                if (daily.streak > 1) ...[
+                  const SizedBox(width: 8),
+                  Text(l10n.dailyStreak(daily.streak),
+                      style: Theme.of(context).textTheme.labelSmall),
+                ],
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < puzzles.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  _dailySlot(context, i, puzzles[i], daily.states[i]),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dailySlot(
+      BuildContext context, int slot, Puzzle puzzle, DailySlotState state) {
+    final pending = state == DailySlotState.pending;
+    final icon = switch (state) {
+      DailySlotState.solved => const Icon(Icons.check, size: 14, color: Colors.green),
+      DailySlotState.failed => const Icon(Icons.close, size: 14, color: Colors.red),
+      DailySlotState.pending => const Icon(Icons.chevron_right, size: 14),
+    };
+    // one wood tile per slot, square whatever the zoom region is shaped like
+    final tile = Container(
+      width: 104,
+      height: 104,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: appGobanTheme.value.wood,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      padding: const EdgeInsets.all(6),
+      child: Opacity(
+        opacity: pending ? 1 : 0.45,
+        child: Center(
+          child: IgnorePointer(
+            child: GobanView(
+              board: puzzle.board,
+              toPlay: puzzle.toPlay,
+              zoomed: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: pending ? () => _openDaily(slot) : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tile,
+          const SizedBox(height: 6),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(puzzle.rank == null ? '?' : rankLabel(puzzle.rank!),
+                  style: Theme.of(context).textTheme.labelMedium),
+              const SizedBox(width: 2),
+              icon,
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _maybeIntroduceMaka() async {
@@ -116,8 +240,12 @@ class _HomeScreenState extends State<HomeScreen> {
               constraints: BoxConstraints(
                   minHeight: box.maxHeight - 32, minWidth: box.maxWidth),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+              const SizedBox(height: 8),
+              if (_daily != null && _dailyPuzzles != null) ...[
+                _dailyCard(context),
+                const SizedBox(height: 16),
+              ],
               if (_rating != null) ...[
                 Text(
                   ratingLabel(_rating!),

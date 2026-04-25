@@ -7,6 +7,7 @@ import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/attempt_clock.dart';
 import '../domain/calibration.dart';
+import '../domain/daily.dart';
 import '../domain/language.dart';
 import '../domain/lexicon.dart';
 import '../domain/quick_play.dart';
@@ -26,8 +27,16 @@ enum _Phase { pick, loading, playing, solved, failed, recap, empty }
 class QuickPlayScreen extends StatefulWidget {
   final PuzzleRepository repo;
   final UserRepository user;
+  // when set, the screen plays these three instead of picking: daily mode
+  final List<int>? dailyIds;
+  final int dailyStartSlot;
 
-  const QuickPlayScreen({super.key, required this.repo, required this.user});
+  const QuickPlayScreen(
+      {super.key,
+      required this.repo,
+      required this.user,
+      this.dailyIds,
+      this.dailyStartSlot = 0});
 
   @override
   State<QuickPlayScreen> createState() => _QuickPlayScreenState();
@@ -36,6 +45,11 @@ class QuickPlayScreen extends StatefulWidget {
 class _QuickPlayScreenState extends State<QuickPlayScreen> {
   QuickPlayPicker? _picker;
   Calibration? _calibration;
+  DailyStore? _dailyStore;
+  DailyState? _dailyState;
+  int _dailySlot = 0;
+
+  bool get _isDaily => widget.dailyIds != null;
   final AttemptClock _clock = AttemptClock();
   AttemptMode _mode = AttemptMode.ranked;
 
@@ -70,6 +84,15 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   List<LexiconEntry> _lexicon = const [];
 
   @override
+  void initState() {
+    super.initState();
+    if (_isDaily) {
+      _mode = AttemptMode.ranked;
+      _startDaily();
+    }
+  }
+
+  @override
   void dispose() {
     _clock.dispose();
     super.dispose();
@@ -98,7 +121,43 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     _solvedCount = 0;
     _sessionIds.clear();
     _countedIds.clear();
+    // today's dailies stay out of the normal pool
+    final store = DailyStore(puzzles: widget.repo, user: widget.user);
+    final daily = await store.load(DateTime.now());
+    if (daily != null) _sessionIds.addAll(daily.ids);
     await _loadNext();
+  }
+
+  Future<void> _startDaily() async {
+    _loadLexicon();
+    _calibration = await Calibration.load(widget.user);
+    _dailyStore = DailyStore(puzzles: widget.repo, user: widget.user);
+    _autoNext = false;
+    _tapDirect = await widget.user
+        .boolSetting(UserRepository.settingTapDirect, fallback: false);
+    _showMascot = await widget.user
+        .boolSetting(UserRepository.settingShowMascot, fallback: true);
+    _rating = (await widget.user.rating()) ?? 15;
+    _sessionStartRating = _rating;
+    _dailyState = await _dailyStore!.load(DateTime.now(), rating: _rating);
+    if (_dailyState == null) {
+      if (mounted) setState(() => _phase = _Phase.empty);
+      return;
+    }
+    await _loadDailySlot(widget.dailyStartSlot);
+  }
+
+  Future<void> _loadDailySlot(int slot) async {
+    _dailySlot = slot;
+    await _loadPuzzle(_dailyState!.ids[slot]);
+  }
+
+  int? _nextPendingDailySlot() {
+    final states = _dailyState!.states;
+    for (var i = 0; i < states.length; i++) {
+      if (i != _dailySlot && states[i] == DailySlotState.pending) return i;
+    }
+    return null;
   }
 
   Future<void> _loadNext() async {
@@ -109,8 +168,13 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       setState(() => _phase = _Phase.empty);
       return;
     }
-    final puzzle = await widget.repo.puzzle(summary.id);
-    final countsForRating = await widget.user.countsForRating(summary.id);
+    await _loadPuzzle(summary.id);
+  }
+
+  Future<void> _loadPuzzle(int id) async {
+    setState(() => _phase = _Phase.loading);
+    final puzzle = await widget.repo.puzzle(id);
+    final countsForRating = await widget.user.countsForRating(id);
     final lang = await effectivePuzzleLanguage(widget.user);
     final translations = await widget.repo.translationsFor(lang, {
       puzzle.name,
@@ -185,6 +249,14 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       hintUsed: _hintUsed,
       ratingAfter: _lastDelta == null ? null : _rating,
     );
+    if (_isDaily &&
+        _dailyState!.states[_dailySlot] == DailySlotState.pending) {
+      _dailyState = await _dailyStore!.record(
+          _dailyState!,
+          _dailySlot,
+          solved ? DailySlotState.solved : DailySlotState.failed,
+          DateTime.now());
+    }
     if (!mounted) return;
     final shown = solved ? _Phase.solved : _Phase.failed;
     setState(() {
@@ -297,6 +369,15 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   }
 
   void _next() {
+    if (_isDaily) {
+      final slot = _nextPendingDailySlot();
+      if (slot == null) {
+        setState(() => _phase = _Phase.recap);
+      } else {
+        _loadDailySlot(slot);
+      }
+      return;
+    }
     if (_played >= sessionLength) {
       setState(() => _phase = _Phase.recap);
     } else {
@@ -308,10 +389,31 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final title = switch (_phase) {
+      _ when _isDaily => '${l10n.dailyTitle} • ${ratingLabel(_rating)}',
       _Phase.pick => l10n.quickPlay,
       _ when _mode == AttemptMode.training => l10n.training,
       _ => '${l10n.quickPlay} • ${ratingLabel(_rating)}',
     };
+    // leaving a daily mid solve burns the attempt, one chance a day
+    final popSafe = !_isDaily ||
+        _phase != _Phase.playing ||
+        _dailyState == null ||
+        _dailyState!.states[_dailySlot] != DailySlotState.pending;
+    return PopScope(
+      canPop: popSafe,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _finish(solved: false);
+        if (!mounted) return;
+        // ignore: use_build_context_synchronously
+        Navigator.pop(context);
+      },
+      child: _scaffold(context, title),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, String title) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
@@ -422,8 +524,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '${_played < sessionLength ? _played + 1 : sessionLength}/$sessionLength'
-          '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}',
+          _isDaily
+              ? '${_dailySlot + 1}/${_dailyState?.ids.length ?? 3}'
+                  '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}'
+              : '${_played < sessionLength ? _played + 1 : sessionLength}/$sessionLength'
+                  '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}',
           style: Theme.of(context).textTheme.labelLarge,
         ),
         Wrap(
@@ -522,10 +627,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
               '${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
             )),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _startSession,
-            child: Text(l10n.playAgain),
-          ),
+          if (!_isDaily)
+            FilledButton(
+              onPressed: _startSession,
+              child: Text(l10n.playAgain),
+            ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.home),

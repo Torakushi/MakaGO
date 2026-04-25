@@ -122,6 +122,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resetView => 'Recadrer la vue';
 
   @override
+  String get dailyTitle => 'Puzzles du jour';
+
+  @override
+  String dailyStreak(int n) {
+    return '$n jours d\'affilée';
+  }
+
+  @override
   String get settings => 'Réglages';
 
   @override

@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -87,16 +89,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  // android has no save dialog: the file goes out through the share sheet
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context)!;
     final stamp = DateTime.now().toIso8601String().substring(0, 10);
-    final location =
-        await getSaveLocation(suggestedName: 'makago-backup-$stamp.db');
-    if (location == null) return;
+    final name = 'makago-backup-$stamp.db';
     try {
       final bytes = await widget.user.exportBytes();
-      await XFile.fromData(bytes, mimeType: 'application/octet-stream')
-          .saveTo(location.path);
+      final file = File(p.join((await getTemporaryDirectory()).path, name));
+      await file.writeAsBytes(bytes, flush: true);
+      final result = await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], fileNameOverrides: [name]),
+      );
+      if (result.status == ShareResultStatus.dismissed) return;
       _toast(l10n.backupSaved);
     } catch (e) {
       _toast(l10n.exportFailed('$e'));

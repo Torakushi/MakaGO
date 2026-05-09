@@ -594,6 +594,52 @@ void main() {
     expect(rating, lessThan(15));
   });
 
+  testWidgets('a failed quick play puzzle can show its solution',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+    await tester.tap(find.text('Ranked'));
+    await settleReal(tester);
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await settleReal(tester);
+
+    int stones() =>
+        tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
+    final before = stones();
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    // stones land one at a time, a single pump shows the first
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(stones(), greaterThan(before));
+  });
+
+  testWidgets('the browse solution replays from the start position',
+      (tester) async {
+    await openFirstPuzzle(tester);
+    int stones() =>
+        tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
+    final initial = stones();
+
+    // the corner solves this one, play away from it to fail
+    Future<void> playAt(Offset spot) async {
+      await tester.tapAt(spot);
+      await tester.pump();
+      await tester.tapAt(spot);
+      await settleReal(tester);
+    }
+
+    await playAt(emptySpot(tester, col: 2, row: 2));
+    expect(find.textContaining('Wrong'), findsOneWidget);
+    // then a stone dropped in the sandbox on top of the failure
+    await playAt(emptySpot(tester, col: 3, row: 3));
+    expect(stones(), greaterThan(initial + 1));
+
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    // stones land one at a time, a single pump shows the first
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(stones(), initial + 1);
+  });
+
   testWidgets('locale fr translates the ui', (tester) async {
     appLocale.value = localeFor('fr');
     await pumpApp(tester);

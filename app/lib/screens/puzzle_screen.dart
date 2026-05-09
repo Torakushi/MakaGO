@@ -206,11 +206,27 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     });
   }
 
+  // rebuilt from the start position: after a wrong answer the cursor sits in
+  // the wrong branch, and the sandbox may have left stones around
   void _showSolution() {
-    final engine = _engine!;
+    final puzzle = _puzzle!;
+    final engine = PuzzleEngine(
+      root: puzzle.root,
+      board: puzzle.board,
+      playerColor: puzzle.toPlay,
+      autoReply: !puzzle.manualOpponent,
+    );
     final moves = engine.solution();
-    var i = 0;
+    if (moves.isEmpty) return;
     _replayTimer?.cancel();
+    setState(() {
+      _engine = engine;
+      _hintZone = null;
+      _lastMove = null;
+      _noteStack.clear();
+      _sandboxHistory.clear();
+    });
+    var i = 0;
     _replayTimer = Timer.periodic(const Duration(milliseconds: 600), (t) {
       if (!mounted || i >= moves.length) {
         t.cancel();
@@ -312,7 +328,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
             if (_phase == _Phase.failed)
               IconButton(
                 tooltip: l10n.showSolution,
-                icon: const Icon(Icons.lightbulb_outline),
+                icon: const Icon(Icons.visibility_outlined),
                 onPressed: _showSolution,
               ),
             if (hasNext && _phase != _Phase.playing)

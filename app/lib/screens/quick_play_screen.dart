@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -66,6 +67,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _tapDirect = false;
   bool _showMascot = true;
   bool _surprise = false;
+  Timer? _replayTimer;
   static const _sandboxLimit = 12;
   final List<Board> _sandboxHistory = [];
   Stone _sandboxToPlay = Stone.black;
@@ -94,6 +96,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   @override
   void dispose() {
+    _replayTimer?.cancel();
     _clock.dispose();
     super.dispose();
   }
@@ -348,6 +351,39 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     });
   }
 
+  // rebuilt from the start position: after a wrong answer the cursor sits in
+  // the wrong branch, and the sandbox may have left stones around
+  void _showSolution() {
+    final puzzle = _puzzle!;
+    final engine = PuzzleEngine(
+      root: puzzle.root,
+      board: puzzle.board,
+      playerColor: puzzle.toPlay,
+    );
+    final moves = engine.solution();
+    if (moves.isEmpty) return;
+    _replayTimer?.cancel();
+    setState(() {
+      _engine = engine;
+      _hintZone = null;
+      _lastMove = null;
+      _noteStack.clear();
+      _sandboxHistory.clear();
+    });
+    var i = 0;
+    _replayTimer = Timer.periodic(const Duration(milliseconds: 600), (t) {
+      if (!mounted || i >= moves.length) {
+        t.cancel();
+        return;
+      }
+      final (point, color) = moves[i++];
+      setState(() {
+        engine.board = engine.board.place(point, color);
+        _lastMove = point;
+      });
+    });
+  }
+
   Future<void> _retry() async {
     final puzzle = await widget.repo.puzzle(_puzzle!.id);
     if (!mounted) return;
@@ -561,6 +597,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                 icon: const Icon(Icons.replay),
                 onPressed: _retry,
               ),
+              if (_phase == _Phase.failed)
+                IconButton(
+                  tooltip: l10n.showSolution,
+                  icon: const Icon(Icons.visibility_outlined),
+                  onPressed: _showSolution,
+                ),
               IconButton(
                 tooltip: l10n.next,
                 icon: const Icon(Icons.arrow_forward),

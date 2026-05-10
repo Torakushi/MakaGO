@@ -13,12 +13,16 @@ class GobanTheme {
   // marks drawn on a white stone, they must stay readable on any board
   final Color markOnWhite;
 
+  // the stone waiting for its confirmation tap, never red: red means wrong
+  final Color ghostMark;
+
   const GobanTheme({
     required this.id,
     required this.wood,
     required this.woodDark,
     required this.line,
     required this.markOnWhite,
+    required this.ghostMark,
   });
 
   static const kaya = GobanTheme(
@@ -27,6 +31,7 @@ class GobanTheme {
     woodDark: Color(0xFFC89B45),
     line: Color(0xFF5B4423),
     markOnWhite: Color(0xFF7A2E12),
+    ghostMark: Color(0xFF12457A),
   );
 
   static const walnut = GobanTheme(
@@ -35,6 +40,7 @@ class GobanTheme {
     woodDark: Color(0xFF7E5330),
     line: Color(0xFF2E1B0C),
     markOnWhite: Color(0xFF5A1D0A),
+    ghostMark: Color(0xFF7FB3E0),
   );
 
   static const slate = GobanTheme(
@@ -43,6 +49,7 @@ class GobanTheme {
     woodDark: Color(0xFF7A8792),
     line: Color(0xFF2B343C),
     markOnWhite: Color(0xFF1F2933),
+    ghostMark: Color(0xFF10243D),
   );
 
   static const all = [kaya, walnut, slate];

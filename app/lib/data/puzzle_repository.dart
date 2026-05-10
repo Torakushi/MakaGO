@@ -83,6 +83,17 @@ class PuzzleRepository {
     return rows.map(PuzzleSummary.fromRow).toList();
   }
 
+  // a handful of rows, cheap to list whole
+  Future<Set<int>> tutorialPuzzleIds() async {
+    final rows = await db.query(
+      'puzzles',
+      columns: ['id'],
+      where: 'collection_id >= ?',
+      whereArgs: [tutorialCollectionsStart],
+    );
+    return {for (final r in rows) r['id'] as int};
+  }
+
   // the ogs puzzle types actually present, most common first
   Future<List<String>> puzzleTypes() async {
     final rows = await db.rawQuery(

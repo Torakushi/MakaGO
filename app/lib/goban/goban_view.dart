@@ -18,6 +18,8 @@ class GobanView extends StatefulWidget {
   final bool tapDirect;
   final void Function(Point<int>)? onPlay;
   final void Function(Point<int>)? onTapStone;
+  // a stone is waiting for its second tap, the screen can say so
+  final VoidCallback? onGhost;
   final Set<Point<int>> dimmed;
   final Map<Point<int>, Stone> territory;
 
@@ -33,6 +35,7 @@ class GobanView extends StatefulWidget {
     this.tapDirect = false,
     this.onPlay,
     this.onTapStone,
+    this.onGhost,
     this.dimmed = const {},
     this.territory = const {},
   });
@@ -123,6 +126,7 @@ class _GobanViewState extends State<GobanView> {
               } else {
                 HapticFeedback.selectionClick();
                 setState(() => _ghost = p);
+                widget.onGhost?.call();
               }
             },
             child: CustomPaint(

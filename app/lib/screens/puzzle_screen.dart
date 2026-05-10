@@ -14,6 +14,7 @@ import '../domain/lexicon.dart';
 import '../domain/rating.dart' show rankLabel;
 import '../goban/board.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/goal_labels.dart';
 import '../goban/goban_view.dart';
 import '../widgets/display_sheet.dart';
 import '../widgets/mascot.dart';
@@ -53,6 +54,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   Stone _sandboxToPlay = Stone.black;
   bool _zoomed = true;
   bool _tapDirect = false;
+  bool _confirmHintDone = true;
+  bool _ghostPending = false;
   bool _showMascot = true;
   Timer? _replayTimer;
   final List<List<String>> _noteStack = [];
@@ -88,6 +91,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _replayTimer?.cancel();
     _tapDirect = await widget.user
         .boolSetting(UserRepository.settingTapDirect, fallback: false);
+    _confirmHintDone = _tapDirect ||
+        await widget.user
+            .boolSetting(UserRepository.kvTapConfirmSeen, fallback: false);
     _showMascot = await widget.user
         .boolSetting(UserRepository.settingShowMascot, fallback: true);
     final puzzle = await widget.repo.puzzle(_puzzleId);
@@ -140,6 +146,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final engine = _engine!;
     // guided mode: only the shown moves are playable
     if (_puzzle!.fixedMoves && !engine.nextMoves.contains(p)) return;
+    _confirmHintLearned();
     final result = engine.play(p);
     setState(() {
       _hintZone = null;
@@ -204,6 +211,21 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _hintZone = null;
       _phase = _Phase.playing;
     });
+  }
+
+  // shown under the board until the player confirms a stone once, then never
+  void _ghostWaiting() {
+    if (_confirmHintDone) return;
+    setState(() => _ghostPending = true);
+  }
+
+  Future<void> _confirmHintLearned() async {
+    if (_confirmHintDone) return;
+    setState(() {
+      _confirmHintDone = true;
+      _ghostPending = false;
+    });
+    await widget.user.setBoolSetting(UserRepository.kvTapConfirmSeen, true);
   }
 
   // rebuilt from the start position: after a wrong answer the cursor sits in
@@ -275,6 +297,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       zoomed: _zoomed,
       tapDirect: _tapDirect,
       onPlay: _phase == _Phase.playing ? _onPlay : _sandboxPlay,
+      onGhost: _ghostWaiting,
     );
 
     final face = !_showMascot
@@ -292,7 +315,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       face: face,
       status: _StatusBanner(phase: _phase, toPlay: engine.toPlay),
       notes: NotesPanel(
-        description: puzzle.description,
+        description: goalHint(l10n, puzzle) ?? puzzle.description,
         notes: _notes,
         translations: _translations,
         lexicon: _lexicon,
@@ -301,6 +324,15 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_ghostPending)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              l10n.tapAgainToConfirm,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary),
+            ),
+          ),
         Wrap(
           alignment: WrapAlignment.center,
           children: [
@@ -374,7 +406,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                       child: goban,
                     ),
                   ),
-                  Expanded(child: Center(child: panel)),
+                  // panel under the board, the slack goes above the controls
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child:
+                          Align(alignment: Alignment.topCenter, child: panel),
+                    ),
+                  ),
                   controls,
                 ],
               );

@@ -16,6 +16,7 @@ import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
 import '../goban/board.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/goal_labels.dart';
 import '../goban/goban_view.dart';
 import '../widgets/display_sheet.dart';
 import '../widgets/mascot.dart';
@@ -65,6 +66,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _zoomed = true;
   bool _autoNext = false;
   bool _tapDirect = false;
+  bool _confirmHintDone = true;
+  bool _ghostPending = false;
   bool _showMascot = true;
   bool _surprise = false;
   Timer? _replayTimer;
@@ -116,6 +119,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         .boolSetting(UserRepository.settingAutoNext, fallback: false);
     _tapDirect = await widget.user
         .boolSetting(UserRepository.settingTapDirect, fallback: false);
+    _confirmHintDone = _tapDirect ||
+        await widget.user
+            .boolSetting(UserRepository.kvTapConfirmSeen, fallback: false);
     _showMascot = await widget.user
         .boolSetting(UserRepository.settingShowMascot, fallback: true);
     _rating = (await widget.user.rating()) ?? 15;
@@ -138,6 +144,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     _autoNext = false;
     _tapDirect = await widget.user
         .boolSetting(UserRepository.settingTapDirect, fallback: false);
+    _confirmHintDone = _tapDirect ||
+        await widget.user
+            .boolSetting(UserRepository.kvTapConfirmSeen, fallback: false);
     _showMascot = await widget.user
         .boolSetting(UserRepository.settingShowMascot, fallback: true);
     _rating = (await widget.user.rating()) ?? 15;
@@ -313,6 +322,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   }
 
   void _onPlay(Point<int> p) {
+    _confirmHintLearned();
     final result = _engine!.play(p);
     setState(() {
       _hintZone = null;
@@ -384,6 +394,21 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     });
   }
 
+  // shown under the board until the player confirms a stone once, then never
+  void _ghostWaiting() {
+    if (_confirmHintDone) return;
+    setState(() => _ghostPending = true);
+  }
+
+  Future<void> _confirmHintLearned() async {
+    if (_confirmHintDone) return;
+    setState(() {
+      _confirmHintDone = true;
+      _ghostPending = false;
+    });
+    await widget.user.setBoolSetting(UserRepository.kvTapConfirmSeen, true);
+  }
+
   Future<void> _retry() async {
     final puzzle = await widget.repo.puzzle(_puzzle!.id);
     if (!mounted) return;
@@ -439,6 +464,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       canPop: popSafe,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
+        if (!await _confirmLeaveDaily()) return;
         await _finish(solved: false);
         if (!mounted) return;
         // ignore: use_build_context_synchronously
@@ -446,6 +472,29 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       },
       child: _scaffold(context, title),
     );
+  }
+
+  // the slot dies with the screen, say it before it happens
+  Future<bool> _confirmLeaveDaily() async {
+    final l10n = AppLocalizations.of(context)!;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.leaveDailyTitle),
+        content: Text(l10n.leaveDailyBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.leaveAction),
+          ),
+        ],
+      ),
+    );
+    return leave ?? false;
   }
 
   Widget _scaffold(BuildContext context, String title) {
@@ -544,13 +593,14 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       zoomed: _zoomed,
       tapDirect: _tapDirect,
       onPlay: _phase == _Phase.playing ? _onPlay : _sandboxPlay,
+      onGhost: _ghostWaiting,
     );
 
     final panel = TutorPanel(
       face: face,
       status: _StatusLine(phase: _phase, delta: _lastDelta),
       notes: NotesPanel(
-        description: puzzle.description,
+        description: goalHint(l10n, puzzle) ?? puzzle.description,
         notes: _notes,
         translations: _translations,
         lexicon: _lexicon,
@@ -559,6 +609,15 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_ghostPending)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              l10n.tapAgainToConfirm,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary),
+            ),
+          ),
         Text(
           _isDaily
               ? '${_dailySlot + 1}/${_dailyState?.ids.length ?? 3}'
@@ -627,7 +686,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                   child: goban,
                 ),
               ),
-              Expanded(child: Center(child: panel)),
+              // panel under the board, the slack goes above the controls
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Align(alignment: Alignment.topCenter, child: panel),
+                ),
+              ),
               controls,
             ],
           );
@@ -695,11 +759,15 @@ class _StatusLine extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final (text, color) = switch (phase) {
       _Phase.solved => (
-          '${l10n.solvedBang}${delta == null ? '' : ' (+${delta!.toStringAsFixed(1)})'}',
+          delta == null
+              ? l10n.solvedBang
+              : l10n.solvedWithDelta('+${delta!.toStringAsFixed(1)}'),
           Colors.green
         ),
       _Phase.failed => (
-          '${l10n.wrong}${delta == null ? '' : ' (${delta!.toStringAsFixed(1)})'}',
+          delta == null
+              ? l10n.wrong
+              : l10n.wrongWithDelta(delta!.toStringAsFixed(1)),
           Colors.red
         ),
       _ => (l10n.yourMove, Theme.of(context).colorScheme.onSurface),

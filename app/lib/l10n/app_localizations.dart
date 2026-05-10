@@ -521,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingNoRating.
   ///
   /// In en, this message translates to:
-  /// **'Training — no rating'**
+  /// **'Training, no rating'**
   String get trainingNoRating;
 
   /// No description provided for @howToPlay.
@@ -917,7 +917,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakCaption.
   ///
   /// In en, this message translates to:
-  /// **'streak (best {best})'**
+  /// **'active days (best {best})'**
   String streakCaption(String best);
 
   /// No description provided for @medianSolve.
@@ -1111,6 +1111,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} solved'**
   String nSolved(int n);
+
+  /// No description provided for @goalLifeAndDeath.
+  ///
+  /// In en, this message translates to:
+  /// **'Life and death: live, or kill.'**
+  String get goalLifeAndDeath;
+
+  /// No description provided for @goalTesuji.
+  ///
+  /// In en, this message translates to:
+  /// **'Tesuji: find the clever move.'**
+  String get goalTesuji;
+
+  /// No description provided for @goalJoseki.
+  ///
+  /// In en, this message translates to:
+  /// **'Joseki: find the standard move.'**
+  String get goalJoseki;
+
+  /// No description provided for @goalFuseki.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuseki: find the best direction.'**
+  String get goalFuseki;
+
+  /// No description provided for @goalEndgame.
+  ///
+  /// In en, this message translates to:
+  /// **'Endgame: find the biggest point.'**
+  String get goalEndgame;
+
+  /// No description provided for @goalBestMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the best move.'**
+  String get goalBestMove;
+
+  /// No description provided for @tapAgainToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the same point again to confirm'**
+  String get tapAgainToConfirm;
+
+  /// No description provided for @dailyOneTry.
+  ///
+  /// In en, this message translates to:
+  /// **'One try each, your rating counts'**
+  String get dailyOneTry;
+
+  /// No description provided for @leaveDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this one?'**
+  String get leaveDailyTitle;
+
+  /// No description provided for @leaveDailyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It counts as failed. One try a day, so you cannot come back to it.'**
+  String get leaveDailyBody;
+
+  /// No description provided for @leaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveAction;
+
+  /// No description provided for @startHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here'**
+  String get startHere;
+
+  /// No description provided for @nothingSolvedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing solved yet. The charts fill in as you solve.'**
+  String get nothingSolvedYet;
+
+  /// No description provided for @wrongWithDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong ({delta} rating)'**
+  String wrongWithDelta(String delta);
+
+  /// No description provided for @solvedWithDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved! ({delta} rating)'**
+  String solvedWithDelta(String delta);
 }
 
 class _AppLocalizationsDelegate

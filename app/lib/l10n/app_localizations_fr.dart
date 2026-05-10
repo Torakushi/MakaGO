@@ -233,7 +233,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ranked => 'Classé';
 
   @override
-  String get trainingNoRating => 'Entraînement — sans classement';
+  String get trainingNoRating => 'Entraînement, sans classement';
 
   @override
   String get howToPlay => 'Comment veux-tu jouer ?';
@@ -455,7 +455,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String streakCaption(String best) {
-    return 'série (record $best)';
+    return 'jours actifs (record $best)';
   }
 
   @override
@@ -565,5 +565,56 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String nSolved(int n) {
     return '$n résolus';
+  }
+
+  @override
+  String get goalLifeAndDeath => 'Vie et mort : vivre, ou tuer.';
+
+  @override
+  String get goalTesuji => 'Tesuji : trouve le coup habile.';
+
+  @override
+  String get goalJoseki => 'Joseki : trouve le coup standard.';
+
+  @override
+  String get goalFuseki => 'Fuseki : trouve la bonne direction.';
+
+  @override
+  String get goalEndgame => 'Yose : trouve le plus gros point.';
+
+  @override
+  String get goalBestMove => 'Trouve le meilleur coup.';
+
+  @override
+  String get tapAgainToConfirm => 'Retape le même point pour confirmer';
+
+  @override
+  String get dailyOneTry => 'Un essai chacun, ton classement compte';
+
+  @override
+  String get leaveDailyTitle => 'Quitter celui-là ?';
+
+  @override
+  String get leaveDailyBody =>
+      'Il compte comme raté. Un essai par jour, tu ne pourras pas y revenir.';
+
+  @override
+  String get leaveAction => 'Quitter';
+
+  @override
+  String get startHere => 'Commence ici';
+
+  @override
+  String get nothingSolvedYet =>
+      'Rien de résolu pour l\'instant. Les courbes se remplissent au fur et à mesure.';
+
+  @override
+  String wrongWithDelta(String delta) {
+    return 'Raté ($delta de classement)';
+  }
+
+  @override
+  String solvedWithDelta(String delta) {
+    return 'Résolu ! ($delta de classement)';
   }
 }

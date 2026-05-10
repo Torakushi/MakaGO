@@ -233,7 +233,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ranked => 'Ranked';
 
   @override
-  String get trainingNoRating => 'Training — no rating';
+  String get trainingNoRating => 'Training, no rating';
 
   @override
   String get howToPlay => 'How do you want to play?';
@@ -453,7 +453,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String streakCaption(String best) {
-    return 'streak (best $best)';
+    return 'active days (best $best)';
   }
 
   @override
@@ -562,5 +562,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String nSolved(int n) {
     return '$n solved';
+  }
+
+  @override
+  String get goalLifeAndDeath => 'Life and death: live, or kill.';
+
+  @override
+  String get goalTesuji => 'Tesuji: find the clever move.';
+
+  @override
+  String get goalJoseki => 'Joseki: find the standard move.';
+
+  @override
+  String get goalFuseki => 'Fuseki: find the best direction.';
+
+  @override
+  String get goalEndgame => 'Endgame: find the biggest point.';
+
+  @override
+  String get goalBestMove => 'Find the best move.';
+
+  @override
+  String get tapAgainToConfirm => 'Tap the same point again to confirm';
+
+  @override
+  String get dailyOneTry => 'One try each, your rating counts';
+
+  @override
+  String get leaveDailyTitle => 'Leave this one?';
+
+  @override
+  String get leaveDailyBody =>
+      'It counts as failed. One try a day, so you cannot come back to it.';
+
+  @override
+  String get leaveAction => 'Leave';
+
+  @override
+  String get startHere => 'Start here';
+
+  @override
+  String get nothingSolvedYet =>
+      'Nothing solved yet. The charts fill in as you solve.';
+
+  @override
+  String wrongWithDelta(String delta) {
+    return 'Wrong ($delta rating)';
+  }
+
+  @override
+  String solvedWithDelta(String delta) {
+    return 'Solved! ($delta rating)';
   }
 }

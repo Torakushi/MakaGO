@@ -79,7 +79,7 @@
   "yourMove": "Your move",
   "training": "Training",
   "ranked": "Ranked",
-  "trainingNoRating": "Training — no rating",
+  "trainingNoRating": "Training, no rating",
   "howToPlay": "How do you want to play?",
   "noPuzzleAvailable": "No puzzle available around your level right now. Come back after the solved ones cool down!",
   "sessionDone": "Session done!",
@@ -177,7 +177,7 @@
       "n": {"type": "int"}
     }
   },
-  "streakCaption": "streak (best {best})",
+  "streakCaption": "active days (best {best})",
   "@streakCaption": {
     "placeholders": {
       "best": {"type": "String"}
@@ -239,6 +239,31 @@
   "@nSolved": {
     "placeholders": {
       "n": {"type": "int"}
+    }
+  },
+  "goalLifeAndDeath": "Life and death: live, or kill.",
+  "goalTesuji": "Tesuji: find the clever move.",
+  "goalJoseki": "Joseki: find the standard move.",
+  "goalFuseki": "Fuseki: find the best direction.",
+  "goalEndgame": "Endgame: find the biggest point.",
+  "goalBestMove": "Find the best move.",
+  "tapAgainToConfirm": "Tap the same point again to confirm",
+  "dailyOneTry": "One try each, your rating counts",
+  "leaveDailyTitle": "Leave this one?",
+  "leaveDailyBody": "It counts as failed. One try a day, so you cannot come back to it.",
+  "leaveAction": "Leave",
+  "startHere": "Start here",
+  "nothingSolvedYet": "Nothing solved yet. The charts fill in as you solve.",
+  "wrongWithDelta": "Wrong ({delta} rating)",
+  "@wrongWithDelta": {
+    "placeholders": {
+      "delta": {"type": "String"}
+    }
+  },
+  "solvedWithDelta": "Solved! ({delta} rating)",
+  "@solvedWithDelta": {
+    "placeholders": {
+      "delta": {"type": "String"}
     }
   }
 }

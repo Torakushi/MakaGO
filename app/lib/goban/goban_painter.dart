@@ -279,7 +279,7 @@ class GobanPainter extends CustomPainter {
             (toPlay == Stone.black ? Colors.black : Colors.white).withValues(alpha: 0.45),
     );
     final cross = Paint()
-      ..color = Colors.redAccent.withValues(alpha: 0.8)
+      ..color = theme.ghostMark.withValues(alpha: 0.85)
       ..strokeWidth = max(1.5, cell * 0.04);
     canvas.drawLine(c - Offset(r * 1.6, 0), c + Offset(r * 1.6, 0), cross);
     canvas.drawLine(c - Offset(0, r * 1.6), c + Offset(0, r * 1.6), cross);

@@ -74,6 +74,9 @@ class Puzzle {
   final bool fixedMoves;
   final bool manualOpponent;
 
+  // what the author called it, the only clue when the text says nothing
+  final String? type;
+
   const Puzzle({
     required this.id,
     required this.collectionId,
@@ -85,6 +88,7 @@ class Puzzle {
     required this.toPlay,
     this.fixedMoves = false,
     this.manualOpponent = false,
+    this.type,
   });
 
   factory Puzzle.fromRow(Map<String, Object?> row) {
@@ -109,6 +113,7 @@ class Puzzle {
           row['initial_player'] == 'white' ? Stone.white : Stone.black,
       fixedMoves: row['player_move_mode'] == 'fixed',
       manualOpponent: row['opponent_move_mode'] == 'manual',
+      type: row['puzzle_type'] as String?,
     );
   }
 }

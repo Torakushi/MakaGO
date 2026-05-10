@@ -189,6 +189,21 @@ class _StatsScreenState extends State<StatsScreen> {
                               l10n.medianSolve),
                       ],
                     ),
+                    if (data.solved == 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 24),
+                        child: Text(
+                          l10n.nothingSolvedYet,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant),
+                        ),
+                      ),
                     if (data.perDay.any((n) => n > 0)) ...[
                       const SizedBox(height: 24),
                       Text(l10n.solvedPerDay,

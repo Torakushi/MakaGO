@@ -32,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   double? _rating;
   DailyState? _daily;
   List<Puzzle>? _dailyPuzzles;
+  bool _nothingSolved = false;
 
   @override
   void initState() {
@@ -42,7 +43,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _refresh() async {
     final rating = await widget.user.rating();
-    if (mounted) setState(() => _rating = rating);
+    final progress = await widget.user.allProgress();
+    final solved = progress.values
+        .any((p) => p.status == ProgressStatus.solved);
+    if (mounted) {
+      setState(() {
+        _rating = rating;
+        _nothingSolved = !solved;
+      });
+    }
     if (rating == null) return;
     final store = DailyStore(puzzles: widget.repo, user: widget.user);
     final daily = await store.load(DateTime.now(),
@@ -76,6 +85,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final puzzles = _dailyPuzzles!;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 24),
+      // the card and the page share a cream in the light theme
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -92,6 +106,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: Theme.of(context).textTheme.labelSmall),
                 ],
               ],
+            ),
+            Text(
+              l10n.dailyOneTry,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 8),
             Row(
@@ -118,9 +137,11 @@ class _HomeScreenState extends State<HomeScreen> {
       DailySlotState.pending => const Icon(Icons.chevron_right, size: 14),
     };
     // one wood tile per slot, square whatever the zoom region is shaped like
+    // landscape is short, the tiles give the room back to the buttons
+    final side = MediaQuery.sizeOf(context).height < 500 ? 72.0 : 104.0;
     final tile = Container(
-      width: 104,
-      height: 104,
+      width: side,
+      height: side,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: appGobanTheme.value.wood,
@@ -159,6 +180,26 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // nothing solved yet, point at the tutorials instead of the rated modes
+  Widget _learnButton(BuildContext context, AppLocalizations l10n) {
+    final button = OutlinedButton.icon(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => LearnScreen(repo: widget.repo, user: widget.user),
+        ),
+      ),
+      icon: const Icon(Icons.school_outlined),
+      label: Text(l10n.learn),
+    );
+    if (!_nothingSolved) return button;
+    return Badge(
+      label: Text(l10n.startHere),
+      alignment: Alignment.topRight,
+      child: button,
     );
   }
 
@@ -280,17 +321,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 label: Text(l10n.collections),
               ),
               const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        LearnScreen(repo: widget.repo, user: widget.user),
-                  ),
-                ),
-                icon: const Icon(Icons.school_outlined),
-                label: Text(l10n.learn),
-              ),
+              _learnButton(context, l10n),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(

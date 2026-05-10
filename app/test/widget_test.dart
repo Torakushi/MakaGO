@@ -584,8 +584,11 @@ void main() {
     await settleReal(tester);
     expect(find.textContaining('1/3'), findsOneWidget);
 
-    // the android back button, the screen records the fail before it closes
+    // the android back button asks first, the slot is at stake
     await tester.binding.handlePopRoute();
+    await settleReal(tester);
+    expect(find.text('Leave this one?'), findsOneWidget);
+    await tester.tap(find.text('Leave'));
     await settleReal(tester);
 
     expect(find.text('Daily puzzles'), findsOneWidget);
@@ -638,6 +641,36 @@ void main() {
     // stones land one at a time, a single pump shows the first
     await tester.pump(const Duration(milliseconds: 700));
     expect(stones(), initial + 1);
+  });
+
+  testWidgets('cancelling the leave dialog keeps the daily slot',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byType(GobanView).first);
+    await settleReal(tester);
+
+    await tester.binding.handlePopRoute();
+    await settleReal(tester);
+    await tester.tap(find.text('Cancel'));
+    await settleReal(tester);
+
+    // still on the puzzle, nothing recorded
+    expect(find.textContaining('1/3'), findsOneWidget);
+    final rating = await tester.runAsync(() => user.rating());
+    expect(rating, 15);
+  });
+
+  testWidgets('the home points a fresh player at the tutorials',
+      (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Start here'), findsOneWidget);
+  });
+
+  testWidgets('the start here badge goes once something is solved',
+      (tester) async {
+    await tester.runAsync(() => user.recordAttempt(19357, solved: true));
+    await pumpApp(tester);
+    expect(find.text('Start here'), findsNothing);
   });
 
   testWidgets('locale fr translates the ui', (tester) async {

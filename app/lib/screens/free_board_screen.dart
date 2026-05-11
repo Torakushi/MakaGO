@@ -160,10 +160,12 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
+                tooltip: l10n.komiDown,
                 icon: const Icon(Icons.remove),
                 onPressed: () => setState(() => _komi -= 0.5),
               ),
               IconButton(
+                tooltip: l10n.komiUp,
                 icon: const Icon(Icons.add),
                 onPressed: () => setState(() => _komi += 0.5),
               ),

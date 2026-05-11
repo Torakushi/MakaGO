@@ -15,6 +15,7 @@ import '../domain/quick_play.dart';
 import '../domain/rating.dart';
 import '../engine/puzzle_engine.dart';
 import '../goban/board.dart';
+import '../domain/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/goal_labels.dart';
 import '../goban/goban_view.dart';
@@ -757,18 +758,19 @@ class _StatusLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final brightness = Theme.of(context).brightness;
     final (text, color) = switch (phase) {
       _Phase.solved => (
           delta == null
               ? l10n.solvedBang
               : l10n.solvedWithDelta('+${delta!.toStringAsFixed(1)}'),
-          Colors.green
+          solvedColor(brightness)
         ),
       _Phase.failed => (
           delta == null
               ? l10n.wrong
               : l10n.wrongWithDelta(delta!.toStringAsFixed(1)),
-          Colors.red
+          failedColor(brightness)
         ),
       _ => (l10n.yourMove, Theme.of(context).colorScheme.onSurface),
     };

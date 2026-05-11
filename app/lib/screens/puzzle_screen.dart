@@ -13,6 +13,7 @@ import '../domain/language.dart';
 import '../domain/lexicon.dart';
 import '../domain/rating.dart' show rankLabel;
 import '../goban/board.dart';
+import '../domain/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/goal_labels.dart';
 import '../goban/goban_view.dart';
@@ -450,13 +451,14 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final brightness = Theme.of(context).brightness;
     final (text, color) = switch (phase) {
       _Phase.playing => (
           toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,
           Theme.of(context).colorScheme.onSurface
         ),
-      _Phase.solved => (l10n.solvedExplore, Colors.green),
-      _Phase.failed => (l10n.wrongExplore, Colors.red),
+      _Phase.solved => (l10n.solvedExplore, solvedColor(brightness)),
+      _Phase.failed => (l10n.wrongExplore, failedColor(brightness)),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

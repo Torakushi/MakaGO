@@ -7,6 +7,7 @@ import '../data/user_repository.dart';
 import '../domain/calibration.dart';
 import '../domain/daily.dart';
 import '../domain/rating.dart';
+import '../domain/theme.dart';
 import '../goban/goban_theme.dart';
 import '../goban/goban_view.dart';
 import 'collections_screen.dart';
@@ -131,10 +132,15 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _dailySlot(
       BuildContext context, int slot, Puzzle puzzle, DailySlotState state) {
     final pending = state == DailySlotState.pending;
+    // the marker grows with the label, someone who needs big text needs it too
+    final brightness = Theme.of(context).brightness;
+    final iconSize = MediaQuery.textScalerOf(context).scale(14);
     final icon = switch (state) {
-      DailySlotState.solved => const Icon(Icons.check, size: 14, color: Colors.green),
-      DailySlotState.failed => const Icon(Icons.close, size: 14, color: Colors.red),
-      DailySlotState.pending => const Icon(Icons.chevron_right, size: 14),
+      DailySlotState.solved => Icon(Icons.check,
+          size: iconSize, color: solvedColor(brightness)),
+      DailySlotState.failed => Icon(Icons.close,
+          size: iconSize, color: failedColor(brightness)),
+      DailySlotState.pending => Icon(Icons.chevron_right, size: iconSize),
     };
     // one wood tile per slot, square whatever the zoom region is shaped like
     // landscape is short, the tiles give the room back to the buttons

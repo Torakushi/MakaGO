@@ -1112,6 +1112,18 @@ abstract class AppLocalizations {
   /// **'{n} solved'**
   String nSolved(int n);
 
+  /// No description provided for @komiDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Less komi'**
+  String get komiDown;
+
+  /// No description provided for @komiUp.
+  ///
+  /// In en, this message translates to:
+  /// **'More komi'**
+  String get komiUp;
+
   /// No description provided for @goalLifeAndDeath.
   ///
   /// In en, this message translates to:

@@ -241,6 +241,8 @@
       "n": {"type": "int"}
     }
   },
+  "komiDown": "Less komi",
+  "komiUp": "More komi",
   "goalLifeAndDeath": "Life and death: live, or kill.",
   "goalTesuji": "Tesuji: find the clever move.",
   "goalJoseki": "Joseki: find the standard move.",

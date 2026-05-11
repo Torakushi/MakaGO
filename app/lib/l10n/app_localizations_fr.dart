@@ -568,6 +568,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get komiDown => 'Moins de komi';
+
+  @override
+  String get komiUp => 'Plus de komi';
+
+  @override
   String get goalLifeAndDeath => 'Vie et mort : vivre, ou tuer.';
 
   @override

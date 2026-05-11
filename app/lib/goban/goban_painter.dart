@@ -94,7 +94,7 @@ class GobanPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = max(2.0, cell * 0.08)
-          ..color = Colors.deepOrange.withValues(alpha: 0.8),
+          ..color = theme.hintMark.withValues(alpha: 0.85),
       );
     }
 

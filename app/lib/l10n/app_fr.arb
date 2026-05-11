@@ -169,6 +169,8 @@
   "showTranslation": "Voir la traduction",
   "byLevel": "Par niveau",
   "nSolved": "{n} résolus",
+  "komiDown": "Moins de komi",
+  "komiUp": "Plus de komi",
   "goalLifeAndDeath": "Vie et mort : vivre, ou tuer.",
   "goalTesuji": "Tesuji : trouve le coup habile.",
   "goalJoseki": "Joseki : trouve le coup standard.",

@@ -173,22 +173,19 @@ class _StatsScreenState extends State<StatsScreen> {
                       ),
                     ],
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        _tile(context, '${data.attempts}',
-                            l10n.attemptsCaption),
-                        _tile(
-                            context,
-                            '${(100 * data.solved / data.attempts).round()}%',
-                            l10n.solvedCaption),
-                        _tile(context, l10n.streakValue(data.currentStreak),
-                            l10n.streakCaption(
-                                l10n.streakValue(data.bestStreak))),
-                        if (data.medianMs != null)
-                          _tile(context, formatDuration(data.medianMs!),
-                              l10n.medianSolve),
-                      ],
-                    ),
+                    _tileRows(context, [
+                      _tile(context, '${data.attempts}', l10n.attemptsCaption),
+                      _tile(
+                          context,
+                          '${(100 * data.solved / data.attempts).round()}%',
+                          l10n.solvedCaption),
+                      _tile(context, l10n.streakValue(data.currentStreak),
+                          l10n.streakCaption(
+                              l10n.streakValue(data.bestStreak))),
+                      if (data.medianMs != null)
+                        _tile(context, formatDuration(data.medianMs!),
+                            l10n.medianSolve),
+                    ]),
                     if (data.solved == 0)
                       Padding(
                         padding: const EdgeInsets.only(top: 24),
@@ -274,21 +271,40 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   Widget _tile(BuildContext context, String value, String caption) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(value, style: Theme.of(context).textTheme.titleLarge),
-          Text(
-            caption,
-            textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        Text(value, style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          caption,
+          textAlign: TextAlign.center,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ],
     );
+  }
+
+  // four captions across cut words in half at a big text size, go two by two
+  Widget _tileRows(BuildContext context, List<Widget> tiles) {
+    final perRow =
+        MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : tiles.length;
+    final rows = <Widget>[];
+    for (var i = 0; i < tiles.length; i += perRow) {
+      final slice = tiles.skip(i).take(perRow).toList();
+      rows.add(Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [for (final t in slice) Expanded(child: t)],
+      ));
+    }
+    return Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const SizedBox(height: 16),
+            rows[i],
+          ]
+        ]);
   }
 }
 

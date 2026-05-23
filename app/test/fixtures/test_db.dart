@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:makago/data/puzzle_repository.dart' show textHash;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-Future<Database> openFixtureDb({bool extraRanked = false}) async {
+Future<Database> openFixtureDb({bool extraRanked = false, int extraPool = 0}) async {
   sqfliteFfiInit();
   final db = await databaseFactoryFfi.openDatabase(
     inMemoryDatabasePath,
@@ -79,8 +79,13 @@ Future<Database> openFixtureDb({bool extraRanked = false}) async {
 
   // three plain one-move puzzles so the daily draw cannot drain the pool.
   // the domain tests expect exact ids, so these are opt in
-  for (final (id, rank)
-      in extraRanked ? [(555010, 6), (555011, 11), (555012, 16)] : <(int, int)>[]) {
+  // extraPool adds more of the same around rank 15, for the tests that need a
+  // whole session of ten
+  final extras = [
+    if (extraRanked) ...[(555010, 6), (555011, 11), (555012, 16)],
+    for (var i = 0; i < extraPool; i++) (555100 + i, 14 + i % 3),
+  ];
+  for (final (id, rank) in extras) {
     await db.insert('puzzles', {
       'id': id,
       'collection_id': 10093,

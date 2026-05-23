@@ -598,14 +598,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dailyOneTry => 'Un essai chacun, ton classement compte';
 
   @override
-  String get leaveDailyTitle => 'Quitter celui-là ?';
+  String get leaveTitle => 'Quitter celui-là ?';
 
   @override
   String get leaveDailyBody =>
       'Il compte comme raté. Un essai par jour, tu ne pourras pas y revenir.';
 
   @override
+  String get leaveRankedBody => 'Il compte comme raté et ton classement bouge.';
+
+  @override
   String get leaveAction => 'Quitter';
+
+  @override
+  String get speedupTitle => 'Jouer plus vite ?';
+
+  @override
+  String get speedupBody =>
+      'Deux réglages divisent les taps par deux : l\'app peut passer au problème suivant toute seule, et un seul tap peut poser la pierre sans confirmation. Tu peux les changer quand tu veux dans les réglages.';
+
+  @override
+  String get speedupEnable => 'Activer les deux';
+
+  @override
+  String get speedupKeep => 'Laisser comme ça';
 
   @override
   String get startHere => 'Commence ici';

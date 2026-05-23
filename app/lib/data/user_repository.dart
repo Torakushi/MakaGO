@@ -52,6 +52,7 @@ class UserRepository {
   static const settingGobanTheme = 'goban_theme';
   static const kvMakaIntroduced = 'maka_introduced';
   static const kvTapConfirmSeen = 'tap_confirm_seen';
+  static const kvSpeedupOffered = 'speedup_offered';
   static const kvDailyDate = 'daily_date';
   static const kvDailyIds = 'daily_ids';
   static const kvDailyState = 'daily_state';

@@ -442,6 +442,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     }
     if (_played >= sessionLength) {
       setState(() => _phase = _Phase.recap);
+      _offerSpeedup();
     } else {
       _loadNext();
     }
@@ -456,16 +457,18 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _ when _mode == AttemptMode.training => l10n.training,
       _ => '${l10n.quickPlay} • ${ratingLabel(_rating)}',
     };
-    // leaving a daily mid solve burns the attempt, one chance a day
-    final popSafe = !_isDaily ||
-        _phase != _Phase.playing ||
-        _dailyState == null ||
-        _dailyState!.states[_dailySlot] != DailySlotState.pending;
+    // leaving mid solve burns the attempt: a daily has one try a day, and a
+    // ranked puzzle would otherwise be free to look at and walk away from
+    final atStake = _phase == _Phase.playing &&
+        (_isDaily
+            ? _dailyState != null &&
+                _dailyState!.states[_dailySlot] == DailySlotState.pending
+            : _firstAttempt && _puzzle?.rank != null);
     return PopScope(
-      canPop: popSafe,
+      canPop: !atStake,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (!await _confirmLeaveDaily()) return;
+        if (!await _confirmLeave()) return;
         await _finish(solved: false);
         if (!mounted) return;
         // ignore: use_build_context_synchronously
@@ -475,14 +478,54 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     );
   }
 
-  // the slot dies with the screen, say it before it happens
-  Future<bool> _confirmLeaveDaily() async {
+  // measured on the pixel: a session costs three taps a puzzle with both of
+  // these off, one with both on. offered once, at the end of a session
+  Future<void> _offerSpeedup() async {
+    if (_autoNext && _tapDirect) return;
+    if (await widget.user
+        .boolSetting(UserRepository.kvSpeedupOffered, fallback: false)) {
+      return;
+    }
+    await widget.user.setBoolSetting(UserRepository.kvSpeedupOffered, true);
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final yes = await showDialog<bool>(
+      // ignore: use_build_context_synchronously
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.speedupTitle),
+        content: Text(l10n.speedupBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.speedupKeep),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.speedupEnable),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    await widget.user.setBoolSetting(UserRepository.settingAutoNext, true);
+    await widget.user.setBoolSetting(UserRepository.settingTapDirect, true);
+    if (!mounted) return;
+    setState(() {
+      _autoNext = true;
+      _tapDirect = true;
+      _confirmHintDone = true;
+    });
+  }
+
+  // the attempt dies with the screen, say it before it happens
+  Future<bool> _confirmLeave() async {
     final l10n = AppLocalizations.of(context)!;
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.leaveDailyTitle),
-        content: Text(l10n.leaveDailyBody),
+        title: Text(l10n.leaveTitle),
+        content: Text(_isDaily ? l10n.leaveDailyBody : l10n.leaveRankedBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

@@ -597,6 +597,64 @@ void main() {
     expect(rating, lessThan(15));
   });
 
+  testWidgets('leaving a ranked quick play puzzle burns the attempt',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+    await tester.tap(find.text('Ranked'));
+    await settleReal(tester);
+
+    // the rating is at stake, the back button must ask first
+    await tester.binding.handlePopRoute();
+    await settleReal(tester);
+    expect(find.text('Leave this one?'), findsOneWidget);
+    expect(find.textContaining('your rating moves'), findsOneWidget);
+    await tester.tap(find.text('Leave'));
+    await settleReal(tester);
+
+    final rating = await tester.runAsync(() => user.rating());
+    expect(rating, lessThan(15));
+    final attempts = await tester.runAsync(() => user.allAttempts());
+    expect(attempts!.length, 1);
+    expect(attempts.single['solved'], 0);
+  });
+
+  testWidgets('cancelling keeps the ranked puzzle open', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+    await tester.tap(find.text('Ranked'));
+    await settleReal(tester);
+
+    await tester.binding.handlePopRoute();
+    await settleReal(tester);
+    await tester.tap(find.text('Cancel'));
+    await settleReal(tester);
+
+    expect(find.byType(GobanView), findsOneWidget);
+    final attempts = await tester.runAsync(() => user.allAttempts());
+    expect(attempts, isEmpty);
+    expect(await tester.runAsync(() => user.rating()), 15);
+  });
+
+  testWidgets('leaving a training puzzle costs nothing', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Quick Play'));
+    await settleReal(tester);
+    await tester.tap(find.text('Training, no rating'));
+    await settleReal(tester);
+
+    await tester.binding.handlePopRoute();
+    await settleReal(tester);
+
+    expect(find.text('Leave this one?'), findsNothing);
+    expect(find.text('Daily puzzles'), findsOneWidget);
+    final attempts = await tester.runAsync(() => user.allAttempts());
+    expect(attempts, isEmpty);
+    expect(await tester.runAsync(() => user.rating()), 15);
+  });
+
   testWidgets('a failed quick play puzzle can show its solution',
       (tester) async {
     await pumpApp(tester);

@@ -1172,11 +1172,11 @@ abstract class AppLocalizations {
   /// **'One try each, your rating counts'**
   String get dailyOneTry;
 
-  /// No description provided for @leaveDailyTitle.
+  /// No description provided for @leaveTitle.
   ///
   /// In en, this message translates to:
   /// **'Leave this one?'**
-  String get leaveDailyTitle;
+  String get leaveTitle;
 
   /// No description provided for @leaveDailyBody.
   ///
@@ -1184,11 +1184,41 @@ abstract class AppLocalizations {
   /// **'It counts as failed. One try a day, so you cannot come back to it.'**
   String get leaveDailyBody;
 
+  /// No description provided for @leaveRankedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It counts as failed and your rating moves.'**
+  String get leaveRankedBody;
+
   /// No description provided for @leaveAction.
   ///
   /// In en, this message translates to:
   /// **'Leave'**
   String get leaveAction;
+
+  /// No description provided for @speedupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play faster?'**
+  String get speedupTitle;
+
+  /// No description provided for @speedupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two settings cut the taps in half: the app can go to the next puzzle on its own, and one tap can play the stone with no confirmation. You can change them any time in the settings.'**
+  String get speedupBody;
+
+  /// No description provided for @speedupEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn both on'**
+  String get speedupEnable;
+
+  /// No description provided for @speedupKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as is'**
+  String get speedupKeep;
 
   /// No description provided for @startHere.
   ///

@@ -595,14 +595,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOneTry => 'One try each, your rating counts';
 
   @override
-  String get leaveDailyTitle => 'Leave this one?';
+  String get leaveTitle => 'Leave this one?';
 
   @override
   String get leaveDailyBody =>
       'It counts as failed. One try a day, so you cannot come back to it.';
 
   @override
+  String get leaveRankedBody => 'It counts as failed and your rating moves.';
+
+  @override
   String get leaveAction => 'Leave';
+
+  @override
+  String get speedupTitle => 'Play faster?';
+
+  @override
+  String get speedupBody =>
+      'Two settings cut the taps in half: the app can go to the next puzzle on its own, and one tap can play the stone with no confirmation. You can change them any time in the settings.';
+
+  @override
+  String get speedupEnable => 'Turn both on';
+
+  @override
+  String get speedupKeep => 'Keep as is';
 
   @override
   String get startHere => 'Start here';

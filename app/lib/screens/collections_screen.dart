@@ -156,6 +156,8 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   void _openFilters() {
     showModalBottomSheet<void>(
       context: context,
+      // landscape or a big font would clip the sheet, and it must still scroll
+      isScrollControlled: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setSheet) {
           void both(void Function() f) {
@@ -163,7 +165,9 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
             setState(() {});
           }
 
-          return Padding(
+          return SafeArea(
+              child: SingleChildScrollView(
+                  child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -228,7 +232,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                 ),
               ],
             ),
-          );
+          )));
         },
       ),
     );

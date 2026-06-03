@@ -597,6 +597,57 @@ void main() {
     expect(rating, lessThan(15));
   });
 
+  testWidgets('a collection shows how many of its puzzles are solved',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining('2021vs'));
+    await settleReal(tester);
+
+    // nothing solved yet, and the header says so
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+    final header = tester.widget<Text>(find.textContaining('solved'));
+    expect(header.data, startsWith('0/'));
+    expect(header.data, endsWith(' solved'));
+  });
+
+  testWidgets('solving a puzzle ticks its row in the collection',
+      (tester) async {
+    await openFirstPuzzle(tester);
+    // the corner solves this one
+    final spot = emptySpot(tester, col: 0, row: 0);
+    await tester.tapAt(spot);
+    await tester.pump();
+    await tester.tapAt(spot);
+    await settleReal(tester);
+    expect(find.textContaining('Solved'), findsOneWidget);
+
+    await tester.pageBack();
+    await settleReal(tester);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.textContaining('1/'), findsOneWidget);
+  });
+
+  testWidgets('the filters sheet stays reachable on a short screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(2400, 1080);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.byIcon(Icons.tune));
+    await settleReal(tester);
+
+    // landscape leaves no room for the whole sheet, it has to scroll
+    await tester.ensureVisible(find.text('Reset'));
+    await settleReal(tester);
+    expect(find.text('Reset'), findsOneWidget);
+  });
+
   testWidgets('leaving a ranked quick play puzzle burns the attempt',
       (tester) async {
     await pumpApp(tester);

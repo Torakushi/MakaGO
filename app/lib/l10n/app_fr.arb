@@ -88,6 +88,8 @@
   "filterCommunityRating": "Note de la communauté",
   "reset": "Réinitialiser",
   "searchCollections": "Chercher une collection",
+  "noCollectionFound": "Aucune collection ne correspond. Essaie un autre mot, ou moins de filtres.",
+  "noFavoriteYet": "Aucun favori. Touche l'étoile d'une collection pour la garder ici.",
   "recommendedForYou": "Recommandées pour toi • {rating}",
   "allCollections": "Toutes les collections",
   "puzzleCount": "{count} problèmes",

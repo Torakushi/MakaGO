@@ -290,6 +290,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchCollections => 'Chercher une collection';
 
   @override
+  String get noCollectionFound =>
+      'Aucune collection ne correspond. Essaie un autre mot, ou moins de filtres.';
+
+  @override
+  String get noFavoriteYet =>
+      'Aucun favori. Touche l\'étoile d\'une collection pour la garder ici.';
+
+  @override
   String recommendedForYou(String rating) {
     return 'Recommandées pour toi • $rating';
   }

@@ -290,6 +290,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchCollections => 'Search collections';
 
   @override
+  String get noCollectionFound =>
+      'No collection matches. Try another word, or fewer filters.';
+
+  @override
+  String get noFavoriteYet =>
+      'No favorite yet. Tap the star on a collection to keep it here.';
+
+  @override
   String recommendedForYou(String rating) {
     return 'Recommended for you • $rating';
   }

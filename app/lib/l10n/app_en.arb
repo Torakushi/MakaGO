@@ -104,6 +104,8 @@
   "filterCommunityRating": "Community rating",
   "reset": "Reset",
   "searchCollections": "Search collections",
+  "noCollectionFound": "No collection matches. Try another word, or fewer filters.",
+  "noFavoriteYet": "No favorite yet. Tap the star on a collection to keep it here.",
   "recommendedForYou": "Recommended for you • {rating}",
   "@recommendedForYou": {
     "placeholders": {

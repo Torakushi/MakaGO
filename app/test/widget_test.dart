@@ -597,6 +597,82 @@ void main() {
     expect(rating, lessThan(15));
   });
 
+  testWidgets('an empty search says so instead of showing a blank page',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.enterText(find.byType(TextField), 'zzzzz');
+    await settleReal(tester);
+
+    expect(find.textContaining('No collection matches'), findsOneWidget);
+  });
+
+  testWidgets('favorites only explains itself when there is no favorite',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    // the rows carry the same icon, aim at the app bar toggle
+    await tester.tap(find.byTooltip('Favorites only'));
+    await settleReal(tester);
+
+    expect(find.textContaining('No favorite yet'), findsOneWidget);
+  });
+
+  testWidgets('the filter sliders show their range without being touched',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.byIcon(Icons.tune));
+    await settleReal(tester);
+
+    // the whole range at rest: weakest to strongest, and both star bounds
+    expect(find.text('30k \u2192 9d'), findsOneWidget);
+    expect(find.text('★ 3.0 \u2192 ★ 5.0'), findsOneWidget);
+  });
+
+  testWidgets('the sort menu ticks the sort in use', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.byIcon(Icons.sort));
+    await settleReal(tester);
+
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    await tester.tap(find.text('Easiest first'));
+    await settleReal(tester);
+    await tester.tap(find.byIcon(Icons.sort));
+    await settleReal(tester);
+    final ticked = tester.widget<Semantics>(
+      find.ancestor(
+        of: find.text('Easiest first'),
+        matching: find.byType(Semantics),
+      ).first,
+    );
+    expect(ticked.properties.selected, isTrue);
+  });
+
+  testWidgets('the search field lets go after a sort is picked',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.byType(TextField));
+    await settleReal(tester);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode!.hasFocus, isTrue);
+
+    await tester.tap(find.byIcon(Icons.sort));
+    await settleReal(tester);
+    await tester.tap(find.text('Most popular'));
+    await settleReal(tester);
+
+    // the closing menu hands focus back and the keyboard would come with it
+    expect(field.focusNode!.hasFocus, isFalse);
+  });
+
   testWidgets('a collection shows how many of its puzzles are solved',
       (tester) async {
     await pumpApp(tester);

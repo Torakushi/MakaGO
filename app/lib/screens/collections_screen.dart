@@ -28,6 +28,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   Map<String, String> _names = const {};
   Map<int, double> _avgRanks = {};
   Map<int, int> _solved = {};
+  final FocusNode _searchFocus = FocusNode();
   Set<int> _favorites = {};
   double? _rating;
   _Sort _sort = _Sort.rating;
@@ -173,8 +174,12 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.filterLevel,
-                    style: Theme.of(context).textTheme.titleSmall),
+                _sliderTitle(
+                  context,
+                  AppLocalizations.of(context)!.filterLevel,
+                  '${rankLabel(_rankRange.start.round())}'
+                      ' \u2192 ${rankLabel(_rankRange.end.round())}',
+                ),
                 RangeSlider(
                   values: _rankRange,
                   min: 0,
@@ -184,10 +189,16 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                     rankLabel(_rankRange.start.round()),
                     rankLabel(_rankRange.end.round()),
                   ),
+                  // the bubble only shows while dragging, talkback needs this
+                  semanticFormatterCallback: (v) => rankLabel(v.round()),
                   onChanged: (v) => both(() => _rankRange = v),
                 ),
-                Text(AppLocalizations.of(context)!.filterCommunityRating,
-                    style: Theme.of(context).textTheme.titleSmall),
+                _sliderTitle(
+                  context,
+                  AppLocalizations.of(context)!.filterCommunityRating,
+                  '★ ${_ratingRange.start.toStringAsFixed(1)}'
+                      ' \u2192 ★ ${_ratingRange.end.toStringAsFixed(1)}',
+                ),
                 RangeSlider(
                   values: _ratingRange,
                   min: 3,
@@ -197,6 +208,8 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                     '★ ${_ratingRange.start.toStringAsFixed(1)}',
                     '★ ${_ratingRange.end.toStringAsFixed(1)}',
                   ),
+                  semanticFormatterCallback: (v) =>
+                      '★ ${v.toStringAsFixed(1)}',
                   onChanged: (v) => both(() => _ratingRange = v),
                 ),
                 if (_types.isNotEmpty) ...[
@@ -237,6 +250,32 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       ),
     );
   }
+
+  // the value has to stay on screen, the slider bubble dies on release
+  Widget _sliderTitle(BuildContext context, String title, String value) => Row(
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleSmall),
+          const Spacer(),
+          Text(value, style: Theme.of(context).textTheme.labelMedium),
+        ],
+      );
+
+  PopupMenuItem<_Sort> _sortItem(_Sort value, String label) => PopupMenuItem(
+        value: value,
+        child: Semantics(
+          selected: _sort == value,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 24,
+                child:
+                    _sort == value ? const Icon(Icons.check, size: 18) : null,
+              ),
+              Text(label),
+            ],
+          ),
+        ),
+      );
 
   Widget _header(BuildContext context, String text) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
@@ -288,6 +327,12 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   }
 
   @override
+  void dispose() {
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final collections = _collections;
@@ -297,33 +342,42 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
         actions: [
           IconButton(
             tooltip: l10n.favoritesOnly,
+            isSelected: _favoritesOnly,
             icon: Icon(_favoritesOnly ? Icons.star : Icons.star_border),
             onPressed: () =>
                 setState(() => _favoritesOnly = !_favoritesOnly),
           ),
           IconButton(
             tooltip: l10n.filters,
+            isSelected: _filtersActive,
             icon: Icon(
               Icons.tune,
               color: _filtersActive
                   ? Theme.of(context).colorScheme.primary
                   : null,
             ),
-            onPressed: _openFilters,
+            onPressed: () {
+              // the keyboard would cover half the results underneath
+              _searchFocus.unfocus();
+              _openFilters();
+            },
           ),
           PopupMenuButton<_Sort>(
             tooltip: l10n.sort,
             icon: const Icon(Icons.sort),
-            onSelected: (s) => setState(() => _sort = s),
+            onOpened: _searchFocus.unfocus,
+            onSelected: (s) {
+              setState(() => _sort = s);
+              // the closing menu hands focus back to the field: the
+              // keyboard has to be pushed away after that frame
+              WidgetsBinding.instance
+                  .addPostFrameCallback((_) => _searchFocus.unfocus());
+            },
             itemBuilder: (_) => [
-              PopupMenuItem(
-                  value: _Sort.rating, child: Text(l10n.sortBestRated)),
-              PopupMenuItem(
-                  value: _Sort.popular, child: Text(l10n.sortMostPopular)),
-              PopupMenuItem(
-                  value: _Sort.level, child: Text(l10n.sortEasiest)),
-              PopupMenuItem(
-                  value: _Sort.progress, child: Text(l10n.sortMostSolved)),
+              _sortItem(_Sort.rating, l10n.sortBestRated),
+              _sortItem(_Sort.popular, l10n.sortMostPopular),
+              _sortItem(_Sort.level, l10n.sortEasiest),
+              _sortItem(_Sort.progress, l10n.sortMostSolved),
             ],
           ),
         ],
@@ -335,6 +389,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                   child: TextField(
+                    focusNode: _searchFocus,
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search),
                       hintText: l10n.searchCollections,
@@ -351,7 +406,23 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                         _search.trim().isEmpty && !_favoritesOnly;
                     final rec = showRec ? _recommended() : const <PuzzleCollection>[];
                     final headers = rec.isEmpty ? 0 : 2;
+                    if (visible.isEmpty && rec.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Text(
+                            _favoritesOnly
+                                ? l10n.noFavoriteYet
+                                : l10n.noCollectionFound,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      );
+                    }
                     return ListView.builder(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       itemCount: visible.length + rec.length + headers,
                       itemBuilder: (context, i) {
                         if (rec.isNotEmpty) {

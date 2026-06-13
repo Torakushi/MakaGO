@@ -626,6 +626,18 @@ abstract class AppLocalizations {
   /// **'Search collections'**
   String get searchCollections;
 
+  /// No description provided for @noCollectionFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No collection matches. Try another word, or fewer filters.'**
+  String get noCollectionFound;
+
+  /// No description provided for @noFavoriteYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite yet. Tap the star on a collection to keep it here.'**
+  String get noFavoriteYet;
+
   /// No description provided for @recommendedForYou.
   ///
   /// In en, this message translates to:

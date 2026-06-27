@@ -650,6 +650,18 @@ abstract class AppLocalizations {
   /// **'All collections'**
   String get allCollections;
 
+  /// No description provided for @collectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} collections'**
+  String collectionCount(int count);
+
+  /// No description provided for @unsolvedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished yet'**
+  String get unsolvedOnly;
+
   /// No description provided for @puzzleCount.
   ///
   /// In en, this message translates to:

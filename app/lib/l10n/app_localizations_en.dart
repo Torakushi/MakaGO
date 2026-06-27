@@ -306,6 +306,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allCollections => 'All collections';
 
   @override
+  String collectionCount(int count) {
+    return '$count collections';
+  }
+
+  @override
+  String get unsolvedOnly => 'Not finished yet';
+
+  @override
   String puzzleCount(int count) {
     return '$count puzzles';
   }

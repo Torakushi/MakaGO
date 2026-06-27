@@ -92,6 +92,8 @@
   "noFavoriteYet": "Aucun favori. Touche l'étoile d'une collection pour la garder ici.",
   "recommendedForYou": "Recommandées pour toi • {rating}",
   "allCollections": "Toutes les collections",
+  "collectionCount": "{count} collections",
+  "unsolvedOnly": "Pas encore terminées",
   "puzzleCount": "{count} problèmes",
   "addToFavorites": "Ajouter aux favoris",
   "removeFromFavorites": "Retirer des favoris",

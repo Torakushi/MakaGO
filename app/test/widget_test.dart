@@ -498,7 +498,8 @@ void main() {
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
     expect(find.textContaining('Recommended for you'), findsOneWidget);
-    expect(find.text('Popular tesuji set'), findsNWidgets(2));
+    // once in the recommended band, and no longer repeated below it
+    expect(find.text('Popular tesuji set'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.tune));
     await settleReal(tester);
@@ -652,6 +653,54 @@ void main() {
       ).first,
     );
     expect(ticked.properties.selected, isTrue);
+  });
+
+  testWidgets('the list says how many collections match', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    final count = find.textContaining(RegExp(r'^\d+ collections$'));
+    final all = tester.widget<Text>(count).data;
+
+    await tester.enterText(find.byType(TextField), 'tesuji');
+    await settleReal(tester);
+    final some = tester.widget<Text>(count).data;
+    expect(some, isNot(all));
+  });
+
+  testWidgets('the not finished filter hides a collection with nothing left',
+      (tester) async {
+    // mark every puzzle of one collection solved: really finished
+    final done = await tester.runAsync(() async {
+      final all = await repo.collections();
+      // this one declares as many puzzles as the fixture really inserts
+      final target =
+          all.firstWhere((c) => c.name.contains('Popular tesuji set'));
+      for (final p in await repo.puzzlesOf(target.id)) {
+        await user.recordAttempt(p.id, solved: true);
+      }
+      return target;
+    });
+
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.enterText(find.byType(TextField), 'tesuji set');
+    await settleReal(tester);
+    expect(find.textContaining(done!.name), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.tune));
+    await settleReal(tester);
+    await tester.tap(find.text('Not finished yet'));
+    await settleReal(tester);
+    // tap the barrier above the sheet to close it
+    await tester.tapAt(const Offset(20, 20));
+    await settleReal(tester);
+
+    // the row is gone, and the empty state proves the list is empty, since
+    // the search field itself still holds the typed text
+    expect(find.byType(ListTile), findsNothing);
+    expect(find.textContaining('No collection matches'), findsOneWidget);
   });
 
   testWidgets('the search field lets go after a sort is picked',

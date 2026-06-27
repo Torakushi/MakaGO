@@ -89,9 +89,12 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     return candidates.take(5).toList();
   }
 
+  bool _unsolvedOnly = false;
+
   bool get _filtersActive =>
       _rankRange != const RangeValues(0, 38) ||
       _ratingRange != const RangeValues(3, 5) ||
+      _unsolvedOnly ||
       _type != null;
 
   Future<void> _setType(String? type) async {
@@ -117,6 +120,11 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
         return false;
       }
       if (_favoritesOnly && !_favorites.contains(c.id)) return false;
+      if (_unsolvedOnly &&
+          c.puzzleCount > 0 &&
+          (_solved[c.id] ?? 0) >= c.puzzleCount) {
+        return false;
+      }
       if (_type != null && !_withType.contains(c.id)) return false;
       if (c.rating < _ratingRange.start || c.rating > _ratingRange.end) {
         return false;
@@ -212,6 +220,18 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                       '★ ${v.toStringAsFixed(1)}',
                   onChanged: (v) => both(() => _ratingRange = v),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilterChip(
+                      label:
+                          Text(AppLocalizations.of(context)!.unsolvedOnly),
+                      selected: _unsolvedOnly,
+                      onSelected: (v) => both(() => _unsolvedOnly = v),
+                    ),
+                  ),
+                ),
                 if (_types.isNotEmpty) ...[
                   Text(AppLocalizations.of(context)!.filterType,
                       style: Theme.of(context).textTheme.titleSmall),
@@ -237,6 +257,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                     onPressed: () => both(() {
                       _rankRange = const RangeValues(0, 38);
                       _ratingRange = const RangeValues(3, 5);
+                      _unsolvedOnly = false;
                       _type = null;
                       _withType = const {};
                     }),
@@ -406,6 +427,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                         _search.trim().isEmpty && !_favoritesOnly;
                     final rec = showRec ? _recommended() : const <PuzzleCollection>[];
                     final headers = rec.isEmpty ? 0 : 2;
+                    final recIds = {for (final c in rec) c.id};
+                    // the same rows twice on one screen reads as a bug
+                    final rest = rec.isEmpty
+                        ? visible
+                        : visible
+                            .where((c) => !recIds.contains(c.id))
+                            .toList();
                     if (visible.isEmpty && rec.isEmpty) {
                       return Center(
                         child: Padding(
@@ -420,10 +448,25 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                         ),
                       );
                     }
-                    return ListView.builder(
+                    return Column(
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+                            // counted before the dedup: it answers "how
+                            // many match", not "how many rows are below"
+                            child: Text(
+                              l10n.collectionCount(visible.length),
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: ListView.builder(
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      itemCount: visible.length + rec.length + headers,
+                      itemCount: rest.length + rec.length + headers,
                       itemBuilder: (context, i) {
                         if (rec.isNotEmpty) {
                           if (i == 0) {
@@ -437,10 +480,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                             return _header(context, l10n.allCollections);
                           }
                           return _collectionTile(
-                              context, visible[i - rec.length - 2]);
+                              context, rest[i - rec.length - 2]);
                         }
-                        return _collectionTile(context, visible[i]);
+                        return _collectionTile(context, rest[i]);
                       },
+                          ),
+                        ),
+                      ],
                     );
                   }),
                 ),

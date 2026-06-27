@@ -113,6 +113,13 @@
     }
   },
   "allCollections": "All collections",
+  "collectionCount": "{count} collections",
+  "@collectionCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "unsolvedOnly": "Not finished yet",
   "puzzleCount": "{count} puzzles",
   "@puzzleCount": {
     "placeholders": {

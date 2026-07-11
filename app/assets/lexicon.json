@@ -1103,6 +1103,241 @@
         "en": "Stones are given away so that capturing them fills the opponent's own liberties and leaves them with a clumsy, eyeless mass while you build a wall outside.\n\nIt looks like losing material. Count the wall, not the prisoners.",
         "fr": "On donne des pierres pour que leur capture comble les libertés de l'adversaire et lui laisse une masse maladroite et sans yeux, pendant que vous construisez un mur à l'extérieur.\n\nCela ressemble à une perte de matériel. Comptez le mur, pas les prisonniers."
       }
+    },
+    {
+      "id": "liberty",
+      "name": {
+        "en": "Liberty",
+        "fr": "Liberté"
+      },
+      "short": {
+        "en": "An empty point right next to a stone. Take them all and the stone leaves the board.",
+        "fr": "Un point vide juste à côté d’une pierre. Prends-les toutes et la pierre quitte le plateau."
+      },
+      "long": {
+        "en": "In the middle of the board a stone has four liberties, one per side. On the edge it has three, in the corner two. Stones of the same colour that touch each other share their liberties, so a group holds better than the same stones apart.\n\nCounting liberties is most of the reading in a fight: the side with more of them usually wins the race.",
+        "fr": "Au milieu du plateau, une pierre a quatre libertés, une par côté. Sur le bord elle en a trois, dans le coin deux. Les pierres de même couleur qui se touchent partagent leurs libertés, donc un groupe tient mieux que les mêmes pierres séparées.\n\nCompter les libertés, c’est l’essentiel de la lecture dans un combat : celui qui en a le plus gagne en général la course."
+      },
+      "also": [
+        "liberties",
+        "libertes"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "...1...",
+          "..1X1..",
+          "...1...",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The black stone has four liberties, the triangles.",
+          "fr": "La pierre noire a quatre libertés, les triangles."
+        }
+      }
+    },
+    {
+      "id": "capture",
+      "name": {
+        "en": "Capture",
+        "fr": "Capture"
+      },
+      "short": {
+        "en": "Filling the last liberty of a stone or a group takes it off the board.",
+        "fr": "Remplir la dernière liberté d’une pierre ou d’un groupe la retire du plateau."
+      },
+      "long": {
+        "en": "You capture by playing on the last empty point next to the enemy group, never on top of it. The stones come off at once and count at the end of the game.\n\nA group you cannot capture is alive, and that is worth more than a few prisoners. Chasing stones that were already lost is a common beginner habit.",
+        "fr": "On capture en jouant sur le dernier point vide à côté du groupe adverse, jamais par-dessus. Les pierres partent d’un coup et comptent à la fin de la partie.\n\nUn groupe qu’on ne peut pas capturer est vivant, et ça vaut mieux que quelques prisonniers. Courir après des pierres déjà perdues est un réflexe de débutant."
+      },
+      "also": [
+        "captures",
+        "capturer"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          "..XX...",
+          ".XooX..",
+          "..X1...",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The two white stones share their liberties. Play the triangle to take the pair.",
+          "fr": "Les deux pierres blanches partagent leurs libertés. Joue le triangle pour prendre la paire."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "group",
+      "name": {
+        "en": "Group",
+        "fr": "Groupe"
+      },
+      "short": {
+        "en": "Stones of the same colour that touch along the lines. They live and die together.",
+        "fr": "Des pierres de même couleur qui se touchent le long des lignes. Elles vivent et meurent ensemble."
+      },
+      "long": {
+        "en": "Touching along a line, not diagonally: two stones side by side are one group, two stones on a diagonal are not. A group shares its liberties, which is why connected stones are hard to kill.\n\nPlayers also say chain or string for the same thing.",
+        "fr": "Se toucher le long d’une ligne, pas en diagonale : deux pierres côte à côte font un groupe, deux pierres en diagonale non. Un groupe partage ses libertés, c’est pour ça que des pierres connectées sont dures à tuer.\n\nOn dit aussi chaîne pour la même chose."
+      },
+      "also": [
+        "groups",
+        "chain",
+        "groupes",
+        "chaine"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          "..XX...",
+          "...X...",
+          ".....X.",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The three stones on the left are one group. The one on the right touches nothing, so it stands alone.",
+          "fr": "Les trois pierres de gauche font un groupe. Celle de droite ne touche rien, elle est seule."
+        }
+      }
+    },
+    {
+      "id": "eye",
+      "name": {
+        "en": "Eye",
+        "fr": "Œil"
+      },
+      "short": {
+        "en": "An empty point your group surrounds. Two real eyes and the group can never be captured.",
+        "fr": "Un point vide entouré par ton groupe. Deux vrais yeux et le groupe ne peut plus être capturé."
+      },
+      "long": {
+        "en": "The opponent cannot fill the point inside an eye, because that stone would come off the board at once. With a single eye a group still dies: the outside liberties run out and the eye is filled last. With two eyes there is no such move left, so the group lives for good.\n\nMaking two eyes, or taking them away, is what life and death is about.",
+        "fr": "L’adversaire ne peut pas remplir le point d’un œil, parce que sa pierre quitterait le plateau aussitôt. Avec un seul œil un groupe meurt quand même : les libertés extérieures s’épuisent et l’œil se remplit en dernier. Avec deux yeux il ne reste plus ce coup, donc le groupe vit pour de bon.\n\nFaire deux yeux, ou les enlever, c’est tout le sujet de la vie et la mort."
+      },
+      "also": [
+        "eyes",
+        "yeux",
+        "oeil"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          ".XXXXX.",
+          ".X1X1X.",
+          ".XXXXX.",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Two eyes, the triangles. White can never play on either, so this group is alive.",
+          "fr": "Deux yeux, les triangles. Blanc ne peut jouer sur aucun des deux, donc ce groupe est vivant."
+        }
+      }
+    },
+    {
+      "id": "false_eye",
+      "name": {
+        "en": "False eye",
+        "fr": "Faux œil"
+      },
+      "short": {
+        "en": "A point that looks like an eye but falls apart, because the stones around it are not solid.",
+        "fr": "Un point qui ressemble à un œil mais qui s’effondre, parce que les pierres autour ne tiennent pas."
+      },
+      "long": {
+        "en": "An eye only counts if the stones making it hold together. When one corner of the eye can be captured, the shape gives way and the point becomes an ordinary liberty. A group with one real eye and one false eye is dead.\n\nCounting eyes without checking their corners is a classic way to lose a group that looked alive.",
+        "fr": "Un œil ne compte que si les pierres qui le font tiennent ensemble. Quand un coin de l’œil peut être capturé, la forme cède et le point devient une liberté ordinaire. Un groupe avec un vrai œil et un faux œil est mort.\n\nCompter les yeux sans regarder leurs coins est une façon classique de perdre un groupe qui semblait vivant."
+      },
+      "also": [
+        "false eyes",
+        "faux yeux",
+        "faux oeil"
+      ]
+    },
+    {
+      "id": "cut",
+      "name": {
+        "en": "Cut",
+        "fr": "Coupe"
+      },
+      "short": {
+        "en": "Playing between two enemy stones so they cannot join.",
+        "fr": "Jouer entre deux pierres adverses pour qu’elles ne puissent pas se rejoindre."
+      },
+      "long": {
+        "en": "A cut splits the opponent in two, and each half then needs its own liberties or its own eyes. It only pays if you can stand the fight, because the cutting stone starts with very few liberties.\n\nThe move that joins your own stones instead is a connection.",
+        "fr": "Une coupe sépare l’adversaire en deux, et chaque moitié doit ensuite trouver ses propres libertés ou ses propres yeux. Ça ne paie que si tu tiens le combat, parce que la pierre de coupe part avec très peu de libertés.\n\nLe coup qui relie tes propres pierres, à l’inverse, est une connexion."
+      },
+      "also": [
+        "cuts",
+        "couper"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "...O...",
+          "...1...",
+          "...O...",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "The two white stones are not joined. Black on the triangle cuts them apart.",
+          "fr": "Les deux pierres blanches ne sont pas reliées. Noir sur le triangle les sépare."
+        },
+        "try": 1,
+        "first": "black"
+      }
+    },
+    {
+      "id": "connection",
+      "name": {
+        "en": "Connection",
+        "fr": "Connexion"
+      },
+      "short": {
+        "en": "Joining your own stones so they share liberties and cannot be split.",
+        "fr": "Relier tes pierres pour qu’elles partagent leurs libertés et ne puissent plus être séparées."
+      },
+      "long": {
+        "en": "The solid connection is playing right next to your own stone. Lighter links exist, like the diagonal or the one space jump: they cost fewer moves but leave a cut to watch.\n\nConnected stones are one group, so they hold more liberties than the same stones apart.",
+        "fr": "La connexion solide, c’est jouer juste à côté de sa pierre. Il existe des liens plus légers, comme la diagonale ou le saut d’un espace : ils coûtent moins de coups mais laissent une coupe à surveiller.\n\nDes pierres connectées font un seul groupe, donc elles ont plus de libertés que les mêmes pierres séparées."
+      },
+      "also": [
+        "connect",
+        "connections",
+        "connexions",
+        "connecter"
+      ],
+      "diagram": {
+        "art": [
+          ".......",
+          ".......",
+          "...X...",
+          "...1...",
+          "...X...",
+          ".......",
+          "......."
+        ],
+        "caption": {
+          "en": "Black on the triangle makes the two stones one group.",
+          "fr": "Noir sur le triangle fait des deux pierres un seul groupe."
+        },
+        "try": 1,
+        "first": "black"
+      }
     }
   ]
 }

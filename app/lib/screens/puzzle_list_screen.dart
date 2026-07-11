@@ -85,6 +85,8 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
           final solved = puzzles
               .where((p) => _status[p.id] == ProgressStatus.solved)
               .length;
+          // every tutorial puzzle is 30k, the label would say nothing
+          final tutorial = widget.collection.id >= tutorialCollectionsStart;
           return Column(
             children: [
               Align(
@@ -117,8 +119,9 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
                             : null,
                       ),
                       title: Text(_names[p.name] ?? p.name),
-                      trailing:
-                          p.rank == null ? null : Text(rankLabel(p.rank!)),
+                      trailing: p.rank == null || tutorial
+                          ? null
+                          : Text(rankLabel(p.rank!)),
                       onTap: () async {
                         await Navigator.push(
                           context,

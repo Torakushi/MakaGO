@@ -24,6 +24,8 @@ class TutorPanel extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
+          // the card may be stretched to fill the screen, the text stays up
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (face != null) ...[
               MascotAvatar(face: face, size: mascotSize),

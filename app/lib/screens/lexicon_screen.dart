@@ -60,8 +60,24 @@ class _LexiconScreenState extends State<LexiconScreen> {
                     onChanged: (v) => setState(() => _search = v),
                   ),
                 ),
+                if (visible.isEmpty)
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          l10n.noTermFound,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (visible.isNotEmpty)
                 Expanded(
                   child: ListView.builder(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: visible.length,
                     itemBuilder: (context, i) {
                       final e = visible[i];

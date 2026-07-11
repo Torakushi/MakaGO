@@ -182,6 +182,18 @@ abstract class AppLocalizations {
   /// **'Search terms'**
   String get searchTerms;
 
+  /// No description provided for @readMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get readMore;
+
+  /// No description provided for @noTermFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No term matches. Try another word.'**
+  String get noTermFound;
+
   /// No description provided for @tapToTry.
   ///
   /// In en, this message translates to:
@@ -452,11 +464,35 @@ abstract class AppLocalizations {
   /// **'Show solution'**
   String get showSolution;
 
+  /// No description provided for @hereIsTheSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is the solution'**
+  String get hereIsTheSolution;
+
   /// No description provided for @nextPuzzle.
   ///
   /// In en, this message translates to:
   /// **'Next puzzle'**
   String get nextPuzzle;
+
+  /// No description provided for @lastOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That was the last one'**
+  String get lastOneTitle;
+
+  /// No description provided for @stayHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay here'**
+  String get stayHere;
+
+  /// No description provided for @backToTheList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the list'**
+  String get backToTheList;
 
   /// No description provided for @next.
   ///

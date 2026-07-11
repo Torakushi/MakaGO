@@ -37,11 +37,19 @@ class LexiconEntry {
   });
 
   // every spelling the notes may use, longest first so "hasamitsuke" beats
-  // "hasami"
+  // "hasami". the name often carries a translation in brackets, as in
+  // "Shicho (ladder)", and that word is what an english note will use
   List<String> get spellings {
-    final all = {id, ...also, name.toLowerCase()}.toList();
-    all.sort((a, b) => b.length.compareTo(a.length));
-    return all;
+    final lower = name.toLowerCase();
+    final all = {id, ...also, lower};
+    final bracket = RegExp(r'\(([^)]+)\)').firstMatch(lower);
+    if (bracket != null) {
+      all.add(bracket.group(1)!);
+      all.add(lower.substring(0, bracket.start).trim());
+    }
+    final out = all.where((w) => w.isNotEmpty).toList();
+    out.sort((a, b) => b.length.compareTo(a.length));
+    return out;
   }
 }
 

@@ -730,10 +730,16 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                   child: goban,
                 ),
               ),
-              // panel under the board, the slack goes above the controls
+              // same as the puzzle screen: the card takes the height the
+              // board cannot use, instead of leaving a hole above the buttons
               Expanded(
-                child: SingleChildScrollView(
-                  child: Align(alignment: Alignment.topCenter, child: panel),
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
+                      child: panel,
+                    ),
+                  ),
                 ),
               ),
               controls,

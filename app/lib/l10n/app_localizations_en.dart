@@ -54,6 +54,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTerms => 'Search terms';
 
   @override
+  String get readMore => 'Read more';
+
+  @override
+  String get noTermFound => 'No term matches. Try another word.';
+
+  @override
   String get tapToTry => 'Tap the board to try it';
 
   @override
@@ -200,7 +206,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showSolution => 'Show solution';
 
   @override
+  String get hereIsTheSolution => 'Here is the solution';
+
+  @override
   String get nextPuzzle => 'Next puzzle';
+
+  @override
+  String get lastOneTitle => 'That was the last one';
+
+  @override
+  String get stayHere => 'Stay here';
+
+  @override
+  String get backToTheList => 'Back to the list';
 
   @override
   String get next => 'Next';

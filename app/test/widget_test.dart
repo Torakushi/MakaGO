@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:makago/data/puzzle_repository.dart';
 import 'package:makago/data/user_repository.dart';
 import 'package:makago/domain/language.dart';
+import 'package:makago/domain/lexicon.dart';
 import 'package:makago/goban/goban_view.dart';
 import 'package:makago/l10n/app_localizations.dart';
 import 'package:makago/main.dart';
@@ -653,6 +654,108 @@ void main() {
       ).first,
     );
     expect(ticked.properties.selected, isTrue);
+  });
+
+  testWidgets('showing the solution stops calling it wrong', (tester) async {
+    await openFirstPuzzle(tester);
+    // play away from the corner to fail
+    final wrong = emptySpot(tester, col: 2, row: 2);
+    await tester.tapAt(wrong);
+    await tester.pump();
+    await tester.tapAt(wrong);
+    await settleReal(tester);
+    expect(find.textContaining('Wrong'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('Here is the solution'), findsOneWidget);
+    expect(find.textContaining('Wrong'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.replay));
+    await settleReal(tester);
+    expect(find.text('Here is the solution'), findsNothing);
+  });
+
+  testWidgets('the lexicon says when nothing matches', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Go lexicon'));
+    await settleReal(tester);
+    await tester.enterText(find.byType(TextField), 'zzzzz');
+    await settleReal(tester);
+
+    expect(find.textContaining('No term matches'), findsOneWidget);
+  });
+
+  testWidgets('an english gloss in brackets links in a puzzle text',
+      (tester) async {
+    final terms = await tester.runAsync(() => loadLexicon('en'));
+    final shicho = terms!.firstWhere((e) => e.id == 'shicho');
+    // the name is "Shicho (ladder)", so both words must be spellings
+    expect(shicho.spellings, contains('ladder'));
+    expect(shicho.spellings, contains('shicho'));
+    final nobi = terms.firstWhere((e) => e.id == 'nobi');
+    expect(nobi.spellings, contains('extension'));
+    final semeai = terms.firstWhere((e) => e.id == 'semeai');
+    expect(semeai.spellings, contains('capturing race'));
+  });
+
+  testWidgets('the basics have their own lexicon entries', (tester) async {
+    final terms = await tester.runAsync(() => loadLexicon('en'));
+    final ids = terms!.map((e) => e.id).toSet();
+    for (final want in [
+      'liberty',
+      'capture',
+      'group',
+      'eye',
+      'false_eye',
+      'cut',
+      'connection'
+    ]) {
+      expect(ids, contains(want), reason: 'missing lexicon entry $want');
+    }
+    // a beginner reading tutorial one must be able to tap the key word
+    final liberty = terms.firstWhere((e) => e.id == 'liberty');
+    expect(liberty.spellings, contains('liberties'));
+    expect(liberty.diagram, isNotNull);
+  });
+
+  testWidgets('the last puzzle of a list says the list is over',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining("Alex's Basic Shapes").first);
+    await settleReal(tester);
+    // ordered by id, the last row is the last simple capture
+    await tester.tap(find.text('Simple capture 16'));
+    await settleReal(tester);
+
+    final spot = emptySpot(tester, col: 2, row: 3);
+    await tester.tapAt(spot);
+    await tester.pump();
+    await tester.tapAt(spot);
+    await settleReal(tester);
+
+    expect(find.text('That was the last one'), findsOneWidget);
+    expect(find.textContaining('solved'), findsOneWidget);
+    await tester.tap(find.text('Stay here'));
+    await settleReal(tester);
+    expect(find.byType(GobanView), findsOneWidget);
+  });
+
+  testWidgets('a tutorial puzzle does not show a rank', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Learn'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining('Capturing Stones').first);
+    await settleReal(tester);
+
+    // every tutorial puzzle is 30k, the label is noise
+    expect(find.textContaining('30k'), findsNothing);
+    await tester.tap(find.text('Capture in atari').first);
+    await settleReal(tester);
+    // the app bar would read "Capture in atari • 30k" otherwise
+    expect(find.textContaining('•'), findsNothing);
   });
 
   testWidgets('the list says how many collections match', (tester) async {

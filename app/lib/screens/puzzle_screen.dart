@@ -57,6 +57,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   bool _tapDirect = false;
   bool _confirmHintDone = true;
   bool _ghostPending = false;
+  bool _solutionShown = false;
   bool _showMascot = true;
   Timer? _replayTimer;
   final List<List<String>> _noteStack = [];
@@ -115,6 +116,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         autoReply: !puzzle.manualOpponent,
       );
       _phase = _Phase.playing;
+      _solutionShown = false;
       _lastMove = null;
       _hintZone = null;
       _sandboxHistory.clear();
@@ -160,6 +162,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           HapticFeedback.mediumImpact();
           widget.user.recordAttempt(_puzzleId,
               solved: true, mode: widget.mode, durationMs: _clock.stop());
+          // a list of one has no "last one" to announce
+          if (widget.playlist.length > 1 &&
+              widget.index + 1 == widget.playlist.length) {
+            _announceLast();
+          }
         case PlayOutcome.wrong:
           _phase = _Phase.failed;
           _openSandbox(result);
@@ -211,6 +218,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _lastMove = engine.undo();
       _hintZone = null;
       _phase = _Phase.playing;
+      _solutionShown = false;
     });
   }
 
@@ -248,6 +256,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _lastMove = null;
       _noteStack.clear();
       _sandboxHistory.clear();
+      _solutionShown = true;
     });
     var i = 0;
     _replayTimer = Timer.periodic(const Duration(milliseconds: 600), (t) {
@@ -261,6 +270,39 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         _lastMove = point;
       });
     });
+  }
+
+  // the next button is gone on the last one, say the list is over instead
+  // of leaving the player on a dead end
+  Future<void> _announceLast() async {
+    final progress = await widget.user.allProgress();
+    // the attempt for this one may still be on its way to the database
+    final solved = widget.playlist
+        .where((id) =>
+            id == _puzzleId || progress[id]?.status == ProgressStatus.solved)
+        .length;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final leave = await showDialog<bool>(
+      // ignore: use_build_context_synchronously
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.lastOneTitle),
+        content: Text(l10n.solvedCount(solved, widget.playlist.length)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.stayHere),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.backToTheList),
+          ),
+        ],
+      ),
+    );
+    if (leave != true || !mounted) return;
+    Navigator.pop(context);
   }
 
   void _goTo(int index) {
@@ -314,7 +356,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final hasNext = widget.index + 1 < widget.playlist.length;
     final panel = TutorPanel(
       face: face,
-      status: _StatusBanner(phase: _phase, toPlay: engine.toPlay),
+      status: _StatusBanner(
+          phase: _phase,
+          toPlay: engine.toPlay,
+          solutionShown: _solutionShown),
       notes: NotesPanel(
         description: goalHint(l10n, puzzle) ?? puzzle.description,
         notes: _notes,
@@ -379,7 +424,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       appBar: AppBar(
         title: Builder(builder: (context) {
           final name = _translations[puzzle.name] ?? puzzle.name;
-          return Text(puzzle.rank == null
+          final tutorial = puzzle.collectionId >= tutorialCollectionsStart;
+          return Text(puzzle.rank == null || tutorial
               ? name
               : '$name • ${rankLabel(puzzle.rank!)}');
         }),
@@ -407,11 +453,18 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                       child: goban,
                     ),
                   ),
-                  // panel under the board, the slack goes above the controls
+                  // the board is as wide as the screen and its height follows
+                  // the zoomed region: a tall screen leaves height over.
+                  // the card takes it instead of leaving a hole
                   Expanded(
-                    child: SingleChildScrollView(
-                      child:
-                          Align(alignment: Alignment.topCenter, child: panel),
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints:
+                              BoxConstraints(minHeight: box.maxHeight),
+                          child: panel,
+                        ),
+                      ),
                     ),
                   ),
                   controls,
@@ -446,12 +499,29 @@ class _StatusBanner extends StatelessWidget {
   final _Phase phase;
   final Stone toPlay;
 
-  const _StatusBanner({required this.phase, required this.toPlay});
+  final bool solutionShown;
+
+  const _StatusBanner(
+      {required this.phase,
+      required this.toPlay,
+      this.solutionShown = false});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final brightness = Theme.of(context).brightness;
+    if (solutionShown) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          l10n.hereIsTheSolution,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      );
+    }
     final (text, color) = switch (phase) {
       _Phase.playing => (
           toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,

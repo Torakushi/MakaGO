@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../domain/lexicon.dart';
+import '../l10n/app_localizations.dart';
 import '../screens/lexicon_screen.dart';
 
 // puzzle text with the known go terms underlined and tappable
@@ -67,9 +68,7 @@ class GoText extends StatelessWidget {
                     ),
                   );
                 },
-                child: Text(MaterialLocalizations.of(sheet)
-                    .moreButtonTooltip
-                    .toUpperCase()),
+                child: Text(AppLocalizations.of(sheet)!.readMore),
               ),
             ),
           ],

@@ -676,6 +676,52 @@ void main() {
     expect(find.text('Here is the solution'), findsNothing);
   });
 
+  Future<void> pumpFreeBoard(WidgetTester tester) async {
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: FreeBoardScreen(user: user),
+    ));
+    await settleReal(tester);
+  }
+
+  testWidgets('the free board hides the estimate until both colours are there',
+      (tester) async {
+    await pumpFreeBoard(tester);
+    await tester.tap(find.byIcon(Icons.play_arrow));
+    await settleReal(tester);
+
+    // an empty board counts entirely for one side, which says nothing
+    expect(find.textContaining('Estimate'), findsNothing);
+    for (var i = 0; i < 2; i++) {
+      final spot = freeSpot(tester);
+      await tester.tapAt(spot);
+      await tester.pump();
+      await tester.tapAt(spot);
+      await settleReal(tester);
+      expect(find.textContaining('Estimate'),
+          i == 0 ? findsNothing : findsOneWidget);
+    }
+  });
+
+  testWidgets('the free board remembers the last setup', (tester) async {
+    await pumpFreeBoard(tester);
+    await tester.tap(find.byTooltip('Less komi'));
+    await settleReal(tester);
+    await tester.tap(find.byTooltip('Less komi'));
+    await settleReal(tester);
+    expect(find.text('Komi: 6.5'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.play_arrow));
+    await settleReal(tester);
+    expect(find.textContaining('Komi 6.5'), findsOneWidget);
+
+    // a brand new screen must come back on the same setup. the blank pump
+    // forces a fresh state, otherwise flutter reuses the old one
+    await tester.pumpWidget(const SizedBox());
+    await pumpFreeBoard(tester);
+    expect(find.text('Komi: 6.5'), findsOneWidget);
+  });
+
   testWidgets('the lexicon says when nothing matches', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Go lexicon'));

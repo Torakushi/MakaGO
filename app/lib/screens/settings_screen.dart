@@ -90,6 +90,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // android has no save dialog: the file goes out through the share sheet
+  // these two throw data away for good, they do not get the same button
+  // as "play again"
+  ButtonStyle _dangerStyle(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return FilledButton.styleFrom(
+      backgroundColor: scheme.error,
+      foregroundColor: scheme.onError,
+    );
+  }
+
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context)!;
     final stamp = DateTime.now().toIso8601String().substring(0, 10);
@@ -125,6 +135,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
+            style: _dangerStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.importAction),
           ),
@@ -191,6 +202,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
+            style: _dangerStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.reset),
           ),

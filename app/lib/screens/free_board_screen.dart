@@ -37,6 +37,23 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
         .then((v) {
       if (mounted) setState(() => _tapDirect = v);
     });
+    _restoreSetup();
+  }
+
+  // the setup of the last game, so a 9x9 japanese player picks it once
+  Future<void> _restoreSetup() async {
+    final saved = await widget.user.stringSetting(UserRepository.kvFreeSetup);
+    if (saved == null || !mounted) return;
+    final parts = saved.split(',');
+    if (parts.length != 3) return;
+    final size = int.tryParse(parts[0]);
+    final komi = double.tryParse(parts[2]);
+    if (size == null || komi == null) return;
+    setState(() {
+      _size = size;
+      _rules = parts[1] == 'japanese' ? FreeRules.japanese : FreeRules.chinese;
+      _komi = komi;
+    });
   }
 
   @override
@@ -46,6 +63,8 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
   }
 
   void _start() {
+    widget.user.setStringSetting(UserRepository.kvFreeSetup,
+        '$_size,${_rules.name},$_komi');
     setState(() {
       _game = FreeGame(_size);
       _lastMove = null;
@@ -69,7 +88,7 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
         content: Text(rejection == PlayRejection.ko
             ? l10n.koForbidden
             : l10n.suicideForbidden),
-        duration: const Duration(seconds: 1),
+        duration: const Duration(seconds: 3),
       ));
   }
 
@@ -311,9 +330,12 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
     );
   }
 
-  // only fully enclosed regions count, so it stays near zero at the start
+  // only fully enclosed regions count, it stays near zero at the start.
+  // with one colour missing the whole board counts for the other one, which
+  // reads as a landslide on move three, wait for both
   Widget _running(BuildContext context, AppLocalizations l10n, FreeGame game) {
     final estimate = game.score(dead: const {}, rules: _rules, komi: _komi);
+    final bothOnBoard = game.board.stones.values.toSet().length == 2;
     final text = Theme.of(context).textTheme;
     return Column(
       children: [
@@ -332,10 +354,11 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
           '⚫ ${game.blackPrisoners}  ⚪ ${game.whitePrisoners}',
           style: text.bodySmall,
         ),
-        Text(
-          l10n.estimateLine(_fmt(estimate.black), _fmt(estimate.white)),
-          style: text.bodySmall,
-        ),
+        if (bothOnBoard)
+          Text(
+            l10n.estimateLine(_fmt(estimate.black), _fmt(estimate.white)),
+            style: text.bodySmall,
+          ),
         Text(
           '${_rules == FreeRules.chinese ? l10n.rulesChinese : l10n.rulesJapanese}'
           '  ·  ${l10n.komi} $_komi',

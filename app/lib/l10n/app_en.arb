@@ -119,7 +119,7 @@
     }
   },
   "allCollections": "All collections",
-  "collectionCount": "{count} collections",
+  "collectionCount": "{count, plural, =0{no collection} =1{1 collection} other{{count} collections}}",
   "@collectionCount": {
     "placeholders": {
       "count": {"type": "int"}

@@ -689,7 +689,7 @@ abstract class AppLocalizations {
   /// No description provided for @collectionCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} collections'**
+  /// **'{count, plural, =0{no collection} =1{1 collection} other{{count} collections}}'**
   String collectionCount(int count);
 
   /// No description provided for @unsolvedOnly.

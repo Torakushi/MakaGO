@@ -808,13 +808,22 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
-    final count = find.textContaining(RegExp(r'^\d+ collections$'));
-    final all = tester.widget<Text>(count).data;
+    String countLine() => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data)
+        .whereType<String>()
+        .firstWhere((t) => RegExp(r'^\d+ collections?$').hasMatch(t));
+
+    final all = countLine();
 
     await tester.enterText(find.byType(TextField), 'tesuji');
     await settleReal(tester);
-    final some = tester.widget<Text>(count).data;
-    expect(some, isNot(all));
+    expect(countLine(), isNot(all));
+
+    // one match must not read "1 collections"
+    await tester.enterText(find.byType(TextField), 'Popular tesuji set');
+    await settleReal(tester);
+    expect(countLine(), '1 collection');
   });
 
   testWidgets('the not finished filter hides a collection with nothing left',

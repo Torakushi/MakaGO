@@ -325,7 +325,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String collectionCount(int count) {
-    return '$count collections';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count collections',
+      one: '1 collection',
+      zero: 'no collection',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -2,9 +2,8 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
-import 'package:path/path.dart' as p;
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -100,18 +99,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  // the android save dialog, the same one the import reads from. sharing sent
+  // the file to whatever app claimed it, with no way to pick a folder
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context)!;
     final stamp = DateTime.now().toIso8601String().substring(0, 10);
     final name = 'makago-backup-$stamp.db';
     try {
       final bytes = await widget.user.exportBytes();
-      final file = File(p.join((await getTemporaryDirectory()).path, name));
-      await file.writeAsBytes(bytes, flush: true);
-      final result = await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], fileNameOverrides: [name]),
-      );
-      if (result.status == ShareResultStatus.dismissed) return;
+      const channel = MethodChannel('makago/pack');
+      final saved = await channel.invokeMethod<bool>('saveFile', {
+        'name': name,
+        'bytes': bytes,
+      });
+      if (saved != true) return;
       _toast(l10n.backupSaved);
     } catch (e) {
       _toast(l10n.exportFailed('$e'));

@@ -16,14 +16,19 @@ bool _isGzip(Uint8List b) => b.length > 2 && b[0] == 0x1f && b[1] == 0x8b;
 Future<String> validatePack(DatabaseFactory factory, String path) async {
   final Database db;
   try {
-    db = await factory.openDatabase(path,
-        options: OpenDatabaseOptions(readOnly: true, singleInstance: false));
+    db = await factory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+    );
   } catch (_) {
     throw const FormatException('not a sqlite file');
   }
   try {
-    final table = await db.query('sqlite_master',
-        columns: ['name'], where: "type = 'table' AND name = 'translations'");
+    final table = await db.query(
+      'sqlite_master',
+      columns: ['name'],
+      where: "type = 'table' AND name = 'translations'",
+    );
     if (table.isEmpty) throw const FormatException('no translations table');
     final langs = await db.rawQuery('SELECT DISTINCT lang FROM translations');
     if (langs.length != 1) {
@@ -38,7 +43,10 @@ Future<String> validatePack(DatabaseFactory factory, String path) async {
 }
 
 Future<String> importPackBytes(
-    DatabaseFactory factory, Directory dir, Uint8List bytes) async {
+  DatabaseFactory factory,
+  Directory dir,
+  Uint8List bytes,
+) async {
   final raw = _isGzip(bytes)
       ? Uint8List.fromList(GZipDecoder().decodeBytes(bytes))
       : bytes;

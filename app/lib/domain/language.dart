@@ -30,8 +30,9 @@ const puzzleLanguageApp = 'app';
 const puzzleLanguageOriginal = 'original';
 
 Future<String> effectivePuzzleLanguage(UserRepository user) async {
-  final setting =
-      await user.stringSetting(UserRepository.settingPuzzleLanguage);
+  final setting = await user.stringSetting(
+    UserRepository.settingPuzzleLanguage,
+  );
   if (setting == null || setting == puzzleLanguageApp) {
     return effectiveLanguage(user);
   }

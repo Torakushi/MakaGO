@@ -54,10 +54,11 @@ class _DisplaySheetState extends State<_DisplaySheet> {
 
   Future<void> _load() async {
     final theme = await themeSetting(widget.user);
-    final puzzleLanguage = await widget.user
-            .stringSetting(UserRepository.settingPuzzleLanguage) ??
+    final puzzleLanguage =
+        await widget.user.stringSetting(UserRepository.settingPuzzleLanguage) ??
         puzzleLanguageApp;
-    final languages = await widget.repo?.translationLanguages() ?? const <String>{};
+    final languages =
+        await widget.repo?.translationLanguages() ?? const <String>{};
     if (!mounted) return;
     setState(() {
       _themeMode = theme;
@@ -86,12 +87,16 @@ class _DisplaySheetState extends State<_DisplaySheet> {
                 items: [
                   for (final t in GobanTheme.all)
                     DropdownMenuItem(
-                        value: t.id, child: Text(gobanThemeName(l10n, t)))
+                      value: t.id,
+                      child: Text(gobanThemeName(l10n, t)),
+                    ),
                 ],
                 onChanged: (v) async {
                   if (v == null) return;
-                  await widget.user
-                      .setStringSetting(UserRepository.settingGobanTheme, v);
+                  await widget.user.setStringSetting(
+                    UserRepository.settingGobanTheme,
+                    v,
+                  );
                   appGobanTheme.value = GobanTheme.byId(v);
                 },
               ),
@@ -104,14 +109,18 @@ class _DisplaySheetState extends State<_DisplaySheet> {
               value: _themeMode,
               items: [
                 DropdownMenuItem(
-                    value: themeSystem, child: Text(l10n.themeSystem)),
+                  value: themeSystem,
+                  child: Text(l10n.themeSystem),
+                ),
                 DropdownMenuItem(value: 'light', child: Text(l10n.themeLight)),
                 DropdownMenuItem(value: 'dark', child: Text(l10n.themeDark)),
               ],
               onChanged: (v) async {
                 if (v == null) return;
-                await widget.user
-                    .setStringSetting(UserRepository.settingThemeMode, v);
+                await widget.user.setStringSetting(
+                  UserRepository.settingThemeMode,
+                  v,
+                );
                 appThemeMode.value = themeModeFor(v);
                 setState(() => _themeMode = v);
               },
@@ -126,18 +135,25 @@ class _DisplaySheetState extends State<_DisplaySheet> {
                 value: _puzzleLanguage,
                 items: [
                   DropdownMenuItem(
-                      value: puzzleLanguageApp, child: Text(l10n.sameAsApp)),
+                    value: puzzleLanguageApp,
+                    child: Text(l10n.sameAsApp),
+                  ),
                   DropdownMenuItem(
-                      value: puzzleLanguageOriginal,
-                      child: Text(l10n.originalTexts)),
+                    value: puzzleLanguageOriginal,
+                    child: Text(l10n.originalTexts),
+                  ),
                   for (final code in {...languageNames.keys, ..._languages})
                     DropdownMenuItem(
-                        value: code, child: Text(languageNames[code] ?? code)),
+                      value: code,
+                      child: Text(languageNames[code] ?? code),
+                    ),
                 ],
                 onChanged: (v) async {
                   if (v == null) return;
                   await widget.user.setStringSetting(
-                      UserRepository.settingPuzzleLanguage, v);
+                    UserRepository.settingPuzzleLanguage,
+                    v,
+                  );
                   setState(() => _puzzleLanguage = v);
                   widget.onPuzzleLanguageChanged?.call();
                 },

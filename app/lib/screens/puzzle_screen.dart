@@ -75,12 +75,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _loadLexicon();
     _load();
   }
+
   // decoration only, it must never hold the board back
   Future<void> _loadLexicon() async {
     final l = await loadLexicon(await effectiveLanguage(widget.user));
     if (mounted) setState(() => _lexicon = l);
   }
-
 
   @override
   void dispose() {
@@ -91,13 +91,20 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   Future<void> _load() async {
     _replayTimer?.cancel();
-    _tapDirect = await widget.user
-        .boolSetting(UserRepository.settingTapDirect, fallback: false);
-    _confirmHintDone = _tapDirect ||
-        await widget.user
-            .boolSetting(UserRepository.kvTapConfirmSeen, fallback: false);
-    _showMascot = await widget.user
-        .boolSetting(UserRepository.settingShowMascot, fallback: true);
+    _tapDirect = await widget.user.boolSetting(
+      UserRepository.settingTapDirect,
+      fallback: false,
+    );
+    _confirmHintDone =
+        _tapDirect ||
+        await widget.user.boolSetting(
+          UserRepository.kvTapConfirmSeen,
+          fallback: false,
+        );
+    _showMascot = await widget.user.boolSetting(
+      UserRepository.settingShowMascot,
+      fallback: true,
+    );
     final puzzle = await widget.repo.puzzle(_puzzleId);
     final lang = await effectivePuzzleLanguage(widget.user);
     final translations = await widget.repo.translationsFor(lang, {
@@ -160,8 +167,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           _phase = _Phase.solved;
           _openSandbox(result);
           HapticFeedback.mediumImpact();
-          widget.user.recordAttempt(_puzzleId,
-              solved: true, mode: widget.mode, durationMs: _clock.stop());
+          widget.user.recordAttempt(
+            _puzzleId,
+            solved: true,
+            mode: widget.mode,
+            durationMs: _clock.stop(),
+          );
           // a list of one has no "last one" to announce
           if (widget.playlist.length > 1 &&
               widget.index + 1 == widget.playlist.length) {
@@ -171,8 +182,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           _phase = _Phase.failed;
           _openSandbox(result);
           HapticFeedback.heavyImpact();
-          widget.user.recordAttempt(_puzzleId,
-              solved: false, mode: widget.mode, durationMs: _clock.stop());
+          widget.user.recordAttempt(
+            _puzzleId,
+            solved: false,
+            mode: widget.mode,
+            durationMs: _clock.stop(),
+          );
         case PlayOutcome.advanced:
           break;
       }
@@ -196,8 +211,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _noteStack.add(const []);
       engine.board = engine.board.place(p, _sandboxToPlay);
       _lastMove = p;
-      _sandboxToPlay =
-          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+      _sandboxToPlay = _sandboxToPlay == Stone.black
+          ? Stone.white
+          : Stone.black;
     });
   }
 
@@ -210,8 +226,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       if (_noteStack.isNotEmpty) _noteStack.removeLast();
       if (_sandboxHistory.isNotEmpty) {
         engine.board = _sandboxHistory.removeLast();
-        _sandboxToPlay =
-            _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+        _sandboxToPlay = _sandboxToPlay == Stone.black
+            ? Stone.white
+            : Stone.black;
         _lastMove = null;
         return;
       }
@@ -278,8 +295,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final progress = await widget.user.allProgress();
     // the attempt for this one may still be on its way to the database
     final solved = widget.playlist
-        .where((id) =>
-            id == _puzzleId || progress[id]?.status == ProgressStatus.solved)
+        .where(
+          (id) =>
+              id == _puzzleId || progress[id]?.status == ProgressStatus.solved,
+        )
         .length;
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
@@ -310,11 +329,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => PuzzleScreen(
-            repo: widget.repo,
-            user: widget.user,
-            playlist: widget.playlist,
-            index: index,
-            mode: widget.mode),
+          repo: widget.repo,
+          user: widget.user,
+          playlist: widget.playlist,
+          index: index,
+          mode: widget.mode,
+        ),
       ),
     );
   }
@@ -348,18 +368,20 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         : switch (_phase) {
             _Phase.solved => MascotFace.happy,
             _Phase.failed => MascotFace.sad,
-            _Phase.playing => widget.mode == AttemptMode.learn
-                ? MascotFace.teaching2
-                : MascotFace.neutral,
+            _Phase.playing =>
+              widget.mode == AttemptMode.learn
+                  ? MascotFace.teaching2
+                  : MascotFace.neutral,
           };
 
     final hasNext = widget.index + 1 < widget.playlist.length;
     final panel = TutorPanel(
       face: face,
       status: _StatusBanner(
-          phase: _phase,
-          toPlay: engine.toPlay,
-          solutionShown: _solutionShown),
+        phase: _phase,
+        toPlay: engine.toPlay,
+        solutionShown: _solutionShown,
+      ),
       notes: NotesPanel(
         description: goalHint(l10n, puzzle) ?? puzzle.description,
         notes: _notes,
@@ -376,7 +398,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
             child: Text(
               l10n.tapAgainToConfirm,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary),
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
         Wrap(
@@ -422,19 +445,27 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Builder(builder: (context) {
-          final name = _translations[puzzle.name] ?? puzzle.name;
-          final tutorial = puzzle.collectionId >= tutorialCollectionsStart;
-          return Text(puzzle.rank == null || tutorial
-              ? name
-              : '$name • ${rankLabel(puzzle.rank!)}');
-        }),
+        title: Builder(
+          builder: (context) {
+            final name = _translations[puzzle.name] ?? puzzle.name;
+            final tutorial = puzzle.collectionId >= tutorialCollectionsStart;
+            return Text(
+              puzzle.rank == null || tutorial
+                  ? name
+                  : '$name • ${rankLabel(puzzle.rank!)}',
+            );
+          },
+        ),
         actions: [
           IconButton(
             tooltip: l10n.display,
             icon: const Icon(Icons.tune),
-            onPressed: () => showDisplaySheet(context,
-                user: widget.user, repo: widget.repo, onPuzzleLanguageChanged: _reloadTexts),
+            onPressed: () => showDisplaySheet(
+              context,
+              user: widget.user,
+              repo: widget.repo,
+              onPuzzleLanguageChanged: _reloadTexts,
+            ),
           ),
         ],
       ),
@@ -448,8 +479,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                     padding: const EdgeInsets.all(12),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                          maxHeight:
-                              MediaQuery.sizeOf(context).height * 0.5),
+                        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+                      ),
                       child: goban,
                     ),
                   ),
@@ -460,8 +491,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                     child: LayoutBuilder(
                       builder: (context, box) => SingleChildScrollView(
                         child: ConstrainedBox(
-                          constraints:
-                              BoxConstraints(minHeight: box.maxHeight),
+                          constraints: BoxConstraints(minHeight: box.maxHeight),
                           child: panel,
                         ),
                       ),
@@ -474,14 +504,16 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
             return Row(
               children: [
                 Expanded(
-                    child:
-                        Padding(padding: const EdgeInsets.all(12), child: goban)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: goban,
+                  ),
+                ),
                 SizedBox(
                   width: 260,
                   child: Column(
                     children: [
-                      Expanded(
-                          child: SingleChildScrollView(child: panel)),
+                      Expanded(child: SingleChildScrollView(child: panel)),
                       controls,
                     ],
                   ),
@@ -501,10 +533,11 @@ class _StatusBanner extends StatelessWidget {
 
   final bool solutionShown;
 
-  const _StatusBanner(
-      {required this.phase,
-      required this.toPlay,
-      this.solutionShown = false});
+  const _StatusBanner({
+    required this.phase,
+    required this.toPlay,
+    this.solutionShown = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -515,18 +548,17 @@ class _StatusBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
           l10n.hereIsTheSolution,
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
       );
     }
     final (text, color) = switch (phase) {
       _Phase.playing => (
-          toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,
-          Theme.of(context).colorScheme.onSurface
-        ),
+        toPlay == Stone.black ? l10n.blackToPlay : l10n.whiteToPlay,
+        Theme.of(context).colorScheme.onSurface,
+      ),
       _Phase.solved => (l10n.solvedExplore, solvedColor(brightness)),
       _Phase.failed => (l10n.wrongExplore, failedColor(brightness)),
     };
@@ -534,10 +566,10 @@ class _StatusBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Text(
         text,
-        style: Theme.of(context)
-            .textTheme
-            .titleMedium
-            ?.copyWith(color: color, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

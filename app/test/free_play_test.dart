@@ -101,12 +101,18 @@ void main() {
 
     // black: 7 territory left side, 8 stones; white: 4 territory, 6 stones
     final chinese = game.score(
-        dead: const {}, rules: FreeRules.chinese, komi: 7.5);
+      dead: const {},
+      rules: FreeRules.chinese,
+      komi: 7.5,
+    );
     expect(chinese.black, 15);
     expect(chinese.white, 17.5);
 
     final japanese = game.score(
-        dead: const {}, rules: FreeRules.japanese, komi: 6.5);
+      dead: const {},
+      rules: FreeRules.japanese,
+      komi: 6.5,
+    );
     expect(japanese.black, 7 + 1); // territory + prisoner
     expect(japanese.white, 4 + 6.5);
   });
@@ -124,8 +130,7 @@ void main() {
     game.tryPlay(const Point(2, 4)); // b
 
     final dead = {const Point(0, 0)};
-    final japanese =
-        game.score(dead: dead, rules: FreeRules.japanese, komi: 0);
+    final japanese = game.score(dead: dead, rules: FreeRules.japanese, komi: 0);
     // no living white stone left: the whole board is black territory
     expect(japanese.black, 20 + 1); // territory + dead prisoner
     expect(japanese.territory[const Point(0, 0)], Stone.black);

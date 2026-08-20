@@ -16,13 +16,14 @@ class PuzzleListScreen extends StatefulWidget {
   final AttemptMode mode;
   final String? type;
 
-  const PuzzleListScreen(
-      {super.key,
-      required this.repo,
-      required this.user,
-      required this.collection,
-      this.mode = AttemptMode.browse,
-      this.type});
+  const PuzzleListScreen({
+    super.key,
+    required this.repo,
+    required this.user,
+    required this.collection,
+    this.mode = AttemptMode.browse,
+    this.type,
+  });
 
   @override
   State<PuzzleListScreen> createState() => _PuzzleListScreenState();
@@ -41,8 +42,10 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
   }
 
   Future<void> _load() async {
-    final puzzles =
-        await widget.repo.puzzlesOf(widget.collection.id, type: widget.type);
+    final puzzles = await widget.repo.puzzlesOf(
+      widget.collection.id,
+      type: widget.type,
+    );
     final lang = await effectivePuzzleLanguage(widget.user);
     final tr = await widget.repo.translationsFor(lang, {
       widget.collection.title,
@@ -54,9 +57,7 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
       _puzzles = puzzles;
       _title = tr[widget.collection.title];
       _names = tr;
-      _status = {
-        for (final e in progress.entries) e.key: e.value.status,
-      };
+      _status = {for (final e in progress.entries) e.key: e.value.status};
     });
   }
 
@@ -65,9 +66,7 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
     final progress = await widget.user.allProgress();
     if (!mounted) return;
     setState(() {
-      _status = {
-        for (final e in progress.entries) e.key: e.value.status,
-      };
+      _status = {for (final e in progress.entries) e.key: e.value.status};
     });
   }
 
@@ -112,8 +111,9 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
                         child: done
                             ? Icon(
                                 Icons.check_circle,
-                                color:
-                                    solvedColor(Theme.of(context).brightness),
+                                color: solvedColor(
+                                  Theme.of(context).brightness,
+                                ),
                                 semanticLabel: l10n.solvedCaption,
                               )
                             : null,

@@ -28,12 +28,14 @@ class GoText extends StatelessWidget {
     var at = 0;
     for (final (start, end, entry) in hits) {
       if (start > at) spans.add(TextSpan(text: text.substring(at, start)));
-      spans.add(TextSpan(
-        text: text.substring(start, end),
-        style: linkStyle,
-        recognizer: TapGestureRecognizer()
-          ..onTap = () => _open(context, entry),
-      ));
+      spans.add(
+        TextSpan(
+          text: text.substring(start, end),
+          style: linkStyle,
+          recognizer: TapGestureRecognizer()
+            ..onTap = () => _open(context, entry),
+        ),
+      );
       at = end;
     }
     if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
@@ -50,8 +52,7 @@ class GoText extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(entry.name,
-                style: Theme.of(sheet).textTheme.titleLarge),
+            Text(entry.name, style: Theme.of(sheet).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(entry.short, style: Theme.of(sheet).textTheme.bodyLarge),
             const SizedBox(height: 12),
@@ -78,12 +79,15 @@ class GoText extends StatelessWidget {
   }
 }
 
-bool _isWordChar(String c) => RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(c);
+bool _isWordChar(String c) =>
+    RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(c);
 
 // longest spelling first so hasamitsuke wins over hasami, and never inside
 // a word, a url or a coordinate like D4
 List<(int, int, LexiconEntry)> _findTerms(
-    String text, List<LexiconEntry> lexicon) {
+  String text,
+  List<LexiconEntry> lexicon,
+) {
   final lower = text.toLowerCase();
   final taken = List<bool>.filled(text.length, false);
   final urls = RegExp(r'https?://\S+|www\.\S+');
@@ -93,8 +97,10 @@ List<(int, int, LexiconEntry)> _findTerms(
     }
   }
   final hits = <(int, int, LexiconEntry)>[];
-  final entries = [...lexicon]..sort((a, b) =>
-      b.spellings.first.length.compareTo(a.spellings.first.length));
+  final entries = [...lexicon]
+    ..sort(
+      (a, b) => b.spellings.first.length.compareTo(a.spellings.first.length),
+    );
   for (final e in entries) {
     for (final word in e.spellings) {
       var from = 0;

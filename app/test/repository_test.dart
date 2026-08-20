@@ -22,8 +22,10 @@ void main() {
   test('lists the collections best rated first', () async {
     final collections = await repo.collections();
     expect(collections.length, 5);
-    expect(collections.first.rating,
-        greaterThanOrEqualTo(collections.last.rating));
+    expect(
+      collections.first.rating,
+      greaterThanOrEqualTo(collections.last.rating),
+    );
   });
 
   test('tutorial collections are separate, in pedagogical order', () async {
@@ -38,8 +40,7 @@ void main() {
 
   test('lists the puzzles of one collection', () async {
     final collections = await repo.collections();
-    final withPuzzle =
-        collections.firstWhere((c) => c.name.contains('2021vs'));
+    final withPuzzle = collections.firstWhere((c) => c.name.contains('2021vs'));
     final puzzles = await repo.puzzlesOf(withPuzzle.id);
     expect(puzzles.map((p) => p.id), contains(19357));
   });
@@ -64,15 +65,17 @@ void main() {
     expect(puzzle.rank, 0);
   });
 
-  test('marked, unsolvable and fixed-mode puzzles never reach ranked',
-      () async {
-    final picks = await repo.candidates(1, 38);
-    final ids = picks.map((p) => p.id);
-    expect(ids, contains(91331));
-    expect(ids, isNot(contains(555001)));
-    expect(ids, isNot(contains(555002)));
-    expect(ids, isNot(contains(555003)));
-  });
+  test(
+    'marked, unsolvable and fixed-mode puzzles never reach ranked',
+    () async {
+      final picks = await repo.candidates(1, 38);
+      final ids = picks.map((p) => p.id);
+      expect(ids, contains(91331));
+      expect(ids, isNot(contains(555001)));
+      expect(ids, isNot(contains(555002)));
+      expect(ids, isNot(contains(555003)));
+    },
+  );
 
   test('the move modes reach the puzzle model', () async {
     final guided = await repo.puzzle(555003);
@@ -84,44 +87,54 @@ void main() {
     expect(normal.manualOpponent, isFalse);
   });
 
-  test('the puzzle type filter narrows collections and their puzzles',
-      () async {
-    expect(await repo.puzzleTypes(), contains('joseki'));
+  test(
+    'the puzzle type filter narrows collections and their puzzles',
+    () async {
+      expect(await repo.puzzleTypes(), contains('joseki'));
 
-    final withJoseki = await repo.collectionsWithType('joseki');
-    expect(withJoseki, contains(10093));
+      final withJoseki = await repo.collectionsWithType('joseki');
+      expect(withJoseki, contains(10093));
 
-    final all = await repo.puzzlesOf(10093);
-    final joseki = await repo.puzzlesOf(10093, type: 'joseki');
-    expect(joseki.map((p) => p.id), [555003]);
-    expect(all.length, greaterThan(joseki.length));
-  });
+      final all = await repo.puzzlesOf(10093);
+      final joseki = await repo.puzzlesOf(10093, type: 'joseki');
+      expect(joseki.map((p) => p.id), [555003]);
+      expect(all.length, greaterThan(joseki.length));
+    },
+  );
 
-  test('translations come back keyed by source text, misses fall out', () async {
-    expect(await repo.translationLanguages(), {'fr'});
+  test(
+    'translations come back keyed by source text, misses fall out',
+    () async {
+      expect(await repo.translationLanguages(), {'fr'});
 
-    final map = await repo.translationsFor('fr', {
-      'The white stone has one liberty left.',
-      'WRONG!',
-      'never translated',
-    });
-    expect(map, {
-      'The white stone has one liberty left.':
-          "La pierre blanche n'a plus qu'une liberté.",
-      'WRONG!': 'FAUX !',
-    });
+      final map = await repo.translationsFor('fr', {
+        'The white stone has one liberty left.',
+        'WRONG!',
+        'never translated',
+      });
+      expect(map, {
+        'The white stone has one liberty left.':
+            "La pierre blanche n'a plus qu'une liberté.",
+        'WRONG!': 'FAUX !',
+      });
 
-    expect(await repo.translationsFor('ja', {'WRONG!'}), isEmpty);
-    expect(await repo.translationsFor('fr', {}), isEmpty);
-  });
+      expect(await repo.translationsFor('ja', {'WRONG!'}), isEmpty);
+      expect(await repo.translationsFor('fr', {}), isEmpty);
+    },
+  );
 
   test('a zlib move_tree loads like a plain one', () async {
     final plain = await repo.puzzle(19357);
     final row = Map.of(
-        (await repo.db.query('puzzles', where: 'id = ?', whereArgs: [19357]))
-            .single);
+      (await repo.db.query(
+        'puzzles',
+        where: 'id = ?',
+        whereArgs: [19357],
+      )).single,
+    );
     row['move_tree'] = Uint8List.fromList(
-        const ZLibEncoder().encode(utf8.encode(row['move_tree'] as String)));
+      const ZLibEncoder().encode(utf8.encode(row['move_tree'] as String)),
+    );
 
     final fromBlob = Puzzle.fromRow(row);
     expect(fromBlob.root.branches.length, plain.root.branches.length);
@@ -129,15 +142,17 @@ void main() {
     expect(fromBlob.description, plain.description);
   });
 
-  test('a db without a translations table means english, not an error',
-      () async {
-    final db = await databaseFactoryFfi.openDatabase(
-      inMemoryDatabasePath,
-      options: OpenDatabaseOptions(singleInstance: false),
-    );
-    final bare = PuzzleRepository(db);
-    expect(await bare.translationLanguages(), isEmpty);
-    expect(await bare.translationsFor('fr', {'WRONG!'}), isEmpty);
-    await db.close();
-  });
+  test(
+    'a db without a translations table means english, not an error',
+    () async {
+      final db = await databaseFactoryFfi.openDatabase(
+        inMemoryDatabasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final bare = PuzzleRepository(db);
+      expect(await bare.translationLanguages(), isEmpty);
+      expect(await bare.translationsFor('fr', {'WRONG!'}), isEmpty);
+      await db.close();
+    },
+  );
 }

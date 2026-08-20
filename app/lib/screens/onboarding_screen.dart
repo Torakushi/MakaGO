@@ -21,7 +21,8 @@ class OnboardingScreen extends StatelessWidget {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-          builder: (_) => HomeScreen(repo: repo, user: user)),
+        builder: (_) => HomeScreen(repo: repo, user: user),
+      ),
     );
   }
 
@@ -36,8 +37,10 @@ class OnboardingScreen extends StatelessWidget {
             children: [
               const MascotAvatar(face: MascotFace.neutral, size: 96),
               const SizedBox(height: 12),
-              Text(l10n.welcome,
-                  style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                l10n.welcome,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               const SizedBox(height: 4),
               Text(l10n.makaIntro),
               const SizedBox(height: 8),
@@ -52,10 +55,7 @@ class OnboardingScreen extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 16),
-              Text(
-                l10n.seedNote,
-                style: const TextStyle(fontSize: 12),
-              ),
+              Text(l10n.seedNote, style: const TextStyle(fontSize: 12)),
             ],
           ),
         ),

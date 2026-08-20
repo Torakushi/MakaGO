@@ -46,19 +46,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _load() async {
-    final autoNext = await widget.user
-        .boolSetting(UserRepository.settingAutoNext, fallback: false);
-    final tapDirect = await widget.user
-        .boolSetting(UserRepository.settingTapDirect, fallback: false);
-    final spaced = await widget.user
-        .boolSetting(UserRepository.settingSpacedRepetition, fallback: true);
-    final mascot = await widget.user
-        .boolSetting(UserRepository.settingShowMascot, fallback: true);
+    final autoNext = await widget.user.boolSetting(
+      UserRepository.settingAutoNext,
+      fallback: false,
+    );
+    final tapDirect = await widget.user.boolSetting(
+      UserRepository.settingTapDirect,
+      fallback: false,
+    );
+    final spaced = await widget.user.boolSetting(
+      UserRepository.settingSpacedRepetition,
+      fallback: true,
+    );
+    final mascot = await widget.user.boolSetting(
+      UserRepository.settingShowMascot,
+      fallback: true,
+    );
     final language =
         await widget.user.stringSetting(UserRepository.settingLanguage) ??
-            languageSystem;
-    final puzzleLanguage = await widget.user
-            .stringSetting(UserRepository.settingPuzzleLanguage) ??
+        languageSystem;
+    final puzzleLanguage =
+        await widget.user.stringSetting(UserRepository.settingPuzzleLanguage) ??
         puzzleLanguageApp;
     final theme = await themeSetting(widget.user);
     final goban = (await gobanThemeSetting(widget.user)).id;
@@ -84,8 +92,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _toast(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   // android has no save dialog: the file goes out through the share sheet
@@ -121,9 +130,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _confirmImport() async {
     final l10n = AppLocalizations.of(context)!;
-    final file = await openFile(acceptedTypeGroups: [
-      const XTypeGroup(label: 'MakaGO backup', extensions: ['db'])
-    ]);
+    final file = await openFile(
+      acceptedTypeGroups: [
+        const XTypeGroup(label: 'MakaGO backup', extensions: ['db']),
+      ],
+    );
     if (file == null || !mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -157,19 +168,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _importPack() async {
     final l10n = AppLocalizations.of(context)!;
-    final file = await openFile(acceptedTypeGroups: [
-      const XTypeGroup(label: 'MakaGO language pack', extensions: ['db', 'gz'])
-    ]);
+    final file = await openFile(
+      acceptedTypeGroups: [
+        const XTypeGroup(
+          label: 'MakaGO language pack',
+          extensions: ['db', 'gz'],
+        ),
+      ],
+    );
     if (file == null || !mounted) return;
     try {
       final dir = await getApplicationDocumentsDirectory();
       final lang = await importPackBytes(
-          databaseFactory, dir, await file.readAsBytes());
+        databaseFactory,
+        dir,
+        await file.readAsBytes(),
+      );
       await widget.repo.removePack(lang);
       final packDb = await databaseFactory.openDatabase(
-          '${dir.path}/${packFileName(lang)}',
-          options:
-              OpenDatabaseOptions(readOnly: true, singleInstance: false));
+        '${dir.path}/${packFileName(lang)}',
+        options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+      );
       widget.repo.addPack(lang, packDb);
       _toast(l10n.packImported(languageNames[lang] ?? lang));
       _load();
@@ -237,14 +256,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.statsResetDone)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.statsResetDone)));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final loaded = _autoNext != null &&
+    final loaded =
+        _autoNext != null &&
         _tapDirect != null &&
         _spacedRepetition != null &&
         _showMascot != null &&
@@ -291,16 +312,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _language,
                     items: [
                       DropdownMenuItem(
-                          value: languageSystem,
-                          child: Text(l10n.systemLanguage)),
+                        value: languageSystem,
+                        child: Text(l10n.systemLanguage),
+                      ),
                       for (final entry in languageNames.entries)
                         DropdownMenuItem(
-                            value: entry.key, child: Text(entry.value)),
+                          value: entry.key,
+                          child: Text(entry.value),
+                        ),
                     ],
                     onChanged: (v) async {
                       if (v == null) return;
-                      await widget.user
-                          .setStringSetting(UserRepository.settingLanguage, v);
+                      await widget.user.setStringSetting(
+                        UserRepository.settingLanguage,
+                        v,
+                      );
                       appLocale.value = localeFor(v);
                       _load();
                     },
@@ -314,23 +340,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _puzzleLanguage,
                     items: [
                       DropdownMenuItem(
-                          value: puzzleLanguageApp,
-                          child: Text(l10n.sameAsApp)),
+                        value: puzzleLanguageApp,
+                        child: Text(l10n.sameAsApp),
+                      ),
                       DropdownMenuItem(
-                          value: puzzleLanguageOriginal,
-                          child: Text(l10n.originalTexts)),
+                        value: puzzleLanguageOriginal,
+                        child: Text(l10n.originalTexts),
+                      ),
                       for (final code in {
                         ...languageNames.keys,
                         ..._translationLanguages,
                       })
                         DropdownMenuItem(
-                            value: code,
-                            child: Text(languageNames[code] ?? code)),
+                          value: code,
+                          child: Text(languageNames[code] ?? code),
+                        ),
                     ],
                     onChanged: (v) async {
                       if (v == null) return;
                       await widget.user.setStringSetting(
-                          UserRepository.settingPuzzleLanguage, v);
+                        UserRepository.settingPuzzleLanguage,
+                        v,
+                      );
                       _load();
                     },
                   ),
@@ -343,16 +374,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _themeMode,
                     items: [
                       DropdownMenuItem(
-                          value: themeSystem, child: Text(l10n.themeSystem)),
+                        value: themeSystem,
+                        child: Text(l10n.themeSystem),
+                      ),
                       DropdownMenuItem(
-                          value: 'light', child: Text(l10n.themeLight)),
+                        value: 'light',
+                        child: Text(l10n.themeLight),
+                      ),
                       DropdownMenuItem(
-                          value: 'dark', child: Text(l10n.themeDark)),
+                        value: 'dark',
+                        child: Text(l10n.themeDark),
+                      ),
                     ],
                     onChanged: (v) async {
                       if (v == null) return;
-                      await widget.user
-                          .setStringSetting(UserRepository.settingThemeMode, v);
+                      await widget.user.setStringSetting(
+                        UserRepository.settingThemeMode,
+                        v,
+                      );
                       appThemeMode.value = themeModeFor(v);
                       _load();
                     },
@@ -367,12 +406,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     items: [
                       for (final t in GobanTheme.all)
                         DropdownMenuItem(
-                            value: t.id, child: Text(gobanThemeName(l10n, t))),
+                          value: t.id,
+                          child: Text(gobanThemeName(l10n, t)),
+                        ),
                     ],
                     onChanged: (v) async {
                       if (v == null) return;
                       await widget.user.setStringSetting(
-                          UserRepository.settingGobanTheme, v);
+                        UserRepository.settingGobanTheme,
+                        v,
+                      );
                       appGobanTheme.value = GobanTheme.byId(v);
                       _load();
                     },
@@ -389,8 +432,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text(l10n.getMoreLanguages),
                   subtitle: Text(l10n.getMoreLanguagesHint),
                   onTap: () => launchUrl(
-                    Uri.parse(
-                        'https://github.com/Torakushi/MakaGO/releases'),
+                    Uri.parse('https://github.com/Torakushi/MakaGO/releases'),
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
@@ -428,8 +470,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: Icon(Icons.delete_outline,
-                      color: Theme.of(context).colorScheme.error),
+                  leading: Icon(
+                    Icons.delete_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   title: Text(l10n.resetStats),
                   subtitle: Text(l10n.resetStatsHint),
                   onTap: _confirmResetStats,

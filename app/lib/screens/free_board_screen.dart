@@ -35,8 +35,8 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
     widget.user
         .boolSetting(UserRepository.settingTapDirect, fallback: false)
         .then((v) {
-      if (mounted) setState(() => _tapDirect = v);
-    });
+          if (mounted) setState(() => _tapDirect = v);
+        });
     _restoreSetup();
   }
 
@@ -63,8 +63,10 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
   }
 
   void _start() {
-    widget.user.setStringSetting(UserRepository.kvFreeSetup,
-        '$_size,${_rules.name},$_komi');
+    widget.user.setStringSetting(
+      UserRepository.kvFreeSetup,
+      '$_size,${_rules.name},$_komi',
+    );
     setState(() {
       _game = FreeGame(_size);
       _lastMove = null;
@@ -84,12 +86,16 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
     HapticFeedback.heavyImpact();
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(
-        content: Text(rejection == PlayRejection.ko
-            ? l10n.koForbidden
-            : l10n.suicideForbidden),
-        duration: const Duration(seconds: 3),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            rejection == PlayRejection.ko
+                ? l10n.koForbidden
+                : l10n.suicideForbidden,
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   void _toggleDead(Point<int> p) {
@@ -134,83 +140,87 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
             ),
         ],
       ),
-      body: SafeArea(
-        child: _game == null ? _setup(context) : _board(context),
-      ),
+      body: SafeArea(child: _game == null ? _setup(context) : _board(context)),
     );
   }
 
   Widget _setup(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final form = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(l10n.boardSize, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 9, label: Text('9×9')),
-              ButtonSegment(value: 13, label: Text('13×13')),
-              ButtonSegment(value: 19, label: Text('19×19')),
-            ],
-            selected: {_size},
-            onSelectionChanged: (s) => setState(() => _size = s.single),
-          ),
-          const SizedBox(height: 24),
-          Text(l10n.rules, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          SegmentedButton<FreeRules>(
-            segments: [
-              ButtonSegment(
-                  value: FreeRules.chinese, label: Text(l10n.rulesChinese)),
-              ButtonSegment(
-                  value: FreeRules.japanese, label: Text(l10n.rulesJapanese)),
-            ],
-            selected: {_rules},
-            onSelectionChanged: (s) => setState(() {
-              _rules = s.single;
-              _komi = _rules == FreeRules.chinese ? 7.5 : 6.5;
-            }),
-          ),
-          const SizedBox(height: 24),
-          Text('${l10n.komi}: $_komi',
-              style: Theme.of(context).textTheme.titleSmall),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: l10n.komiDown,
-                icon: const Icon(Icons.remove),
-                onPressed: () => setState(() => _komi -= 0.5),
-              ),
-              IconButton(
-                tooltip: l10n.komiUp,
-                icon: const Icon(Icons.add),
-                onPressed: () => setState(() => _komi += 0.5),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: _start,
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.startGame),
-          ),
-        ],
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l10n.boardSize, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        SegmentedButton<int>(
+          segments: const [
+            ButtonSegment(value: 9, label: Text('9×9')),
+            ButtonSegment(value: 13, label: Text('13×13')),
+            ButtonSegment(value: 19, label: Text('19×19')),
+          ],
+          selected: {_size},
+          onSelectionChanged: (s) => setState(() => _size = s.single),
+        ),
+        const SizedBox(height: 24),
+        Text(l10n.rules, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        SegmentedButton<FreeRules>(
+          segments: [
+            ButtonSegment(
+              value: FreeRules.chinese,
+              label: Text(l10n.rulesChinese),
+            ),
+            ButtonSegment(
+              value: FreeRules.japanese,
+              label: Text(l10n.rulesJapanese),
+            ),
+          ],
+          selected: {_rules},
+          onSelectionChanged: (s) => setState(() {
+            _rules = s.single;
+            _komi = _rules == FreeRules.chinese ? 7.5 : 6.5;
+          }),
+        ),
+        const SizedBox(height: 24),
+        Text(
+          '${l10n.komi}: $_komi',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: l10n.komiDown,
+              icon: const Icon(Icons.remove),
+              onPressed: () => setState(() => _komi -= 0.5),
+            ),
+            IconButton(
+              tooltip: l10n.komiUp,
+              icon: const Icon(Icons.add),
+              onPressed: () => setState(() => _komi += 0.5),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          onPressed: _start,
+          icon: const Icon(Icons.play_arrow),
+          label: Text(l10n.startGame),
+        ),
+      ],
     );
     return _scrollCentered(form);
   }
 
   // keeps the block centered on a tall screen and scrollable on a short one
   Widget _scrollCentered(Widget child) => LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: box.maxHeight - 24),
-            child: Center(child: child),
-          ),
-        ),
-      );
+    builder: (context, box) => SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: box.maxHeight - 24),
+        child: Center(child: child),
+      ),
+    ),
+  );
 
   Widget _board(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -241,9 +251,11 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
     final status = over
         ? Column(
             children: [
-              Text(l10n.markDeadHint,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                l10n.markDeadHint,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               const SizedBox(height: 4),
               Text(
                 l10n.scoreLine(_fmt(score!.black), _fmt(score.white)),
@@ -255,10 +267,9 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
                   Stone.white => l10n.whiteWinsBy(_fmt(score.margin)),
                   null => l10n.draw,
                 },
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           )
@@ -311,18 +322,21 @@ class _FreeBoardScreenState extends State<FreeBoardScreen> {
     return OrientationBuilder(
       builder: (context, orientation) {
         if (orientation == Orientation.portrait) {
-          return _scrollCentered(Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(padding: const EdgeInsets.all(12), child: goban),
-              panel,
-            ],
-          ));
+          return _scrollCentered(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(padding: const EdgeInsets.all(12), child: goban),
+                panel,
+              ],
+            ),
+          );
         }
         return Row(
           children: [
             Expanded(
-                child: Padding(padding: const EdgeInsets.all(12), child: goban)),
+              child: Padding(padding: const EdgeInsets.all(12), child: goban),
+            ),
             SizedBox(width: 260, child: _scrollCentered(panel)),
           ],
         );

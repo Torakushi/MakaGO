@@ -33,8 +33,10 @@ final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();
 Future<void> _loadPacks(PuzzleRepository repo) async {
   final dir = await getApplicationDocumentsDirectory();
   for (final entry in scanPacks(dir).entries) {
-    final packDb = await databaseFactory.openDatabase(entry.value,
-        options: OpenDatabaseOptions(readOnly: true, singleInstance: false));
+    final packDb = await databaseFactory.openDatabase(
+      entry.value,
+      options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+    );
     repo.addPack(entry.key, packDb);
   }
 }
@@ -62,8 +64,9 @@ Future<void> _installPack(PuzzleRepository repo, Uint8List bytes) async {
     final lang = await importPackBytes(databaseFactory, dir, bytes);
     await repo.removePack(lang);
     final packDb = await databaseFactory.openDatabase(
-        '${dir.path}/${packFileName(lang)}',
-        options: OpenDatabaseOptions(readOnly: true, singleInstance: false));
+      '${dir.path}/${packFileName(lang)}',
+      options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+    );
     repo.addPack(lang, packDb);
     message = (l10n) => l10n.packImported(languageNames[lang] ?? lang);
   } on FormatException {
@@ -74,8 +77,9 @@ Future<void> _installPack(PuzzleRepository repo, Uint8List bytes) async {
   if (context == null) return;
   // ignore: use_build_context_synchronously
   final l10n = AppLocalizations.of(context)!;
-  rootMessengerKey.currentState
-      ?.showSnackBar(SnackBar(content: Text(message(l10n))));
+  rootMessengerKey.currentState?.showSnackBar(
+    SnackBar(content: Text(message(l10n))),
+  );
 }
 
 class MakaGoApp extends StatelessWidget {
@@ -101,8 +105,7 @@ class MakaGoApp extends StatelessWidget {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData(
-          colorScheme:
-              ColorScheme.fromSeed(seedColor: const Color(0xFFDCB35C)),
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFDCB35C)),
           useMaterial3: true,
         ),
         darkTheme: ThemeData(

@@ -4,7 +4,10 @@ import 'dart:io';
 import 'package:makago/data/puzzle_repository.dart' show textHash;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-Future<Database> openFixtureDb({bool extraRanked = false, int extraPool = 0}) async {
+Future<Database> openFixtureDb({
+  bool extraRanked = false,
+  int extraPool = 0,
+}) async {
   sqfliteFfiInit();
   final db = await databaseFactoryFfi.openDatabase(
     inMemoryDatabasePath,
@@ -40,23 +43,19 @@ Future<Database> openFixtureDb({bool extraRanked = false, int extraPool = 0}) as
     )''');
 
   for (final id in [19357, 91331, 100569, 102435]) {
-    final doc = jsonDecode(
-            File('test/fixtures/puzzle_$id.json').readAsStringSync())
-        as Map<String, dynamic>;
+    final doc =
+        jsonDecode(File('test/fixtures/puzzle_$id.json').readAsStringSync())
+            as Map<String, dynamic>;
     final puzzle = doc['puzzle'] as Map<String, dynamic>;
     final collection = doc['collection'] as Map<String, dynamic>;
 
-    await db.insert(
-      'collections',
-      {
-        'id': collection['id'],
-        'name': collection['name'],
-        'puzzle_count': collection['puzzle_count'],
-        'rating': (collection['rating'] as num).toDouble(),
-        'rating_count': collection['rating_count'],
-      },
-      conflictAlgorithm: ConflictAlgorithm.ignore,
-    );
+    await db.insert('collections', {
+      'id': collection['id'],
+      'name': collection['name'],
+      'puzzle_count': collection['puzzle_count'],
+      'rating': (collection['rating'] as num).toDouble(),
+      'rating_count': collection['rating_count'],
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
     await db.insert('puzzles', {
       'id': doc['id'],
       'collection_id': collection['id'],
@@ -72,8 +71,8 @@ Future<Database> openFixtureDb({bool extraRanked = false, int extraPool = 0}) as
       'rank': puzzle['puzzle_rank'],
       'root_marks':
           ((puzzle['move_tree'] as Map<String, dynamic>)['marks'] as List?)
-                  ?.length ??
-              0,
+              ?.length ??
+          0,
     });
   }
 
@@ -123,10 +122,14 @@ Future<Database> openFixtureDb({bool extraRanked = false, int extraPool = 0}) as
       'y': -1,
       'branches': [
         {
-          'x': 2, 'y': 2, 'text': 'Take the corner',
+          'x': 2,
+          'y': 2,
+          'text': 'Take the corner',
           'branches': [
             {
-              'x': 6, 'y': 6, 'text': 'White answers',
+              'x': 6,
+              'y': 6,
+              'text': 'White answers',
               'branches': [
                 {'x': 6, 'y': 2, 'correct_answer': true, 'text': 'Joseki done'},
               ],
@@ -172,8 +175,16 @@ Future<Database> openFixtureDb({bool extraRanked = false, int extraPool = 0}) as
     'initial_state': jsonEncode({'black': 'cb', 'white': 'cc'}),
     'move_tree': jsonEncode({
       'marks': [
-        {'x': 3, 'y': 2, 'marks': {'letter': 'A'}},
-        {'x': 5, 'y': 2, 'marks': {'letter': 'B'}},
+        {
+          'x': 3,
+          'y': 2,
+          'marks': {'letter': 'A'},
+        },
+        {
+          'x': 5,
+          'y': 2,
+          'marks': {'letter': 'B'},
+        },
       ],
       'branches': [
         {'x': 3, 'y': 2, 'correct_answer': true},

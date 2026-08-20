@@ -52,10 +52,9 @@ class _NotesPanelState extends State<NotesPanel> {
     if (description == null && widget.notes.isEmpty) {
       return const SizedBox.shrink();
     }
-    final style = Theme.of(context)
-        .textTheme
-        .bodyLarge
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     final texts = ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 200),
       child: SingleChildScrollView(
@@ -65,14 +64,19 @@ class _NotesPanelState extends State<NotesPanel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (description != null)
-              GoText(_display(description),
-                  style: style, lexicon: widget.lexicon),
+              GoText(
+                _display(description),
+                style: style,
+                lexicon: widget.lexicon,
+              ),
             for (final note in _deduped())
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: GoText(note,
-                    style: style?.copyWith(fontStyle: FontStyle.italic),
-                    lexicon: widget.lexicon),
+                child: GoText(
+                  note,
+                  style: style?.copyWith(fontStyle: FontStyle.italic),
+                  lexicon: widget.lexicon,
+                ),
               ),
           ],
         ),
@@ -85,8 +89,7 @@ class _NotesPanelState extends State<NotesPanel> {
       children: [
         Expanded(child: texts),
         IconButton(
-          tooltip:
-              _showOriginal ? l10n.showTranslation : l10n.showOriginal,
+          tooltip: _showOriginal ? l10n.showTranslation : l10n.showOriginal,
           iconSize: 18,
           visualDensity: VisualDensity.compact,
           icon: Icon(

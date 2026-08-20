@@ -40,8 +40,9 @@ void main() {
 
   Future<void> settleReal(WidgetTester tester) async {
     for (var i = 0; i < 5; i++) {
-      await tester
-          .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
@@ -54,7 +55,8 @@ void main() {
       });
     }
     await tester.pumpWidget(
-        MakaGoApp(repo: repo, user: user, onboarded: onboarded));
+      MakaGoApp(repo: repo, user: user, onboarded: onboarded),
+    );
     await settleReal(tester);
   }
 
@@ -106,8 +108,9 @@ void main() {
     throw StateError('the region is full');
   }
 
-  testWidgets('first launch shows the onboarding, picking a level lands home',
-      (tester) async {
+  testWidgets('first launch shows the onboarding, picking a level lands home', (
+    tester,
+  ) async {
     await pumpApp(tester, onboarded: false);
     expect(find.text('How strong are you at Go?'), findsOneWidget);
 
@@ -126,8 +129,9 @@ void main() {
     expect(find.text('Learn'), findsOneWidget);
   });
 
-  testWidgets('learn lists the tutorials with a progress badge',
-      (tester) async {
+  testWidgets('learn lists the tutorials with a progress badge', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Learn'));
     await settleReal(tester);
@@ -147,8 +151,9 @@ void main() {
     expect(find.text('White to play'), findsOneWidget);
   });
 
-  testWidgets('solving in browse records progress without touching rating',
-      (tester) async {
+  testWidgets('solving in browse records progress without touching rating', (
+    tester,
+  ) async {
     await openFirstPuzzle(tester);
 
     final target = emptySpot(tester);
@@ -190,12 +195,18 @@ void main() {
 
   testWidgets('a guided puzzle only accepts the shown moves', (tester) async {
     await tester.runAsync(() => user.setRating(15));
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: PuzzleScreen(
-          repo: repo, user: user, playlist: const [555003], mode: AttemptMode.browse),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PuzzleScreen(
+          repo: repo,
+          user: user,
+          playlist: const [555003],
+          mode: AttemptMode.browse,
+        ),
+      ),
+    );
     await settleReal(tester);
 
     int stones() =>
@@ -223,15 +234,18 @@ void main() {
   testWidgets('the notes panel shows the current move, undo brings the last '
       'one back', (tester) async {
     await tester.runAsync(() => user.setRating(15));
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: PuzzleScreen(
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PuzzleScreen(
           repo: repo,
           user: user,
           playlist: const [555003],
-          mode: AttemptMode.browse),
-    ));
+          mode: AttemptMode.browse,
+        ),
+      ),
+    );
     await settleReal(tester);
 
     Future<void> play(int col, int row) async {
@@ -262,11 +276,9 @@ void main() {
     expect(find.text('Joseki done'), findsOneWidget);
   });
 
-  testWidgets('maka introduces herself once to existing users',
-      (tester) async {
+  testWidgets('maka introduces herself once to existing users', (tester) async {
     await tester.runAsync(() => user.setRating(15));
-    await tester.pumpWidget(
-        MakaGoApp(repo: repo, user: user, onboarded: true));
+    await tester.pumpWidget(MakaGoApp(repo: repo, user: user, onboarded: true));
     await settleReal(tester);
 
     expect(find.text("Woof! I'm Maka, your Go tutor."), findsOneWidget);
@@ -274,8 +286,9 @@ void main() {
     await settleReal(tester);
     expect(find.text("Woof! I'm Maka, your Go tutor."), findsNothing);
 
-    final done = await tester.runAsync(() =>
-        user.boolSetting(UserRepository.kvMakaIntroduced, fallback: false));
+    final done = await tester.runAsync(
+      () => user.boolSetting(UserRepository.kvMakaIntroduced, fallback: false),
+    );
     expect(done, isTrue);
   });
 
@@ -293,7 +306,8 @@ void main() {
 
   testWidgets('maka can be turned off', (tester) async {
     await tester.runAsync(
-        () => user.setBoolSetting(UserRepository.settingShowMascot, false));
+      () => user.setBoolSetting(UserRepository.settingShowMascot, false),
+    );
     await openFirstPuzzle(tester);
     final target = emptySpot(tester);
     await tester.tapAt(target);
@@ -325,14 +339,16 @@ void main() {
     await tester.tap(find.text('Direct stone placement'));
     await settleReal(tester);
 
-    final direct = await tester.runAsync(() => user
-        .boolSetting(UserRepository.settingTapDirect, fallback: false));
+    final direct = await tester.runAsync(
+      () => user.boolSetting(UserRepository.settingTapDirect, fallback: false),
+    );
     expect(direct, isTrue);
   });
 
   testWidgets('direct placement plays with a single tap', (tester) async {
     await tester.runAsync(
-        () => user.setBoolSetting(UserRepository.settingTapDirect, true));
+      () => user.setBoolSetting(UserRepository.settingTapDirect, true),
+    );
     await openFirstPuzzle(tester);
 
     await tester.tapAt(emptySpot(tester));
@@ -341,8 +357,9 @@ void main() {
     expect(find.text('Solved! Explore or move on'), findsOneWidget);
   });
 
-  testWidgets('quick play ranked plays a session puzzle and moves the rating',
-      (tester) async {
+  testWidgets('quick play ranked plays a session puzzle and moves the rating', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Quick Play'));
     await settleReal(tester);
@@ -361,18 +378,21 @@ void main() {
     final rating = await tester.runAsync(() => user.rating());
     expect(rating, lessThan(15));
 
-    final attempts =
-        await tester.runAsync(() => user.db.query('attempts'));
+    final attempts = await tester.runAsync(() => user.db.query('attempts'));
     expect(attempts!.single['mode'], 'ranked');
     expect(attempts.single['duration_ms'], isNotNull);
   });
 
   testWidgets('stats screen shows the played games', (tester) async {
-    await tester.runAsync(() => user.recordAttempt(19357,
+    await tester.runAsync(
+      () => user.recordAttempt(
+        19357,
         solved: true,
         mode: AttemptMode.ranked,
         durationMs: 30000,
-        ratingAfter: 15.3));
+        ratingAfter: 15.3,
+      ),
+    );
     await pumpApp(tester);
     await tester.tap(find.byIcon(Icons.show_chart));
     await settleReal(tester);
@@ -384,8 +404,9 @@ void main() {
     expect(find.text('30s'), findsNWidgets(2));
   });
 
-  testWidgets('a failed puzzle becomes a sandbox with one-stone undo',
-      (tester) async {
+  testWidgets('a failed puzzle becomes a sandbox with one-stone undo', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Quick Play'));
     await settleReal(tester);
@@ -410,10 +431,12 @@ void main() {
     expect(stones(), before);
   });
 
-  testWidgets('free board plays a stone, passes twice and scores',
-      (tester) async {
+  testWidgets('free board plays a stone, passes twice and scores', (
+    tester,
+  ) async {
     await tester.runAsync(
-        () => user.setBoolSetting(UserRepository.settingTapDirect, true));
+      () => user.setBoolSetting(UserRepository.settingTapDirect, true),
+    );
     await pumpApp(tester);
     // the daily card pushed this button below the test viewport
     await tester.ensureVisible(find.text('Free board'));
@@ -446,8 +469,9 @@ void main() {
     expect(find.text('Black wins by 73.5'), findsOneWidget);
   });
 
-  testWidgets('the about screen carries the attribution the licence needs',
-      (tester) async {
+  testWidgets('the about screen carries the attribution the licence needs', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await settleReal(tester);
@@ -468,8 +492,9 @@ void main() {
     expect(find.text('Third party licences'), findsOneWidget);
   });
 
-  testWidgets('the display sheet swaps the puzzle language mid game',
-      (tester) async {
+  testWidgets('the display sheet swaps the puzzle language mid game', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Learn'));
     await settleReal(tester);
@@ -489,12 +514,15 @@ void main() {
     await tester.tapAt(const Offset(200, 40));
     await settleReal(tester);
 
-    expect(find.text("La pierre blanche n'a plus qu'une liberté."),
-        findsOneWidget);
+    expect(
+      find.text("La pierre blanche n'a plus qu'une liberté."),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('the type filter also narrows the recommended row',
-      (tester) async {
+  testWidgets('the type filter also narrows the recommended row', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
@@ -514,15 +542,19 @@ void main() {
     expect(find.textContaining("Alex's Basic Shapes"), findsOneWidget);
   });
 
-  testWidgets('the zoomed free board still plays under the finger',
-      (tester) async {
+  testWidgets('the zoomed free board still plays under the finger', (
+    tester,
+  ) async {
     await tester.runAsync(
-        () => user.setBoolSetting(UserRepository.settingTapDirect, true));
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: FreeBoardScreen(user: user),
-    ));
+      () => user.setBoolSetting(UserRepository.settingTapDirect, true),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: FreeBoardScreen(user: user),
+      ),
+    );
     await settleReal(tester);
     await tester.tap(find.byIcon(Icons.play_arrow));
     await settleReal(tester);
@@ -561,8 +593,9 @@ void main() {
     expect(find.byType(GobanView), findsNWidgets(3));
   });
 
-  testWidgets('failing a daily marks its slot and moves the rating',
-      (tester) async {
+  testWidgets('failing a daily marks its slot and moves the rating', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.byType(GobanView).first);
     await settleReal(tester);
@@ -599,8 +632,9 @@ void main() {
     expect(rating, lessThan(15));
   });
 
-  testWidgets('an empty search says so instead of showing a blank page',
-      (tester) async {
+  testWidgets('an empty search says so instead of showing a blank page', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
@@ -610,8 +644,9 @@ void main() {
     expect(find.textContaining('No collection matches'), findsOneWidget);
   });
 
-  testWidgets('favorites only explains itself when there is no favorite',
-      (tester) async {
+  testWidgets('favorites only explains itself when there is no favorite', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
@@ -622,8 +657,9 @@ void main() {
     expect(find.textContaining('No favorite yet'), findsOneWidget);
   });
 
-  testWidgets('the filter sliders show their range without being touched',
-      (tester) async {
+  testWidgets('the filter sliders show their range without being touched', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
@@ -648,10 +684,12 @@ void main() {
     await tester.tap(find.byIcon(Icons.sort));
     await settleReal(tester);
     final ticked = tester.widget<Semantics>(
-      find.ancestor(
-        of: find.text('Easiest first'),
-        matching: find.byType(Semantics),
-      ).first,
+      find
+          .ancestor(
+            of: find.text('Easiest first'),
+            matching: find.byType(Semantics),
+          )
+          .first,
     );
     expect(ticked.properties.selected, isTrue);
   });
@@ -677,32 +715,38 @@ void main() {
   });
 
   Future<void> pumpFreeBoard(WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: FreeBoardScreen(user: user),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: FreeBoardScreen(user: user),
+      ),
+    );
     await settleReal(tester);
   }
 
-  testWidgets('the free board hides the estimate until both colours are there',
-      (tester) async {
-    await pumpFreeBoard(tester);
-    await tester.tap(find.byIcon(Icons.play_arrow));
-    await settleReal(tester);
-
-    // an empty board counts entirely for one side, which says nothing
-    expect(find.textContaining('Estimate'), findsNothing);
-    for (var i = 0; i < 2; i++) {
-      final spot = freeSpot(tester);
-      await tester.tapAt(spot);
-      await tester.pump();
-      await tester.tapAt(spot);
+  testWidgets(
+    'the free board hides the estimate until both colours are there',
+    (tester) async {
+      await pumpFreeBoard(tester);
+      await tester.tap(find.byIcon(Icons.play_arrow));
       await settleReal(tester);
-      expect(find.textContaining('Estimate'),
-          i == 0 ? findsNothing : findsOneWidget);
-    }
-  });
+
+      // an empty board counts entirely for one side, which says nothing
+      expect(find.textContaining('Estimate'), findsNothing);
+      for (var i = 0; i < 2; i++) {
+        final spot = freeSpot(tester);
+        await tester.tapAt(spot);
+        await tester.pump();
+        await tester.tapAt(spot);
+        await settleReal(tester);
+        expect(
+          find.textContaining('Estimate'),
+          i == 0 ? findsNothing : findsOneWidget,
+        );
+      }
+    },
+  );
 
   testWidgets('the free board remembers the last setup', (tester) async {
     await pumpFreeBoard(tester);
@@ -732,8 +776,9 @@ void main() {
     expect(find.textContaining('No term matches'), findsOneWidget);
   });
 
-  testWidgets('an english gloss in brackets links in a puzzle text',
-      (tester) async {
+  testWidgets('an english gloss in brackets links in a puzzle text', (
+    tester,
+  ) async {
     final terms = await tester.runAsync(() => loadLexicon('en'));
     final shicho = terms!.firstWhere((e) => e.id == 'shicho');
     // the name is "Shicho (ladder)", so both words must be spellings
@@ -755,7 +800,7 @@ void main() {
       'eye',
       'false_eye',
       'cut',
-      'connection'
+      'connection',
     ]) {
       expect(ids, contains(want), reason: 'missing lexicon entry $want');
     }
@@ -765,8 +810,9 @@ void main() {
     expect(liberty.diagram, isNotNull);
   });
 
-  testWidgets('the last puzzle of a list says the list is over',
-      (tester) async {
+  testWidgets('the last puzzle of a list says the list is over', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
@@ -826,14 +872,16 @@ void main() {
     expect(countLine(), '1 collection');
   });
 
-  testWidgets('the not finished filter hides a collection with nothing left',
-      (tester) async {
+  testWidgets('the not finished filter hides a collection with nothing left', (
+    tester,
+  ) async {
     // mark every puzzle of one collection solved: really finished
     final done = await tester.runAsync(() async {
       final all = await repo.collections();
       // this one declares as many puzzles as the fixture really inserts
-      final target =
-          all.firstWhere((c) => c.name.contains('Popular tesuji set'));
+      final target = all.firstWhere(
+        (c) => c.name.contains('Popular tesuji set'),
+      );
       for (final p in await repo.puzzlesOf(target.id)) {
         await user.recordAttempt(p.id, solved: true);
       }
@@ -861,8 +909,9 @@ void main() {
     expect(find.textContaining('No collection matches'), findsOneWidget);
   });
 
-  testWidgets('the search field lets go after a sort is picked',
-      (tester) async {
+  testWidgets('the search field lets go after a sort is picked', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
@@ -880,8 +929,9 @@ void main() {
     expect(field.focusNode!.hasFocus, isFalse);
   });
 
-  testWidgets('a collection shows how many of its puzzles are solved',
-      (tester) async {
+  testWidgets('a collection shows how many of its puzzles are solved', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
@@ -895,8 +945,9 @@ void main() {
     expect(header.data, endsWith(' solved'));
   });
 
-  testWidgets('solving a puzzle ticks its row in the collection',
-      (tester) async {
+  testWidgets('solving a puzzle ticks its row in the collection', (
+    tester,
+  ) async {
     await openFirstPuzzle(tester);
     // the corner solves this one
     final spot = emptySpot(tester, col: 0, row: 0);
@@ -912,8 +963,9 @@ void main() {
     expect(find.textContaining('1/'), findsOneWidget);
   });
 
-  testWidgets('the filters sheet stays reachable on a short screen',
-      (tester) async {
+  testWidgets('the filters sheet stays reachable on a short screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(2400, 1080);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.resetPhysicalSize);
@@ -931,8 +983,9 @@ void main() {
     expect(find.text('Reset'), findsOneWidget);
   });
 
-  testWidgets('leaving a ranked quick play puzzle burns the attempt',
-      (tester) async {
+  testWidgets('leaving a ranked quick play puzzle burns the attempt', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Quick Play'));
     await settleReal(tester);
@@ -989,8 +1042,9 @@ void main() {
     expect(await tester.runAsync(() => user.rating()), 15);
   });
 
-  testWidgets('a failed quick play puzzle can show its solution',
-      (tester) async {
+  testWidgets('a failed quick play puzzle can show its solution', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Quick Play'));
     await settleReal(tester);
@@ -1008,8 +1062,9 @@ void main() {
     expect(stones(), greaterThan(before));
   });
 
-  testWidgets('the browse solution replays from the start position',
-      (tester) async {
+  testWidgets('the browse solution replays from the start position', (
+    tester,
+  ) async {
     await openFirstPuzzle(tester);
     int stones() =>
         tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
@@ -1035,8 +1090,9 @@ void main() {
     expect(stones(), initial + 1);
   });
 
-  testWidgets('cancelling the leave dialog keeps the daily slot',
-      (tester) async {
+  testWidgets('cancelling the leave dialog keeps the daily slot', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.byType(GobanView).first);
     await settleReal(tester);
@@ -1052,14 +1108,16 @@ void main() {
     expect(rating, 15);
   });
 
-  testWidgets('the home points a fresh player at the tutorials',
-      (tester) async {
+  testWidgets('the home points a fresh player at the tutorials', (
+    tester,
+  ) async {
     await pumpApp(tester);
     expect(find.text('Start here'), findsOneWidget);
   });
 
-  testWidgets('the start here badge goes once something is solved',
-      (tester) async {
+  testWidgets('the start here badge goes once something is solved', (
+    tester,
+  ) async {
     await tester.runAsync(() => user.recordAttempt(19357, solved: true));
     await pumpApp(tester);
     expect(find.text('Start here'), findsNothing);
@@ -1075,14 +1133,18 @@ void main() {
 
   testWidgets('language fr translates the collection names', (tester) async {
     await tester.runAsync(
-        () => user.setStringSetting(UserRepository.settingLanguage, 'fr'));
+      () => user.setStringSetting(UserRepository.settingLanguage, 'fr'),
+    );
     await pumpApp(tester);
     await tester.tap(find.text('Collections'));
     await settleReal(tester);
 
     // shown twice: once under recommended, once in the full list
     expect(find.text("Formes de base et déplacements d'Alex"), findsWidgets);
-    expect(find.text("Alex's Basic Shapes and Motion Collection"), findsNothing);
+    expect(
+      find.text("Alex's Basic Shapes and Motion Collection"),
+      findsNothing,
+    );
 
     // the puzzle list keeps the translated title
     await tester.tap(find.text("Formes de base et déplacements d'Alex").first);
@@ -1096,11 +1158,11 @@ void main() {
     );
   });
 
-
   testWidgets('language fr shows the translated description, english stays '
       'the fallback', (tester) async {
     await tester.runAsync(
-        () => user.setStringSetting(UserRepository.settingLanguage, 'fr'));
+      () => user.setStringSetting(UserRepository.settingLanguage, 'fr'),
+    );
     await pumpApp(tester);
     await tester.tap(find.text('Learn'));
     await settleReal(tester);
@@ -1109,8 +1171,10 @@ void main() {
     await tester.tap(find.text('Capture in atari'));
     await settleReal(tester);
 
-    expect(find.text("La pierre blanche n'a plus qu'une liberté."),
-        findsOneWidget);
+    expect(
+      find.text("La pierre blanche n'a plus qu'une liberté."),
+      findsOneWidget,
+    );
     expect(find.text('The white stone has one liberty left.'), findsNothing);
 
     // the translate toggle brings the original back, then the translation
@@ -1119,12 +1183,15 @@ void main() {
     expect(find.text('The white stone has one liberty left.'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.translate));
     await tester.pump();
-    expect(find.text("La pierre blanche n'a plus qu'une liberté."),
-        findsOneWidget);
+    expect(
+      find.text("La pierre blanche n'a plus qu'une liberté."),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('undoing a ranked failure cannot win the rating back',
-      (tester) async {
+  testWidgets('undoing a ranked failure cannot win the rating back', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('Quick Play'));
     await settleReal(tester);
@@ -1162,8 +1229,7 @@ void main() {
 
     expect(find.textContaining('Wrong'), findsOneWidget);
     expect(await tester.runAsync(() => user.rating()), 15);
-    final attempts =
-        await tester.runAsync(() => user.db.query('attempts'));
+    final attempts = await tester.runAsync(() => user.db.query('attempts'));
     expect(attempts!.single['mode'], 'training');
   });
 }

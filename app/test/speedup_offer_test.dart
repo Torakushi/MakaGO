@@ -32,7 +32,8 @@ void main() {
     for (var i = 0; i < 80; i++) {
       if (finder.evaluate().isNotEmpty) return;
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(finder, findsWidgets);
@@ -41,7 +42,8 @@ void main() {
   Future<void> settleReal(WidgetTester tester) async {
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
@@ -51,8 +53,7 @@ void main() {
       await user.setRating(15);
       await user.setBoolSetting(UserRepository.kvMakaIntroduced, true);
     });
-    await tester
-        .pumpWidget(MakaGoApp(repo: repo, user: user, onboarded: true));
+    await tester.pumpWidget(MakaGoApp(repo: repo, user: user, onboarded: true));
     await waitFor(tester, find.text('Quick Play'));
     await tester.tap(find.text('Quick Play'));
     await waitFor(tester, find.text('Ranked'));
@@ -71,8 +72,9 @@ void main() {
     await waitFor(tester, find.text('Session done!'));
   }
 
-  testWidgets('the speedup offer comes at the end of the first session',
-      (tester) async {
+  testWidgets('the speedup offer comes at the end of the first session', (
+    tester,
+  ) async {
     await startRanked(tester);
     expect(find.text('Play faster?'), findsNothing);
 
@@ -84,24 +86,28 @@ void main() {
     await tester.tap(find.text('Turn both on'));
     await settleReal(tester);
 
-    final autoNext = await tester.runAsync(() =>
-        user.boolSetting(UserRepository.settingAutoNext, fallback: false));
-    final tapDirect = await tester.runAsync(() =>
-        user.boolSetting(UserRepository.settingTapDirect, fallback: false));
+    final autoNext = await tester.runAsync(
+      () => user.boolSetting(UserRepository.settingAutoNext, fallback: false),
+    );
+    final tapDirect = await tester.runAsync(
+      () => user.boolSetting(UserRepository.settingTapDirect, fallback: false),
+    );
     expect(autoNext, isTrue);
     expect(tapDirect, isTrue);
   });
 
-  testWidgets('declining the offer changes nothing and it never comes back',
-      (tester) async {
+  testWidgets('declining the offer changes nothing and it never comes back', (
+    tester,
+  ) async {
     await startRanked(tester);
     await giveUpSession(tester);
     await waitFor(tester, find.text('Keep as is'));
     await tester.tap(find.text('Keep as is'));
     await settleReal(tester);
 
-    final autoNext = await tester.runAsync(() =>
-        user.boolSetting(UserRepository.settingAutoNext, fallback: false));
+    final autoNext = await tester.runAsync(
+      () => user.boolSetting(UserRepository.settingAutoNext, fallback: false),
+    );
     expect(autoNext, isFalse);
 
     await waitFor(tester, find.text('Play again'));

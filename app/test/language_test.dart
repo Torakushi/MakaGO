@@ -22,14 +22,18 @@ void main() {
     expect(await effectivePuzzleLanguage(user), 'fr');
 
     await user.setStringSetting(
-        UserRepository.settingPuzzleLanguage, puzzleLanguageApp);
+      UserRepository.settingPuzzleLanguage,
+      puzzleLanguageApp,
+    );
     expect(await effectivePuzzleLanguage(user), 'fr');
   });
 
   test('puzzle texts can be forced to original or another language', () async {
     await user.setStringSetting(UserRepository.settingLanguage, 'fr');
     await user.setStringSetting(
-        UserRepository.settingPuzzleLanguage, puzzleLanguageOriginal);
+      UserRepository.settingPuzzleLanguage,
+      puzzleLanguageOriginal,
+    );
     expect(await effectivePuzzleLanguage(user), puzzleLanguageOriginal);
 
     await user.setStringSetting(UserRepository.settingPuzzleLanguage, 'en');

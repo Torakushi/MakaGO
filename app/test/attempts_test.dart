@@ -11,14 +11,22 @@ void main() {
 
   test('attempt rows carry mode, duration and hint', () async {
     final user = await UserRepository.open(
-        dbFactory: databaseFactoryFfi, dbPath: inMemoryDatabasePath);
-    await user.recordAttempt(1,
-        solved: true,
-        mode: AttemptMode.training,
-        durationMs: 1500,
-        hintUsed: true);
-    await user.recordAttempt(1,
-        solved: false, mode: AttemptMode.ranked, durationMs: 300);
+      dbFactory: databaseFactoryFfi,
+      dbPath: inMemoryDatabasePath,
+    );
+    await user.recordAttempt(
+      1,
+      solved: true,
+      mode: AttemptMode.training,
+      durationMs: 1500,
+      hintUsed: true,
+    );
+    await user.recordAttempt(
+      1,
+      solved: false,
+      mode: AttemptMode.ranked,
+      durationMs: 300,
+    );
 
     final rows = await user.db.query('attempts', orderBy: 'id');
     expect(rows.length, 2);
@@ -33,7 +41,9 @@ void main() {
 
   test('training and browse attempts dont count as ranked', () async {
     final user = await UserRepository.open(
-        dbFactory: databaseFactoryFfi, dbPath: inMemoryDatabasePath);
+      dbFactory: databaseFactoryFfi,
+      dbPath: inMemoryDatabasePath,
+    );
     await user.recordAttempt(7, solved: true, mode: AttemptMode.training);
     await user.recordAttempt(7, solved: true, mode: AttemptMode.browse);
     expect(await user.hasRankedAttempt(7), isFalse);
@@ -45,7 +55,9 @@ void main() {
 
   test('stats reset wipes the journal and rating, keeps the gate', () async {
     final user = await UserRepository.open(
-        dbFactory: databaseFactoryFfi, dbPath: inMemoryDatabasePath);
+      dbFactory: databaseFactoryFfi,
+      dbPath: inMemoryDatabasePath,
+    );
     await user.setRating(15);
     await user.recordAttempt(9, solved: true, mode: AttemptMode.ranked);
     expect(await user.countsForRating(9), isFalse);
@@ -69,15 +81,20 @@ void main() {
       options: OpenDatabaseOptions(
         version: 2,
         onCreate: (db, version) async {
-          await db.execute('CREATE TABLE progress (puzzle_id INTEGER '
-              'PRIMARY KEY, status TEXT NOT NULL, attempts INTEGER NOT NULL '
-              'DEFAULT 0, last_seen_at INTEGER, solved_at INTEGER)');
           await db.execute(
-              'CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
-          await db.execute('CREATE TABLE attempts (id INTEGER PRIMARY KEY '
-              'AUTOINCREMENT, puzzle_id INTEGER NOT NULL, at INTEGER NOT '
-              'NULL, solved INTEGER NOT NULL, duration_ms INTEGER, '
-              'hint_used INTEGER NOT NULL DEFAULT 0, mode TEXT NOT NULL)');
+            'CREATE TABLE progress (puzzle_id INTEGER '
+            'PRIMARY KEY, status TEXT NOT NULL, attempts INTEGER NOT NULL '
+            'DEFAULT 0, last_seen_at INTEGER, solved_at INTEGER)',
+          );
+          await db.execute(
+            'CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+          );
+          await db.execute(
+            'CREATE TABLE attempts (id INTEGER PRIMARY KEY '
+            'AUTOINCREMENT, puzzle_id INTEGER NOT NULL, at INTEGER NOT '
+            'NULL, solved INTEGER NOT NULL, duration_ms INTEGER, '
+            'hint_used INTEGER NOT NULL DEFAULT 0, mode TEXT NOT NULL)',
+          );
         },
       ),
     );
@@ -90,9 +107,15 @@ void main() {
     await old.close();
 
     final user = await UserRepository.open(
-        dbFactory: databaseFactoryFfi, dbPath: path);
-    await user.recordAttempt(2,
-        solved: true, mode: AttemptMode.ranked, ratingAfter: 15.4);
+      dbFactory: databaseFactoryFfi,
+      dbPath: path,
+    );
+    await user.recordAttempt(
+      2,
+      solved: true,
+      mode: AttemptMode.ranked,
+      ratingAfter: 15.4,
+    );
     final rows = await user.allAttempts();
     expect(rows.length, 2);
     expect(rows.first['rating_after'], isNull);
@@ -103,7 +126,9 @@ void main() {
 
   test('favorite collections roundtrip', () async {
     final user = await UserRepository.open(
-        dbFactory: databaseFactoryFfi, dbPath: inMemoryDatabasePath);
+      dbFactory: databaseFactoryFfi,
+      dbPath: inMemoryDatabasePath,
+    );
     expect(await user.favoriteCollections(), isEmpty);
 
     await user.setFavoriteCollection(1329, true);
@@ -139,12 +164,17 @@ void main() {
         },
       ),
     );
-    await old.insert(
-        'progress', {'puzzle_id': 42, 'status': 'solved', 'attempts': 3});
+    await old.insert('progress', {
+      'puzzle_id': 42,
+      'status': 'solved',
+      'attempts': 3,
+    });
     await old.close();
 
     final user = await UserRepository.open(
-        dbFactory: databaseFactoryFfi, dbPath: path);
+      dbFactory: databaseFactoryFfi,
+      dbPath: path,
+    );
     expect((await user.progressOf(42))!.attempts, 3);
 
     await user.recordAttempt(42, solved: false, mode: AttemptMode.browse);

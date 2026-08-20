@@ -59,7 +59,12 @@ class _GobanViewState extends State<GobanView> {
   Widget build(BuildContext context) {
     var region = widget.zoomed
         ? widget.board.regionOfInterest()
-        : (left: 0, top: 0, right: widget.board.width - 1, bottom: widget.board.height - 1);
+        : (
+            left: 0,
+            top: 0,
+            right: widget.board.width - 1,
+            bottom: widget.board.height - 1,
+          );
     final hint = widget.hintZone;
     if (hint != null) {
       region = (
@@ -74,8 +79,7 @@ class _GobanViewState extends State<GobanView> {
         left: min(region.left, mark.point.x),
         top: min(region.top, mark.point.y),
         right: max(region.right, min(widget.board.width - 1, mark.point.x)),
-        bottom:
-            max(region.bottom, min(widget.board.height - 1, mark.point.y)),
+        bottom: max(region.bottom, min(widget.board.height - 1, mark.point.y)),
       );
     }
     for (final p in widget.nextMoves) {
@@ -101,52 +105,56 @@ class _GobanViewState extends State<GobanView> {
           return ValueListenableBuilder<GobanTheme>(
             valueListenable: appGobanTheme,
             builder: (context, gobanTheme, _) => GestureDetector(
-            onTapUp: (details) {
-              final x = region.left + ((details.localPosition.dx - originX) / cell).floor();
-              final y = region.top + ((details.localPosition.dy - originY) / cell).floor();
-              final p = Point(x, y);
-              if (x < region.left || x > region.right) return;
-              if (y < region.top || y > region.bottom) return;
-              if (widget.board.stones.containsKey(p)) {
-                if (widget.onTapStone != null) {
-                  HapticFeedback.lightImpact();
-                  widget.onTapStone!(p);
+              onTapUp: (details) {
+                final x =
+                    region.left +
+                    ((details.localPosition.dx - originX) / cell).floor();
+                final y =
+                    region.top +
+                    ((details.localPosition.dy - originY) / cell).floor();
+                final p = Point(x, y);
+                if (x < region.left || x > region.right) return;
+                if (y < region.top || y > region.bottom) return;
+                if (widget.board.stones.containsKey(p)) {
+                  if (widget.onTapStone != null) {
+                    HapticFeedback.lightImpact();
+                    widget.onTapStone!(p);
+                  }
+                  return;
                 }
-                return;
-              }
-              if (widget.tapDirect) {
-                HapticFeedback.lightImpact();
-                widget.onPlay?.call(p);
-                return;
-              }
-              if (_ghost == p) {
-                HapticFeedback.lightImpact();
-                widget.onPlay?.call(p);
-                setState(() => _ghost = null);
-              } else {
-                HapticFeedback.selectionClick();
-                setState(() => _ghost = p);
-                widget.onGhost?.call();
-              }
-            },
-            child: CustomPaint(
-              size: size,
-              painter: GobanPainter(
-                board: widget.board,
-                region: region,
-                lastMove: widget.lastMove,
-                ghost: _ghost,
-                hintZone: widget.hintZone,
-                nextMoves: widget.nextMoves,
-                marks: widget.marks,
-                toPlay: widget.toPlay,
-                dimmed: widget.dimmed,
-                territory: widget.territory,
-                theme: gobanTheme,
+                if (widget.tapDirect) {
+                  HapticFeedback.lightImpact();
+                  widget.onPlay?.call(p);
+                  return;
+                }
+                if (_ghost == p) {
+                  HapticFeedback.lightImpact();
+                  widget.onPlay?.call(p);
+                  setState(() => _ghost = null);
+                } else {
+                  HapticFeedback.selectionClick();
+                  setState(() => _ghost = p);
+                  widget.onGhost?.call();
+                }
+              },
+              child: CustomPaint(
+                size: size,
+                painter: GobanPainter(
+                  board: widget.board,
+                  region: region,
+                  lastMove: widget.lastMove,
+                  ghost: _ghost,
+                  hintZone: widget.hintZone,
+                  nextMoves: widget.nextMoves,
+                  marks: widget.marks,
+                  toPlay: widget.toPlay,
+                  dimmed: widget.dimmed,
+                  territory: widget.territory,
+                  theme: gobanTheme,
+                ),
               ),
             ),
-          ),
-        );
+          );
         },
       ),
     );

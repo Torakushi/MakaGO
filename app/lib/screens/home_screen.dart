@@ -45,8 +45,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refresh() async {
     final rating = await widget.user.rating();
     final progress = await widget.user.allProgress();
-    final solved = progress.values
-        .any((p) => p.status == ProgressStatus.solved);
+    final solved = progress.values.any(
+      (p) => p.status == ProgressStatus.solved,
+    );
     if (mounted) {
       setState(() {
         _rating = rating;
@@ -55,8 +56,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (rating == null) return;
     final store = DailyStore(puzzles: widget.repo, user: widget.user);
-    final daily = await store.load(DateTime.now(),
-        rating: rating, calibration: await Calibration.load(widget.user));
+    final daily = await store.load(
+      DateTime.now(),
+      rating: rating,
+      calibration: await Calibration.load(widget.user),
+    );
     if (daily == null) return;
     final puzzles = [for (final id in daily.ids) await widget.repo.puzzle(id)];
     if (!mounted) return;
@@ -71,10 +75,11 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => QuickPlayScreen(
-            repo: widget.repo,
-            user: widget.user,
-            dailyIds: _daily!.ids,
-            dailyStartSlot: slot),
+          repo: widget.repo,
+          user: widget.user,
+          dailyIds: _daily!.ids,
+          dailyStartSlot: slot,
+        ),
       ),
     );
     _refresh();
@@ -99,19 +104,24 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(l10n.dailyTitle,
-                    style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  l10n.dailyTitle,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
                 if (daily.streak > 1) ...[
                   const SizedBox(width: 8),
-                  Text(l10n.dailyStreak(daily.streak),
-                      style: Theme.of(context).textTheme.labelSmall),
+                  Text(
+                    l10n.dailyStreak(daily.streak),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
                 ],
               ],
             ),
             Text(
               l10n.dailyOneTry,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
             Row(
@@ -130,16 +140,26 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _dailySlot(
-      BuildContext context, int slot, Puzzle puzzle, DailySlotState state) {
+    BuildContext context,
+    int slot,
+    Puzzle puzzle,
+    DailySlotState state,
+  ) {
     final pending = state == DailySlotState.pending;
     // the marker grows with the label, someone who needs big text needs it too
     final brightness = Theme.of(context).brightness;
     final iconSize = MediaQuery.textScalerOf(context).scale(14);
     final icon = switch (state) {
-      DailySlotState.solved => Icon(Icons.check,
-          size: iconSize, color: solvedColor(brightness)),
-      DailySlotState.failed => Icon(Icons.close,
-          size: iconSize, color: failedColor(brightness)),
+      DailySlotState.solved => Icon(
+        Icons.check,
+        size: iconSize,
+        color: solvedColor(brightness),
+      ),
+      DailySlotState.failed => Icon(
+        Icons.close,
+        size: iconSize,
+        color: failedColor(brightness),
+      ),
       DailySlotState.pending => Icon(Icons.chevron_right, size: iconSize),
     };
     // one wood tile per slot, square whatever the zoom region is shaped like
@@ -178,8 +198,10 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(puzzle.rank == null ? '?' : rankLabel(puzzle.rank!),
-                  style: Theme.of(context).textTheme.labelMedium),
+              Text(
+                puzzle.rank == null ? '?' : rankLabel(puzzle.rank!),
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
               const SizedBox(width: 2),
               icon,
             ],
@@ -210,10 +232,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _maybeIntroduceMaka() async {
-    final show = await widget.user
-        .boolSetting(UserRepository.settingShowMascot, fallback: true);
-    final done = await widget.user
-        .boolSetting(UserRepository.kvMakaIntroduced, fallback: false);
+    final show = await widget.user.boolSetting(
+      UserRepository.settingShowMascot,
+      fallback: true,
+    );
+    final done = await widget.user.boolSetting(
+      UserRepository.kvMakaIntroduced,
+      fallback: false,
+    );
     if (!show || done || !mounted) return;
     await widget.user.setBoolSetting(UserRepository.kvMakaIntroduced, true);
     if (!mounted) return;
@@ -225,9 +251,11 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             const MascotAvatar(face: MascotFace.neutral, size: 140),
             const SizedBox(height: 12),
-            Text(AppLocalizations.of(context)!.makaIntro,
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.center),
+            Text(
+              AppLocalizations.of(context)!.makaIntro,
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context)!.makaIntroBody,
@@ -285,69 +313,75 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                  minHeight: box.maxHeight - 32, minWidth: box.maxWidth),
+                minHeight: box.maxHeight - 32,
+                minWidth: box.maxWidth,
+              ),
               child: Column(
                 children: [
-              const SizedBox(height: 8),
-              if (_daily != null && _dailyPuzzles != null) ...[
-                _dailyCard(context),
-                const SizedBox(height: 16),
-              ],
-              if (_rating != null) ...[
-                Text(
-                  ratingLabel(_rating!),
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 24),
-              ],
-              FilledButton.icon(
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => QuickPlayScreen(
-                          repo: widget.repo, user: widget.user),
+                  const SizedBox(height: 8),
+                  if (_daily != null && _dailyPuzzles != null) ...[
+                    _dailyCard(context),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_rating != null) ...[
+                    Text(
+                      ratingLabel(_rating!),
+                      style: Theme.of(context).textTheme.headlineMedium,
                     ),
-                  );
-                  _refresh();
-                },
-                icon: const Icon(Icons.play_arrow),
-                label: Text(l10n.quickPlay),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => CollectionsScreen(
-                        repo: widget.repo, user: widget.user),
+                    const SizedBox(height: 24),
+                  ],
+                  FilledButton.icon(
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => QuickPlayScreen(
+                            repo: widget.repo,
+                            user: widget.user,
+                          ),
+                        ),
+                      );
+                      _refresh();
+                    },
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(l10n.quickPlay),
                   ),
-                ),
-                icon: const Icon(Icons.collections_bookmark_outlined),
-                label: Text(l10n.collections),
-              ),
-              const SizedBox(height: 16),
-              _learnButton(context, l10n),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LexiconScreen()),
-                ),
-                icon: const Icon(Icons.menu_book_outlined),
-                label: Text(l10n.lexicon),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => FreeBoardScreen(user: widget.user),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CollectionsScreen(
+                          repo: widget.repo,
+                          user: widget.user,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.collections_bookmark_outlined),
+                    label: Text(l10n.collections),
                   ),
-                ),
-                icon: const Icon(Icons.grid_on),
-                label: Text(l10n.freeBoard),
-              ),
+                  const SizedBox(height: 16),
+                  _learnButton(context, l10n),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LexiconScreen()),
+                    ),
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: Text(l10n.lexicon),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FreeBoardScreen(user: widget.user),
+                      ),
+                    ),
+                    icon: const Icon(Icons.grid_on),
+                    label: Text(l10n.freeBoard),
+                  ),
                 ],
               ),
             ),

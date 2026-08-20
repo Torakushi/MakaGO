@@ -18,7 +18,6 @@ class GobanPainter extends CustomPainter {
   final Map<Point<int>, Stone> territory;
   final GobanTheme theme;
 
-
   GobanPainter({
     required this.board,
     required this.region,
@@ -43,12 +42,14 @@ class GobanPainter extends CustomPainter {
     final originY = (size.height - cell * _rows) / 2;
 
     Offset center(int x, int y) => Offset(
-          originX + (x - region.left + 0.5) * cell,
-          originY + (y - region.top + 0.5) * cell,
-        );
+      originX + (x - region.left + 0.5) * cell,
+      originY + (y - region.top + 0.5) * cell,
+    );
 
     _paintWood(
-        canvas, Rect.fromLTWH(originX, originY, cell * _cols, cell * _rows));
+      canvas,
+      Rect.fromLTWH(originX, originY, cell * _cols, cell * _rows),
+    );
     _paintGrid(canvas, cell, center);
     _paintHoshi(canvas, cell, center);
 
@@ -56,8 +57,13 @@ class GobanPainter extends CustomPainter {
       final p = entry.key;
       if (p.x < region.left || p.x > region.right) continue;
       if (p.y < region.top || p.y > region.bottom) continue;
-      _paintStone(canvas, center(p.x, p.y), cell, entry.value,
-          dim: dimmed.contains(p));
+      _paintStone(
+        canvas,
+        center(p.x, p.y),
+        cell,
+        entry.value,
+        dim: dimmed.contains(p),
+      );
     }
 
     for (final entry in territory.entries) {
@@ -76,7 +82,11 @@ class GobanPainter extends CustomPainter {
 
     if (lastMove != null && board.stones.containsKey(lastMove)) {
       _paintLastMoveMarker(
-          canvas, center(lastMove!.x, lastMove!.y), cell, board.stones[lastMove]!);
+        canvas,
+        center(lastMove!.x, lastMove!.y),
+        cell,
+        board.stones[lastMove]!,
+      );
     }
 
     if (hintZone != null) {
@@ -186,27 +196,36 @@ class GobanPainter extends CustomPainter {
       final h = 2.0 + rng.nextDouble() * 5.0;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-            Rect.fromLTWH(rect.left, y, rect.width, h),
-            const Radius.circular(3)),
+          Rect.fromLTWH(rect.left, y, rect.width, h),
+          const Radius.circular(3),
+        ),
         grain,
       );
     }
     canvas.restore();
   }
 
-  void _paintGrid(Canvas canvas, double cell, Offset Function(int, int) center) {
+  void _paintGrid(
+    Canvas canvas,
+    double cell,
+    Offset Function(int, int) center,
+  ) {
     final paint = Paint()
       ..color = theme.line
       ..strokeWidth = max(1.0, cell * 0.03);
     for (var x = region.left; x <= region.right; x++) {
-      final top = region.top == 0 ? center(x, 0) : center(x, region.top) - Offset(0, cell / 2);
+      final top = region.top == 0
+          ? center(x, 0)
+          : center(x, region.top) - Offset(0, cell / 2);
       final bottom = region.bottom == board.height - 1
           ? center(x, board.height - 1)
           : center(x, region.bottom) + Offset(0, cell / 2);
       canvas.drawLine(top, bottom, paint);
     }
     for (var y = region.top; y <= region.bottom; y++) {
-      final left = region.left == 0 ? center(0, y) : center(region.left, y) - Offset(cell / 2, 0);
+      final left = region.left == 0
+          ? center(0, y)
+          : center(region.left, y) - Offset(cell / 2, 0);
       final right = region.right == board.width - 1
           ? center(board.width - 1, y)
           : center(region.right, y) + Offset(cell / 2, 0);
@@ -214,7 +233,11 @@ class GobanPainter extends CustomPainter {
     }
   }
 
-  void _paintHoshi(Canvas canvas, double cell, Offset Function(int, int) center) {
+  void _paintHoshi(
+    Canvas canvas,
+    double cell,
+    Offset Function(int, int) center,
+  ) {
     final paint = Paint()..color = theme.line;
     for (final p in board.hoshi) {
       if (p.x < region.left || p.x > region.right) continue;
@@ -223,8 +246,13 @@ class GobanPainter extends CustomPainter {
     }
   }
 
-  void _paintStone(Canvas canvas, Offset c, double cell, Stone stone,
-      {bool dim = false}) {
+  void _paintStone(
+    Canvas canvas,
+    Offset c,
+    double cell,
+    Stone stone, {
+    bool dim = false,
+  }) {
     final r = cell * 0.47;
     if (dim) {
       canvas.saveLayer(
@@ -253,7 +281,8 @@ class GobanPainter extends CustomPainter {
     canvas.drawCircle(
       c,
       r,
-      Paint()..shader = gradient.createShader(Rect.fromCircle(center: c, radius: r)),
+      Paint()
+        ..shader = gradient.createShader(Rect.fromCircle(center: c, radius: r)),
     );
     if (dim) canvas.restore();
   }
@@ -275,8 +304,8 @@ class GobanPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..color =
-            (toPlay == Stone.black ? Colors.black : Colors.white).withValues(alpha: 0.45),
+        ..color = (toPlay == Stone.black ? Colors.black : Colors.white)
+            .withValues(alpha: 0.45),
     );
     final cross = Paint()
       ..color = theme.ghostMark.withValues(alpha: 0.85)

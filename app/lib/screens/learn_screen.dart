@@ -47,8 +47,9 @@ class _LearnScreenState extends State<LearnScreen> {
       entries.add(_TutorialEntry(c, solved, puzzles.length));
     }
     final lang = await effectivePuzzleLanguage(widget.user);
-    final names = await widget.repo
-        .translationsFor(lang, {for (final e in entries) e.collection.title});
+    final names = await widget.repo.translationsFor(lang, {
+      for (final e in entries) e.collection.title,
+    });
     if (!mounted) return;
     setState(() {
       _entries = entries;
@@ -77,11 +78,16 @@ class _LearnScreenState extends State<LearnScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text(AppLocalizations.of(context)!
-                      .solvedCount(entry.solved, entry.total)),
+                  subtitle: Text(
+                    AppLocalizations.of(
+                      context,
+                    )!.solvedCount(entry.solved, entry.total),
+                  ),
                   trailing: done
-                      ? Icon(Icons.check_circle,
-                          color: Theme.of(context).colorScheme.primary)
+                      ? Icon(
+                          Icons.check_circle,
+                          color: Theme.of(context).colorScheme.primary,
+                        )
                       : const Icon(Icons.chevron_right),
                   onTap: () async {
                     await Navigator.push(

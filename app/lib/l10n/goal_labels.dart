@@ -2,7 +2,10 @@ import '../data/models.dart';
 import 'app_localizations.dart';
 
 // texts that only name the side to move: nothing there about the goal
-final _sideOnly = RegExp(r'^(black|white)\s+to\s+play\.?$', caseSensitive: false);
+final _sideOnly = RegExp(
+  r'^(black|white)\s+to\s+play\.?$',
+  caseSensitive: false,
+);
 
 bool _saysNothing(String? description) {
   final text = description?.trim() ?? '';

@@ -57,22 +57,22 @@ class _StatsScreenState extends State<StatsScreen> {
   Future<void> _load() async {
     final rating = await widget.user.rating();
     final rows = await widget.user.allAttempts();
-    final ranks = await widget.repo
-        .ranksOf(rows.map((r) => r['puzzle_id'] as int).toSet());
+    final ranks = await widget.repo.ranksOf(
+      rows.map((r) => r['puzzle_id'] as int).toSet(),
+    );
 
     final curve = [
       for (final r in rows)
-        if (r['rating_after'] != null) (r['rating_after'] as num).toDouble()
+        if (r['rating_after'] != null) (r['rating_after'] as num).toDouble(),
     ];
     final solvedRows = rows.where((r) => r['solved'] == 1).toList();
     final (current, best) = dayStreaks(
-      rows.map(
-          (r) => DateTime.fromMillisecondsSinceEpoch(r['at'] as int)),
+      rows.map((r) => DateTime.fromMillisecondsSinceEpoch(r['at'] as int)),
       DateTime.now(),
     );
     final durations = [
       for (final r in solvedRows)
-        if (r['duration_ms'] != null) r['duration_ms'] as int
+        if (r['duration_ms'] != null) r['duration_ms'] as int,
     ];
 
     final byBucket = <String, List<int>>{};
@@ -99,7 +99,7 @@ class _StatsScreenState extends State<StatsScreen> {
     final buckets = [
       for (final b in rankBuckets)
         if (solvedByBucket.containsKey(b))
-          (b, solvedByBucket[b]!, medianInt(byBucket[b] ?? []))
+          (b, solvedByBucket[b]!, medianInt(byBucket[b] ?? [])),
     ];
 
     if (!mounted) return;
@@ -115,7 +115,8 @@ class _StatsScreenState extends State<StatsScreen> {
         buckets: buckets,
         perDay: solvedPerDay(
           solvedRows.map(
-              (r) => DateTime.fromMillisecondsSinceEpoch(r['at'] as int)),
+            (r) => DateTime.fromMillisecondsSinceEpoch(r['at'] as int),
+          ),
           DateTime.now(),
         ),
         bucketRates: rates,
@@ -132,109 +133,121 @@ class _StatsScreenState extends State<StatsScreen> {
       body: data == null
           ? const Center(child: CircularProgressIndicator())
           : data.attempts == 0
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  l10n.noGamesYet,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (data.rating != null)
+                  Center(
                     child: Text(
-                      l10n.noGamesYet,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
+                      ratingLabel(data.rating!),
+                      style: Theme.of(context).textTheme.displaySmall,
                     ),
                   ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    if (data.rating != null)
-                      Center(
-                        child: Text(
-                          ratingLabel(data.rating!),
-                          style: Theme.of(context).textTheme.displaySmall,
-                        ),
+                if (data.curve.length >= 2) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.ratingOverGames,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 160,
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: _RatingCurvePainter(
+                        points: data.curve,
+                        line: Theme.of(context).colorScheme.primary,
+                        grid: Theme.of(context).colorScheme.outlineVariant,
+                        ink: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                    if (data.curve.length >= 2) ...[
-                      const SizedBox(height: 16),
-                      Text(l10n.ratingOverGames,
-                          style: Theme.of(context).textTheme.titleSmall),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 160,
-                        child: CustomPaint(
-                          size: Size.infinite,
-                          painter: _RatingCurvePainter(
-                            points: data.curve,
-                            line: Theme.of(context).colorScheme.primary,
-                            grid: Theme.of(context).colorScheme.outlineVariant,
-                            ink: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                          ),
-                        ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                _tileRows(context, [
+                  _tile(context, '${data.attempts}', l10n.attemptsCaption),
+                  _tile(
+                    context,
+                    '${(100 * data.solved / data.attempts).round()}%',
+                    l10n.solvedCaption,
+                  ),
+                  _tile(
+                    context,
+                    l10n.streakValue(data.currentStreak),
+                    l10n.streakCaption(l10n.streakValue(data.bestStreak)),
+                  ),
+                  if (data.medianMs != null)
+                    _tile(
+                      context,
+                      formatDuration(data.medianMs!),
+                      l10n.medianSolve,
+                    ),
+                ]),
+                if (data.solved == 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: Text(
+                      l10n.nothingSolvedYet,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                    ],
-                    const SizedBox(height: 16),
-                    _tileRows(context, [
-                      _tile(context, '${data.attempts}', l10n.attemptsCaption),
-                      _tile(
-                          context,
-                          '${(100 * data.solved / data.attempts).round()}%',
-                          l10n.solvedCaption),
-                      _tile(context, l10n.streakValue(data.currentStreak),
-                          l10n.streakCaption(
-                              l10n.streakValue(data.bestStreak))),
-                      if (data.medianMs != null)
-                        _tile(context, formatDuration(data.medianMs!),
-                            l10n.medianSolve),
-                    ]),
-                    if (data.solved == 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 24),
-                        child: Text(
-                          l10n.nothingSolvedYet,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant),
-                        ),
+                    ),
+                  ),
+                if (data.perDay.any((n) => n > 0)) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.solvedPerDay,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 90,
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: _PerDayPainter(
+                        counts: data.perDay,
+                        color: Theme.of(context).colorScheme.primary,
+                        axis: Theme.of(context).colorScheme.outlineVariant,
                       ),
-                    if (data.perDay.any((n) => n > 0)) ...[
-                      const SizedBox(height: 24),
-                      Text(l10n.solvedPerDay,
-                          style: Theme.of(context).textTheme.titleSmall),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 90,
-                        child: CustomPaint(
-                          size: Size.infinite,
-                          painter: _PerDayPainter(
-                            counts: data.perDay,
-                            color: Theme.of(context).colorScheme.primary,
-                            axis: Theme.of(context).colorScheme.outlineVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (data.buckets.isNotEmpty) ...[
-                      const SizedBox(height: 24),
-                      Text(l10n.byLevel,
-                          style: Theme.of(context).textTheme.titleSmall),
-                      for (final (label, solved, median) in data.buckets)
-                        _bucketRow(context, l10n, data, label, solved, median),
-                    ],
-                  ],
-                ),
+                    ),
+                  ),
+                ],
+                if (data.buckets.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.byLevel,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  for (final (label, solved, median) in data.buckets)
+                    _bucketRow(context, l10n, data, label, solved, median),
+                ],
+              ],
+            ),
     );
   }
 
   // too few attempts, the rate means nothing
   static const _minForRate = 5;
 
-  Widget _bucketRow(BuildContext context, AppLocalizations l10n,
-      _StatsData data, String label, int solved, int? median) {
+  Widget _bucketRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    _StatsData data,
+    String label,
+    int solved,
+    int? median,
+  ) {
     final (tries, won) = data.bucketRates[label] ?? (0, 0);
     final rate = tries >= _minForRate ? won / tries : null;
     return Padding(
@@ -253,8 +266,10 @@ class _StatsScreenState extends State<StatsScreen> {
               ),
               if (median != null) ...[
                 const SizedBox(width: 8),
-                Text(formatDuration(median),
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  formatDuration(median),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ],
           ),
@@ -277,10 +292,9 @@ class _StatsScreenState extends State<StatsScreen> {
         Text(
           caption,
           textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -288,23 +302,27 @@ class _StatsScreenState extends State<StatsScreen> {
 
   // four captions across cut words in half at a big text size, go two by two
   Widget _tileRows(BuildContext context, List<Widget> tiles) {
-    final perRow =
-        MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : tiles.length;
+    final perRow = MediaQuery.textScalerOf(context).scale(14) > 20
+        ? 2
+        : tiles.length;
     final rows = <Widget>[];
     for (var i = 0; i < tiles.length; i += perRow) {
       final slice = tiles.skip(i).take(perRow).toList();
-      rows.add(Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [for (final t in slice) Expanded(child: t)],
-      ));
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [for (final t in slice) Expanded(child: t)],
+        ),
+      );
     }
     return Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const SizedBox(height: 16),
-            rows[i],
-          ]
-        ]);
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) const SizedBox(height: 16),
+          rows[i],
+        ],
+      ],
+    );
   }
 }
 
@@ -341,19 +359,20 @@ class _RatingCurvePainter extends CustomPainter {
       lo = 0;
     }
 
-    double y(double v) =>
-        plot.bottom - (v - lo) / (hi - lo) * plot.height;
-    double x(int i) =>
-        points.length == 1
-            ? plot.center.dx
-            : plot.left + i / (points.length - 1) * plot.width;
+    double y(double v) => plot.bottom - (v - lo) / (hi - lo) * plot.height;
+    double x(int i) => points.length == 1
+        ? plot.center.dx
+        : plot.left + i / (points.length - 1) * plot.width;
 
     final gridPaint = Paint()
       ..color = grid
       ..strokeWidth = 1;
     for (final v in [lo, (lo + hi) / 2, hi]) {
-      canvas.drawLine(Offset(plot.left, y(v)), Offset(plot.right, y(v)),
-          gridPaint);
+      canvas.drawLine(
+        Offset(plot.left, y(v)),
+        Offset(plot.right, y(v)),
+        gridPaint,
+      );
       final tp = TextPainter(
         text: TextSpan(
           text: rankLabel(v.round()),
@@ -377,7 +396,10 @@ class _RatingCurvePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
     canvas.drawCircle(
-        Offset(x(points.length - 1), y(points.last)), 4, Paint()..color = line);
+      Offset(x(points.length - 1), y(points.last)),
+      4,
+      Paint()..color = line,
+    );
   }
 
   @override
@@ -390,7 +412,11 @@ class _PerDayPainter extends CustomPainter {
   final Color color;
   final Color axis;
 
-  _PerDayPainter({required this.counts, required this.color, required this.axis});
+  _PerDayPainter({
+    required this.counts,
+    required this.color,
+    required this.axis,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -399,8 +425,11 @@ class _PerDayPainter extends CustomPainter {
     if (peak == 0) return;
     final slot = size.width / counts.length;
     final barWidth = slot * 0.6;
-    canvas.drawLine(Offset(0, size.height), Offset(size.width, size.height),
-        Paint()..color = axis);
+    canvas.drawLine(
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+      Paint()..color = axis,
+    );
     for (var i = 0; i < counts.length; i++) {
       if (counts[i] == 0) continue;
       final h = (size.height - 4) * counts[i] / peak;

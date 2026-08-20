@@ -47,7 +47,10 @@ void main() {
   });
 
   test('every preset is distinct and readable', () {
-    expect(GobanTheme.all.map((t) => t.id).toSet().length, GobanTheme.all.length);
+    expect(
+      GobanTheme.all.map((t) => t.id).toSet().length,
+      GobanTheme.all.length,
+    );
     for (final t in GobanTheme.all) {
       expect(t.wood, isNot(t.line), reason: '${t.id}: lines vanish');
       expect(t.markOnWhite, isNot(t.wood), reason: '${t.id}: marks vanish');
@@ -56,22 +59,31 @@ void main() {
 
   test('the waiting stone mark is visible on its own wood', () {
     for (final t in GobanTheme.all) {
-      expect(contrast(t.ghostMark, t.wood), greaterThan(_minShape),
-          reason: t.id);
+      expect(
+        contrast(t.ghostMark, t.wood),
+        greaterThan(_minShape),
+        reason: t.id,
+      );
     }
   });
 
   test('the hint ring is visible on its own wood', () {
     for (final t in GobanTheme.all) {
-      expect(contrast(t.hintMark, t.wood), greaterThan(_minShape),
-          reason: t.id);
+      expect(
+        contrast(t.hintMark, t.wood),
+        greaterThan(_minShape),
+        reason: t.id,
+      );
     }
   });
 
   test('marks stay readable on a white stone', () {
     for (final t in GobanTheme.all) {
-      expect(contrast(t.markOnWhite, Colors.white), greaterThan(_minShape),
-          reason: t.id);
+      expect(
+        contrast(t.markOnWhite, Colors.white),
+        greaterThan(_minShape),
+        reason: t.id,
+      );
     }
   });
 }

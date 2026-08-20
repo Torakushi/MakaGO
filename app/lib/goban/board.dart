@@ -7,7 +7,11 @@ class Board {
   final int height;
   final Map<Point<int>, Stone> stones;
 
-  const Board({required this.width, required this.height, required this.stones});
+  const Board({
+    required this.width,
+    required this.height,
+    required this.stones,
+  });
 
   factory Board.fromOgs({
     required int width,
@@ -32,9 +36,11 @@ class Board {
       p.x >= 0 && p.x < width && p.y >= 0 && p.y < height;
 
   List<Point<int>> _neighbors(Point<int> p) => [
-        Point(p.x - 1, p.y), Point(p.x + 1, p.y),
-        Point(p.x, p.y - 1), Point(p.x, p.y + 1),
-      ].where(_inside).toList();
+    Point(p.x - 1, p.y),
+    Point(p.x + 1, p.y),
+    Point(p.x, p.y - 1),
+    Point(p.x, p.y + 1),
+  ].where(_inside).toList();
 
   (Set<Point<int>>, bool) _group(Point<int> p, Map<Point<int>, Stone> stones) {
     final color = stones[p]!;
@@ -67,7 +73,9 @@ class Board {
     return copyWith(stones: next);
   }
 
-  ({int left, int top, int right, int bottom}) regionOfInterest({int margin = 2}) {
+  ({int left, int top, int right, int bottom}) regionOfInterest({
+    int margin = 2,
+  }) {
     if (stones.isEmpty) {
       return (left: 0, top: 0, right: width - 1, bottom: height - 1);
     }
@@ -98,16 +106,26 @@ class Board {
     if (width != height) return const [];
     switch (width) {
       case 19:
-        return const [3, 9, 15]
-            .expand((x) => [3, 9, 15].map((y) => Point(x, y)))
-            .toList();
+        return const [
+          3,
+          9,
+          15,
+        ].expand((x) => [3, 9, 15].map((y) => Point(x, y))).toList();
       case 13:
         return const [
-          Point(3, 3), Point(9, 3), Point(6, 6), Point(3, 9), Point(9, 9),
+          Point(3, 3),
+          Point(9, 3),
+          Point(6, 6),
+          Point(3, 9),
+          Point(9, 9),
         ];
       case 9:
         return const [
-          Point(2, 2), Point(6, 2), Point(4, 4), Point(2, 6), Point(6, 6),
+          Point(2, 2),
+          Point(6, 2),
+          Point(4, 4),
+          Point(2, 6),
+          Point(6, 6),
         ];
       default:
         return const [];

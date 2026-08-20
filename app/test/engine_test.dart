@@ -22,8 +22,9 @@ PuzzleEngine engineFromFixture(String name, {int seed = 1}) {
       black: (state['black'] as String?) ?? '',
       white: (state['white'] as String?) ?? '',
     ),
-    playerColor:
-        puzzle['initial_player'] == 'white' ? Stone.white : Stone.black,
+    playerColor: puzzle['initial_player'] == 'white'
+        ? Stone.white
+        : Stone.black,
     rng: Random(seed),
   );
 }
@@ -133,27 +134,29 @@ void main() {
 
   group('guided mode', () {
     PuzzleEngine guided() => PuzzleEngine(
-          root: MoveNode.fromJson({
-            'x': -1,
-            'y': -1,
+      root: MoveNode.fromJson({
+        'x': -1,
+        'y': -1,
+        'branches': [
+          {
+            'x': 2,
+            'y': 2,
             'branches': [
               {
-                'x': 2, 'y': 2,
+                'x': 6,
+                'y': 6,
                 'branches': [
-                  {
-                    'x': 6, 'y': 6,
-                    'branches': [
-                      {'x': 6, 'y': 2, 'correct_answer': true},
-                    ],
-                  },
+                  {'x': 6, 'y': 2, 'correct_answer': true},
                 ],
               },
             ],
-          }),
-          board: Board.fromOgs(width: 9, height: 9, black: '', white: ''),
-          playerColor: Stone.black,
-          autoReply: false,
-        );
+          },
+        ],
+      }),
+      board: Board.fromOgs(width: 9, height: 9, black: '', white: ''),
+      playerColor: Stone.black,
+      autoReply: false,
+    );
 
     test('the player plays both colors, one tree step per tap', () {
       final e = guided();

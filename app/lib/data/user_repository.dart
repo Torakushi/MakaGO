@@ -29,12 +29,12 @@ class PuzzleProgress {
   });
 
   factory PuzzleProgress.fromRow(Map<String, Object?> row) => PuzzleProgress(
-        puzzleId: row['puzzle_id'] as int,
-        status: ProgressStatus.values.byName(row['status'] as String),
-        attempts: row['attempts'] as int,
-        lastSeenAt: _date(row['last_seen_at']),
-        solvedAt: _date(row['solved_at']),
-      );
+    puzzleId: row['puzzle_id'] as int,
+    status: ProgressStatus.values.byName(row['status'] as String),
+    attempts: row['attempts'] as int,
+    lastSeenAt: _date(row['last_seen_at']),
+    solvedAt: _date(row['solved_at']),
+  );
 
   static DateTime? _date(Object? millis) => millis == null
       ? null
@@ -66,11 +66,12 @@ class UserRepository {
 
   UserRepository(this.db, [this._factory, this._path]);
 
-  static Future<UserRepository> open(
-      {DatabaseFactory? dbFactory, String? dbPath}) async {
+  static Future<UserRepository> open({
+    DatabaseFactory? dbFactory,
+    String? dbPath,
+  }) async {
     final factory = dbFactory ?? databaseFactory;
-    final path =
-        dbPath ?? p.join(await factory.getDatabasesPath(), 'user.db');
+    final path = dbPath ?? p.join(await factory.getDatabasesPath(), 'user.db');
     final db = await _openDb(factory, path);
     return UserRepository(db, factory, path);
   }
@@ -102,8 +103,9 @@ class UserRepository {
           if (oldVersion < 2) {
             await _createAttemptsTable(db);
           } else if (oldVersion < 3) {
-            await db
-                .execute('ALTER TABLE attempts ADD COLUMN rating_after REAL');
+            await db.execute(
+              'ALTER TABLE attempts ADD COLUMN rating_after REAL',
+            );
           }
           if (oldVersion < 4) await _createCalibrationTables(db);
           if (oldVersion < 5) await _createFavoritesTable(db);
@@ -144,20 +146,16 @@ class UserRepository {
         )''');
   }
 
-
   Future<double?> rating() async {
-    final rows =
-        await db.query('kv', where: 'key = ?', whereArgs: ['rating']);
+    final rows = await db.query('kv', where: 'key = ?', whereArgs: ['rating']);
     if (rows.isEmpty) return null;
     return double.parse(rows.single['value'] as String);
   }
 
-  Future<void> setRating(double value) => db.insert(
-        'kv',
-        {'key': 'rating', 'value': value.toString()},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-
+  Future<void> setRating(double value) => db.insert('kv', {
+    'key': 'rating',
+    'value': value.toString(),
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 
   Future<bool> boolSetting(String key, {required bool fallback}) async {
     final rows = await db.query('kv', where: 'key = ?', whereArgs: [key]);
@@ -165,11 +163,10 @@ class UserRepository {
     return rows.single['value'] == 'true';
   }
 
-  Future<void> setBoolSetting(String key, bool value) => db.insert(
-        'kv',
-        {'key': key, 'value': '$value'},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+  Future<void> setBoolSetting(String key, bool value) => db.insert('kv', {
+    'key': key,
+    'value': '$value',
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 
   Future<String?> stringSetting(String key) async {
     final rows = await db.query('kv', where: 'key = ?', whereArgs: [key]);
@@ -180,23 +177,25 @@ class UserRepository {
   // every kv row here is a cache that gets rebuilt
   Future<void> setStringSetting(String key, String value) async {
     if (!db.isOpen) return;
-    await db.insert(
-      'kv',
-      {'key': key, 'value': value},
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('kv', {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<PuzzleProgress?> progressOf(int puzzleId) async {
-    final rows = await db
-        .query('progress', where: 'puzzle_id = ?', whereArgs: [puzzleId]);
+    final rows = await db.query(
+      'progress',
+      where: 'puzzle_id = ?',
+      whereArgs: [puzzleId],
+    );
     return rows.isEmpty ? null : PuzzleProgress.fromRow(rows.single);
   }
 
   Future<Map<int, PuzzleProgress>> allProgress() async {
     final rows = await db.query('progress');
     return {
-      for (final r in rows) r['puzzle_id'] as int: PuzzleProgress.fromRow(r)
+      for (final r in rows) r['puzzle_id'] as int: PuzzleProgress.fromRow(r),
     };
   }
 
@@ -211,21 +210,17 @@ class UserRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     final previous = await progressOf(puzzleId);
     final wasSolved = previous?.status == ProgressStatus.solved;
-    await db.insert(
-      'progress',
-      {
-        'puzzle_id': puzzleId,
-        'status': (solved || wasSolved)
-            ? ProgressStatus.solved.name
-            : ProgressStatus.failed.name,
-        'attempts': (previous?.attempts ?? 0) + 1,
-        'last_seen_at': now,
-        'solved_at': solved && !wasSolved
-            ? now
-            : previous?.solvedAt?.millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('progress', {
+      'puzzle_id': puzzleId,
+      'status': (solved || wasSolved)
+          ? ProgressStatus.solved.name
+          : ProgressStatus.failed.name,
+      'attempts': (previous?.attempts ?? 0) + 1,
+      'last_seen_at': now,
+      'solved_at': solved && !wasSolved
+          ? now
+          : previous?.solvedAt?.millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
     await db.insert('attempts', {
       'puzzle_id': puzzleId,
       'at': now,
@@ -279,16 +274,16 @@ class UserRepository {
         r['puzzle_id'] as int: RatingSample(
           (r['rating'] as num).toDouble(),
           r['games'] as int,
-        )
+        ),
     };
   }
 
   Future<void> setPuzzleRating(int puzzleId, double rating, int games) =>
-      db.insert(
-        'puzzle_ratings',
-        {'puzzle_id': puzzleId, 'rating': rating, 'games': games},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      db.insert('puzzle_ratings', {
+        'puzzle_id': puzzleId,
+        'rating': rating,
+        'games': games,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
 
   Future<Map<int, RatingSample>> collectionBiases() async {
     final rows = await db.query('collection_bias');
@@ -297,16 +292,16 @@ class UserRepository {
         r['collection_id'] as int: RatingSample(
           (r['bias'] as num).toDouble(),
           r['samples'] as int,
-        )
+        ),
     };
   }
 
   Future<void> setCollectionBias(int collectionId, double bias, int samples) =>
-      db.insert(
-        'collection_bias',
-        {'collection_id': collectionId, 'bias': bias, 'samples': samples},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      db.insert('collection_bias', {
+        'collection_id': collectionId,
+        'bias': bias,
+        'samples': samples,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
 
   Future<Set<int>> favoriteCollections() async {
     final rows = await db.query('favorite_collections');
@@ -315,16 +310,14 @@ class UserRepository {
 
   Future<void> setFavoriteCollection(int collectionId, bool favorite) =>
       favorite
-          ? db.insert(
-              'favorite_collections',
-              {'collection_id': collectionId},
-              conflictAlgorithm: ConflictAlgorithm.replace,
-            )
-          : db.delete(
-              'favorite_collections',
-              where: 'collection_id = ?',
-              whereArgs: [collectionId],
-            );
+      ? db.insert('favorite_collections', {
+          'collection_id': collectionId,
+        }, conflictAlgorithm: ConflictAlgorithm.replace)
+      : db.delete(
+          'favorite_collections',
+          where: 'collection_id = ?',
+          whereArgs: [collectionId],
+        );
 
   Future<Uint8List> exportBytes() async {
     final (factory, path) = _backupTarget();
@@ -339,10 +332,15 @@ class UserRepository {
     final checkPath = '$path.import_check';
     await factory.writeDatabaseBytes(checkPath, bytes);
     try {
-      final check = await factory.openDatabase(checkPath,
-          options: OpenDatabaseOptions(readOnly: true));
-      final tables = await check.query('sqlite_master',
-          columns: ['name'], where: "type = 'table'");
+      final check = await factory.openDatabase(
+        checkPath,
+        options: OpenDatabaseOptions(readOnly: true),
+      );
+      final tables = await check.query(
+        'sqlite_master',
+        columns: ['name'],
+        where: "type = 'table'",
+      );
       final names = tables.map((r) => r['name']).toSet();
       await check.close();
       if (!names.contains('progress') || !names.contains('kv')) {

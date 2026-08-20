@@ -8,7 +8,8 @@ import 'package:makago/goban/board.dart';
 
 List<Map<String, dynamic>> _terms() =>
     ((jsonDecode(File('assets/lexicon.json').readAsStringSync())
-            as Map<String, dynamic>)['terms'] as List)
+                as Map<String, dynamic>)['terms']
+            as List)
         .cast<Map<String, dynamic>>();
 
 ({Board board, Set<Point<int>> marks}) _read(List<String> art) {
@@ -25,7 +26,7 @@ List<Map<String, dynamic>> _terms() =>
   }
   return (
     board: Board(width: art.first.length, height: art.length, stones: stones),
-    marks: marks
+    marks: marks,
   );
 }
 
@@ -54,8 +55,11 @@ void main() {
         final m = t[field] as Map<String, dynamic>?;
         expect(m, isNotNull, reason: '$id has no $field');
         for (final lang in ['en', 'fr']) {
-          expect((m![lang] as String?)?.trim(), isNotEmpty,
-              reason: '$id.$field.$lang is empty');
+          expect(
+            (m![lang] as String?)?.trim(),
+            isNotEmpty,
+            reason: '$id.$field.$lang is empty',
+          );
         }
       }
     }
@@ -63,12 +67,47 @@ void main() {
 
   test('ids are unique and every go term of the seed is covered', () {
     const seed = [
-      'atari', 'ko', 'seki', 'sente', 'gote', 'semeai', 'joseki', 'fuseki',
-      'tesuji', 'tsumego', 'hane', 'nobi', 'sagari', 'hiki', 'kosumi', 'keima',
-      'tobi', 'moyo', 'aji', 'miai', 'damezumari', 'oiotoshi', 'snapback',
-      'geta', 'shicho', 'nakade', 'hasami', 'tenuki', 'kikashi', 'sabaki',
-      'tsuke', 'nozoki', 'boshi', 'warikomi', 'magari', 'shibori', 'horikomi',
-      'katatsuki', 'hai', 'hasamitsuke', 'uttegaeshi',
+      'atari',
+      'ko',
+      'seki',
+      'sente',
+      'gote',
+      'semeai',
+      'joseki',
+      'fuseki',
+      'tesuji',
+      'tsumego',
+      'hane',
+      'nobi',
+      'sagari',
+      'hiki',
+      'kosumi',
+      'keima',
+      'tobi',
+      'moyo',
+      'aji',
+      'miai',
+      'damezumari',
+      'oiotoshi',
+      'snapback',
+      'geta',
+      'shicho',
+      'nakade',
+      'hasami',
+      'tenuki',
+      'kikashi',
+      'sabaki',
+      'tsuke',
+      'nozoki',
+      'boshi',
+      'warikomi',
+      'magari',
+      'shibori',
+      'horikomi',
+      'katatsuki',
+      'hai',
+      'hasamitsuke',
+      'uttegaeshi',
     ];
     final ids = _terms().map((t) => t['id'] as String).toList();
     expect(ids.toSet().length, ids.length);
@@ -77,28 +116,39 @@ void main() {
     }
   });
 
-  test('diagrams are rectangular, on the board, captioned in both languages',
-      () {
-    for (final t in _terms()) {
-      final d = t['diagram'] as Map<String, dynamic>?;
-      if (d == null) continue;
-      final id = t['id'] as String;
-      final art = (d['art'] as List).cast<String>();
-      expect(art.every((r) => r.length == art.first.length), isTrue,
-          reason: '$id: ragged art');
-      for (final row in art) {
-        for (final c in row.split('')) {
-          expect('.XOxo1ABC'.contains(c), isTrue,
-              reason: '$id: unknown character $c');
+  test(
+    'diagrams are rectangular, on the board, captioned in both languages',
+    () {
+      for (final t in _terms()) {
+        final d = t['diagram'] as Map<String, dynamic>?;
+        if (d == null) continue;
+        final id = t['id'] as String;
+        final art = (d['art'] as List).cast<String>();
+        expect(
+          art.every((r) => r.length == art.first.length),
+          isTrue,
+          reason: '$id: ragged art',
+        );
+        for (final row in art) {
+          for (final c in row.split('')) {
+            expect(
+              '.XOxo1ABC'.contains(c),
+              isTrue,
+              reason: '$id: unknown character $c',
+            );
+          }
+        }
+        final caption = d['caption'] as Map<String, dynamic>;
+        for (final lang in ['en', 'fr']) {
+          expect(
+            (caption[lang] as String?)?.trim(),
+            isNotEmpty,
+            reason: '$id: caption misses $lang',
+          );
         }
       }
-      final caption = d['caption'] as Map<String, dynamic>;
-      for (final lang in ['en', 'fr']) {
-        expect((caption[lang] as String?)?.trim(), isNotEmpty,
-            reason: '$id: caption misses $lang');
-      }
-    }
-  });
+    },
+  );
 
   test('a try diagram declares a sane move budget and a first player', () {
     for (final t in _terms()) {
@@ -106,15 +156,19 @@ void main() {
       if (d == null || d['try'] == null) continue;
       final id = t['id'] as String;
       expect(d['try'], inInclusiveRange(1, 3), reason: '$id: budget');
-      expect(['black', 'white'], contains(d['first'] ?? 'black'),
-          reason: '$id: unknown first player');
+      expect(
+        ['black', 'white'],
+        contains(d['first'] ?? 'black'),
+        reason: '$id: unknown first player',
+      );
     }
   });
 
   test('a guided try points at a move, an exploration one does not', () {
     Set<Point<int>> emptyMarks(String id) {
-      final d = _terms().firstWhere((t) => t['id'] == id)['diagram']
-          as Map<String, dynamic>;
+      final d =
+          _terms().firstWhere((t) => t['id'] == id)['diagram']
+              as Map<String, dynamic>;
       final r = _read((d['art'] as List).cast<String>());
       return r.marks.where((p) => !r.board.stones.containsKey(p)).toSet();
     }
@@ -128,24 +182,30 @@ void main() {
   });
 
   test('playing the atari point really captures the white stone', () {
-    final d = _terms().firstWhere((t) => t['id'] == 'atari')['diagram']
-        as Map<String, dynamic>;
+    final d =
+        _terms().firstWhere((t) => t['id'] == 'atari')['diagram']
+            as Map<String, dynamic>;
     final art = (d['art'] as List).cast<String>();
     final r = _read(art);
     final target = r.marks.firstWhere((p) => !r.board.stones.containsKey(p));
     final after = r.board.place(target, Stone.black);
-    expect(after.stones.values.where((s) => s == Stone.white), isEmpty,
-        reason: 'the try move must take the stone off the board');
+    expect(
+      after.stones.values.where((s) => s == Stone.white),
+      isEmpty,
+      reason: 'the try move must take the stone off the board',
+    );
   });
 
   test('the snapback try really ends with white gone', () {
-    final d = _terms().firstWhere((t) => t['id'] == 'snapback')['diagram']
-        as Map<String, dynamic>;
+    final d =
+        _terms().firstWhere((t) => t['id'] == 'snapback')['diagram']
+            as Map<String, dynamic>;
     final art = (d['art'] as List).cast<String>();
     final r = _read(art);
     final throwIn = r.marks.firstWhere((p) => !r.board.stones.containsKey(p));
-    final whitesBefore =
-        r.board.stones.values.where((s) => s == Stone.white).length;
+    final whitesBefore = r.board.stones.values
+        .where((s) => s == Stone.white)
+        .length;
     // black throws in, white takes it, black takes the group back
     var b = r.board.place(throwIn, Stone.black);
     expect(b.stones[throwIn], Stone.black, reason: 'throw in stays for now');
@@ -158,20 +218,28 @@ void main() {
 
   // the drawings must show what the entries claim
   test('atari really shows one liberty', () {
-    final art = ((_terms().firstWhere((t) => t['id'] == 'atari')['diagram']
-        as Map<String, dynamic>)['art'] as List).cast<String>();
+    final art =
+        ((_terms().firstWhere((t) => t['id'] == 'atari')['diagram']
+                    as Map<String, dynamic>)['art']
+                as List)
+            .cast<String>();
     final r = _read(art);
-    final white =
-        r.board.stones.entries.firstWhere((e) => e.value == Stone.white).key;
+    final white = r.board.stones.entries
+        .firstWhere((e) => e.value == Stone.white)
+        .key;
     expect(_liberties(r.board, white), 1);
   });
 
   test('geta really nets a stone', () {
-    final art = ((_terms().firstWhere((t) => t['id'] == 'geta')['diagram']
-        as Map<String, dynamic>)['art'] as List).cast<String>();
+    final art =
+        ((_terms().firstWhere((t) => t['id'] == 'geta')['diagram']
+                    as Map<String, dynamic>)['art']
+                as List)
+            .cast<String>();
     final r = _read(art);
-    final white =
-        r.board.stones.entries.firstWhere((e) => e.value == Stone.white).key;
+    final white = r.board.stones.entries
+        .firstWhere((e) => e.value == Stone.white)
+        .key;
     expect(_liberties(r.board, white), 2);
     for (final run in [
       Point(white.x + 1, white.y),
@@ -181,14 +249,20 @@ void main() {
     ]) {
       if (run.x < 0 || run.y < 0) continue;
       if (r.board.stones.containsKey(run)) continue;
-      expect(_liberties(r.board.place(run, Stone.white), run), lessThan(4),
-          reason: 'white runs free at $run');
+      expect(
+        _liberties(r.board.place(run, Stone.white), run),
+        lessThan(4),
+        reason: 'white runs free at $run',
+      );
     }
   });
 
   test('seki really shares two liberties', () {
-    final art = ((_terms().firstWhere((t) => t['id'] == 'seki')['diagram']
-        as Map<String, dynamic>)['art'] as List).cast<String>();
+    final art =
+        ((_terms().firstWhere((t) => t['id'] == 'seki')['diagram']
+                    as Map<String, dynamic>)['art']
+                as List)
+            .cast<String>();
     final b = _read(art).board;
     Set<Point<int>> libsOf(Stone color) {
       final out = <Point<int>>{};

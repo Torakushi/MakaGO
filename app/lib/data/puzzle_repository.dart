@@ -71,8 +71,10 @@ class PuzzleRepository {
     return rows.map(PuzzleCollection.fromRow).toList();
   }
 
-  Future<List<PuzzleSummary>> puzzlesOf(int collectionId,
-      {String? type}) async {
+  Future<List<PuzzleSummary>> puzzlesOf(
+    int collectionId, {
+    String? type,
+  }) async {
     final rows = await db.query(
       'puzzles',
       columns: ['id', 'collection_id', 'name', 'rank'],
@@ -119,7 +121,7 @@ class PuzzleRepository {
     return {
       for (final r in rows)
         if (r['avg_rank'] != null)
-          r['collection_id'] as int: (r['avg_rank'] as num).toDouble()
+          r['collection_id'] as int: (r['avg_rank'] as num).toDouble(),
     };
   }
 
@@ -175,8 +177,7 @@ class PuzzleRepository {
       where: "type = 'table' AND name = 'translations'",
     );
     if (table.isNotEmpty) {
-      final rows =
-          await db.rawQuery('SELECT DISTINCT lang FROM translations');
+      final rows = await db.rawQuery('SELECT DISTINCT lang FROM translations');
       langs.addAll(rows.map((r) => r['lang'] as String));
     }
     return _translationLanguages = langs;
@@ -184,7 +185,9 @@ class PuzzleRepository {
 
   // cleaned text -> translation, a miss falls back to english
   Future<Map<String, String>> translationsFor(
-      String lang, Set<String> texts) async {
+    String lang,
+    Set<String> texts,
+  ) async {
     if (texts.isEmpty) return const {};
     if (!(await translationLanguages()).contains(lang)) return const {};
     final source = _packs[lang] ?? db;
@@ -208,12 +211,16 @@ class PuzzleRepository {
 
   // marks on the initial position mean a lesson, kept out of ranked. Same for
   // a tree with no winning line
-  Future<List<PuzzleSummary>> candidates(int minRank, int maxRank,
-      {int limit = 150}) async {
+  Future<List<PuzzleSummary>> candidates(
+    int minRank,
+    int maxRank, {
+    int limit = 150,
+  }) async {
     final rows = await db.query(
       'puzzles',
       columns: ['id', 'collection_id', 'name', 'rank'],
-      where: 'rank BETWEEN ? AND ? AND rank >= 1 AND collection_id < ? '
+      where:
+          'rank BETWEEN ? AND ? AND rank >= 1 AND collection_id < ? '
           'AND root_marks = 0 AND solvable = 1 '
           "AND (player_move_mode IS NULL OR player_move_mode != 'fixed')",
       whereArgs: [minRank, maxRank, tutorialCollectionsStart],

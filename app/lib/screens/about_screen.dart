@@ -14,16 +14,16 @@ class AboutScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     Widget section(String title, String body) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: text.titleSmall),
-              const SizedBox(height: 4),
-              Text(body, style: text.bodyMedium),
-            ],
-          ),
-        );
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.titleSmall),
+          const SizedBox(height: 4),
+          Text(body, style: text.bodyMedium),
+        ],
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.about)),
@@ -36,14 +36,18 @@ class AboutScreen extends StatelessWidget {
           // the GPLv3 section 7(b) term, in english on purpose
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text('Based on MakaGO by Torakushi',
-                style: text.titleMedium),
+            child: Text(
+              'Based on MakaGO by Torakushi',
+              style: text.titleMedium,
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.link),
             title: const Text(repoUrl),
-            onTap: () => launchUrl(Uri.parse(repoUrl),
-                mode: LaunchMode.externalApplication),
+            onTap: () => launchUrl(
+              Uri.parse(repoUrl),
+              mode: LaunchMode.externalApplication,
+            ),
           ),
           section(l10n.aboutCodeTitle, l10n.aboutCodeBody),
           section(l10n.aboutContentTitle, l10n.aboutContentBody),

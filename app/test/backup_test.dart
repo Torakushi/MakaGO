@@ -16,7 +16,9 @@ void main() {
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('makago');
     user = await UserRepository.open(
-        dbFactory: databaseFactoryFfi, dbPath: p.join(dir.path, 'user.db'));
+      dbFactory: databaseFactoryFfi,
+      dbPath: p.join(dir.path, 'user.db'),
+    );
   });
 
   tearDown(() async {
@@ -26,8 +28,12 @@ void main() {
 
   test('export then import restores everything', () async {
     await user.setRating(22);
-    await user.recordAttempt(1,
-        solved: true, mode: AttemptMode.ranked, ratingAfter: 22.3);
+    await user.recordAttempt(
+      1,
+      solved: true,
+      mode: AttemptMode.ranked,
+      ratingAfter: 22.3,
+    );
     await user.setPuzzleRating(1, 17.5, 1);
     final backup = await user.exportBytes();
 
@@ -61,11 +67,14 @@ void main() {
       options: OpenDatabaseOptions(
         version: 1,
         onCreate: (db, version) async {
-          await db.execute('CREATE TABLE progress (puzzle_id INTEGER '
-              'PRIMARY KEY, status TEXT NOT NULL, attempts INTEGER NOT NULL '
-              'DEFAULT 0, last_seen_at INTEGER, solved_at INTEGER)');
           await db.execute(
-              'CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+            'CREATE TABLE progress (puzzle_id INTEGER '
+            'PRIMARY KEY, status TEXT NOT NULL, attempts INTEGER NOT NULL '
+            'DEFAULT 0, last_seen_at INTEGER, solved_at INTEGER)',
+          );
+          await db.execute(
+            'CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+          );
         },
       ),
     );

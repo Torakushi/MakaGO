@@ -18,9 +18,9 @@ double contrast(Color a, Color b) {
 
 // the same seed as the app, the card colour is the real one
 ColorScheme schemeFor(Brightness brightness) => ColorScheme.fromSeed(
-      seedColor: const Color(0xFFDCB35C),
-      brightness: brightness,
-    );
+  seedColor: const Color(0xFFDCB35C),
+  brightness: brightness,
+);
 
 void main() {
   // the status words are text, and text needs more than a shape does
@@ -29,10 +29,16 @@ void main() {
   test('solved and failed stay readable on the card of both themes', () {
     for (final brightness in Brightness.values) {
       final card = schemeFor(brightness).surfaceContainerLow;
-      expect(contrast(solvedColor(brightness), card), greaterThan(minText),
-          reason: 'solved on $brightness');
-      expect(contrast(failedColor(brightness), card), greaterThan(minText),
-          reason: 'failed on $brightness');
+      expect(
+        contrast(solvedColor(brightness), card),
+        greaterThan(minText),
+        reason: 'solved on $brightness',
+      );
+      expect(
+        contrast(failedColor(brightness), card),
+        greaterThan(minText),
+        reason: 'failed on $brightness',
+      );
     }
   });
 

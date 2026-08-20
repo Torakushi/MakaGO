@@ -13,20 +13,22 @@ class Calibration {
   Calibration._(this.user, this._puzzleRatings, this._biases);
 
   static Future<Calibration> load(UserRepository user) async => Calibration._(
-        user,
-        await user.puzzleRatings(),
-        await user.collectionBiases(),
-      );
+    user,
+    await user.puzzleRatings(),
+    await user.collectionBiases(),
+  );
 
   double bias(int collectionId) =>
       (_biases[collectionId]?.value ?? 0).clamp(-maxBias, maxBias);
 
-  double effectiveRank(
-          {required int puzzleId,
-          required int collectionId,
-          required int rank}) =>
-      (_puzzleRatings[puzzleId]?.value ?? rank + bias(collectionId))
-          .clamp(minRating, maxRating);
+  double effectiveRank({
+    required int puzzleId,
+    required int collectionId,
+    required int rank,
+  }) => (_puzzleRatings[puzzleId]?.value ?? rank + bias(collectionId)).clamp(
+    minRating,
+    maxRating,
+  );
 
   Future<void> recordRankedResult({
     required int puzzleId,
@@ -37,7 +39,10 @@ class Calibration {
     int? durationMs,
   }) async {
     final effective = effectiveRank(
-        puzzleId: puzzleId, collectionId: collectionId, rank: rank);
+      puzzleId: puzzleId,
+      collectionId: collectionId,
+      rank: rank,
+    );
     final expected = expectedScore(playerRating, effective);
     final actual = solved ? 1.0 : 0.0;
 
@@ -54,9 +59,9 @@ class Calibration {
     await user.setPuzzleRating(puzzleId, newRating, games);
 
     final samples = (_biases[collectionId]?.games ?? 0) + 1;
-    final newBias = ((_biases[collectionId]?.value ?? 0) +
-            biasK * (expected - actual))
-        .clamp(-maxBias, maxBias);
+    final newBias =
+        ((_biases[collectionId]?.value ?? 0) + biasK * (expected - actual))
+            .clamp(-maxBias, maxBias);
     _biases[collectionId] = RatingSample(newBias, samples);
     await user.setCollectionBias(collectionId, newBias, samples);
   }

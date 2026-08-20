@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  seed:
+    name: seed (rust)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ogs-seed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy, llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ogs-seed
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - name: test with coverage
+        run: cargo llvm-cov --all-features --lcov --output-path ${{ github.workspace }}/seed-lcov.info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seed-lcov
+          path: seed-lcov.info
+
+  app:
+    name: app (flutter)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test --coverage
+      - name: build arm64 apk
+        run: flutter build apk --release --target-platform android-arm64
+      - name: guard against the INTERNET permission
+        run: |
+          apk=$(find build/app/outputs -name '*.apk' | head -1)
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -1)
+          echo "checking $apk"
+          if "$aapt2" dump permissions "$apk" | grep -q 'android.permission.INTERNET'; then
+            echo "::error::the apk requests INTERNET, which this project must never do"
+            exit 1
+          fi
+          echo "no INTERNET permission, good"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-lcov
+          path: app/coverage/lcov.info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-arm64-apk
+          path: app/build/app/outputs/flutter-apk/*.apk
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: cargo audit
+        working-directory: ogs-seed
+        run: cargo audit
+      - name: osv-scanner (cargo + pub)
+        uses: google/osv-scanner-action/osv-scanner-action@v2.5.1
+        with:
+          scan-args: |-
+            --recursive
+            ./
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  coverage:
+    name: coverage
+    needs: [seed, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: seed-lcov
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-lcov
+          path: app/coverage
+      - uses: k1LoW/octocov-action@v1
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [seed, app, security, coverage]
+    runs-on: ubuntu-latest
+    steps:
+      - name: fail if any needed job failed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          for r in $(echo '${{ toJSON(needs) }}' | grep -o '"result": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/'); do
+            [ "$r" = "success" ] || { echo "a job failed: $r"; exit 1; }
+          done
+          echo "all green"

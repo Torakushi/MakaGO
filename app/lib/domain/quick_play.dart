@@ -13,15 +13,22 @@ class QuickPlayPicker {
   final Calibration? calibration;
   final Random _rng;
 
-  QuickPlayPicker(
-      {required this.puzzles, required this.user, this.calibration, Random? rng})
-      : _rng = rng ?? Random();
+  QuickPlayPicker({
+    required this.puzzles,
+    required this.user,
+    this.calibration,
+    Random? rng,
+  }) : _rng = rng ?? Random();
 
-  Future<PuzzleSummary?> next(double rating,
-      {Set<int> excluded = const {}}) async {
+  Future<PuzzleSummary?> next(
+    double rating, {
+    Set<int> excluded = const {},
+  }) async {
     final progress = await user.allProgress();
-    final spaced = await user
-        .boolSetting(UserRepository.settingSpacedRepetition, fallback: true);
+    final spaced = await user.boolSetting(
+      UserRepository.settingSpacedRepetition,
+      fallback: true,
+    );
     final now = DateTime.now();
 
     bool eligible(PuzzleSummary p) {
@@ -37,14 +44,19 @@ class QuickPlayPicker {
       final cal = calibration;
       if (cal == null || p.rank == null) return (p.rank ?? 0).toDouble();
       return cal.effectiveRank(
-          puzzleId: p.id, collectionId: p.collectionId, rank: p.rank!);
+        puzzleId: p.id,
+        collectionId: p.collectionId,
+        rank: p.rank!,
+      );
     }
 
     final center = rating.round();
     final margin = calibration == null ? 0 : maxBias.ceil();
     for (final window in const [3, 6, 12, 39]) {
       final candidates = await puzzles.candidates(
-          center - window - margin, center + window + margin);
+        center - window - margin,
+        center + window + margin,
+      );
       final pool = candidates
           .where(eligible)
           .where((p) => (effective(p) - rating).abs() <= window + 0.5)

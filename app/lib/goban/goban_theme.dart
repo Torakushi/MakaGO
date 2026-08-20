@@ -69,11 +69,10 @@ class GobanTheme {
 final appGobanTheme = ValueNotifier<GobanTheme>(GobanTheme.kaya);
 
 Future<GobanTheme> gobanThemeSetting(UserRepository user) async =>
-    GobanTheme.byId(
-        await user.stringSetting(UserRepository.settingGobanTheme));
+    GobanTheme.byId(await user.stringSetting(UserRepository.settingGobanTheme));
 
 String gobanThemeName(AppLocalizations l10n, GobanTheme t) => switch (t.id) {
-      'walnut' => l10n.gobanWalnut,
-      'slate' => l10n.gobanSlate,
-      _ => l10n.gobanKaya,
-    };
+  'walnut' => l10n.gobanWalnut,
+  'slate' => l10n.gobanSlate,
+  _ => l10n.gobanKaya,
+};

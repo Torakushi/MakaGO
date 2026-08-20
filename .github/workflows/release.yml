@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: arm64 apk
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # unsigned, sign locally before release
+      - run: flutter build apk --release --target-platform android-arm64
+      - name: guard against the INTERNET permission
+        run: |
+          apk=$(find build/app/outputs -name '*.apk' | head -1)
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -1)
+          if "$aapt2" dump permissions "$apk" | grep -q 'android.permission.INTERNET'; then
+            echo "::error::the apk requests INTERNET"
+            exit 1
+          fi
+      - name: checksum
+        run: |
+          cd build/app/outputs/flutter-apk
+          for f in *.apk; do sha256sum "$f" > "$f.sha256"; done
+      - name: attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            build/app/outputs/flutter-apk/*.apk \
+            build/app/outputs/flutter-apk/*.sha256 \
+            --repo "${{ github.repository }}"

@@ -10,11 +10,9 @@ int? medianInt(List<int> values) {
 }
 
 (int current, int best) dayStreaks(Iterable<DateTime> stamps, DateTime now) {
-  final days = stamps
-      .map((d) => DateTime(d.year, d.month, d.day))
-      .toSet()
-      .toList()
-    ..sort();
+  final days =
+      stamps.map((d) => DateTime(d.year, d.month, d.day)).toSet().toList()
+        ..sort();
   if (days.isEmpty) return (0, 0);
   var best = 1;
   var run = 1;
@@ -43,8 +41,11 @@ String formatDuration(int ms) {
 }
 
 // solved puzzles per day over the last [days] days, oldest first
-List<int> solvedPerDay(Iterable<DateTime> solvedAt, DateTime now,
-    {int days = 14}) {
+List<int> solvedPerDay(
+  Iterable<DateTime> solvedAt,
+  DateTime now, {
+  int days = 14,
+}) {
   final today = DateTime(now.year, now.month, now.day);
   final counts = List.filled(days, 0);
   for (final d in solvedAt) {

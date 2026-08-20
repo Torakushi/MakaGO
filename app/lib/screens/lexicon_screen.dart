@@ -36,11 +36,13 @@ class _LexiconScreenState extends State<LexiconScreen> {
     final visible = entries == null
         ? const <LexiconEntry>[]
         : entries
-            .where((e) =>
-                needle.isEmpty ||
-                e.name.toLowerCase().contains(needle) ||
-                e.short.toLowerCase().contains(needle))
-            .toList();
+              .where(
+                (e) =>
+                    needle.isEmpty ||
+                    e.name.toLowerCase().contains(needle) ||
+                    e.short.toLowerCase().contains(needle),
+              )
+              .toList();
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.lexicon)),
@@ -74,29 +76,30 @@ class _LexiconScreenState extends State<LexiconScreen> {
                     ),
                   ),
                 if (visible.isNotEmpty)
-                Expanded(
-                  child: ListView.builder(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    itemCount: visible.length,
-                    itemBuilder: (context, i) {
-                      final e = visible[i];
-                      return ListTile(
-                        title: Text(e.name),
-                        subtitle: Text(e.short),
-                        trailing: e.diagram == null
-                            ? null
-                            : const Icon(Icons.grid_on, size: 18),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
+                  Expanded(
+                    child: ListView.builder(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      itemCount: visible.length,
+                      itemBuilder: (context, i) {
+                        final e = visible[i];
+                        return ListTile(
+                          title: Text(e.name),
+                          subtitle: Text(e.short),
+                          trailing: e.diagram == null
+                              ? null
+                              : const Icon(Icons.grid_on, size: 18),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
                               builder: (_) =>
-                              LexiconEntryScreen(entry: e, all: entries)),
-                        ),
-                      );
-                    },
+                                  LexiconEntryScreen(entry: e, all: entries),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
               ],
             ),
     );
@@ -122,15 +125,21 @@ class LexiconEntryScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          GoText(entry.short,
-              style: Theme.of(context).textTheme.titleMedium, lexicon: others),
+          GoText(
+            entry.short,
+            style: Theme.of(context).textTheme.titleMedium,
+            lexicon: others,
+          ),
           const SizedBox(height: 16),
           if (entry.diagram != null) ...[
             LexiconDiagramView(diagram: entry.diagram!),
             const SizedBox(height: 16),
           ],
-          GoText(entry.long,
-              style: Theme.of(context).textTheme.bodyLarge, lexicon: others),
+          GoText(
+            entry.long,
+            style: Theme.of(context).textTheme.bodyLarge,
+            lexicon: others,
+          ),
         ],
       ),
     );
@@ -159,9 +168,9 @@ class _LexiconDiagramViewState extends State<LexiconDiagramView> {
 
   // points the diagram marks as empty: the move it wants you to find
   List<Point<int>> get _wanted => [
-        for (final m in widget.diagram.marks)
-          if (!widget.diagram.board.stones.containsKey(m.point)) m.point
-      ];
+    for (final m in widget.diagram.marks)
+      if (!widget.diagram.board.stones.containsKey(m.point)) m.point,
+  ];
 
   void _play(Point<int> p) {
     // the first move is guided when the diagram points at one, then it is free
@@ -176,9 +185,9 @@ class _LexiconDiagramViewState extends State<LexiconDiagramView> {
   }
 
   void _reset() => setState(() {
-        _board = widget.diagram.board;
-        _played = 0;
-      });
+    _board = widget.diagram.board;
+    _played = 0;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +219,8 @@ class _LexiconDiagramViewState extends State<LexiconDiagramView> {
               Text(
                 _interactive ? l10n.tapToTry : l10n.tryDone,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary),
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               if (_played > 0)
                 TextButton.icon(

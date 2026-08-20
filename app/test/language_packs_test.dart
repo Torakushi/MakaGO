@@ -13,14 +13,21 @@ import 'fixtures/test_db.dart';
 Future<Uint8List> packBytes(List<(String, String, String)> rows) async {
   final dir = await Directory.systemTemp.createTemp('makago_pack');
   final path = '${dir.path}/pack.db';
-  final db = await databaseFactoryFfi.openDatabase(path,
-      options: OpenDatabaseOptions(singleInstance: false));
-  await db.execute('CREATE TABLE translations '
-      '(lang TEXT NOT NULL, hash TEXT NOT NULL, translation TEXT NOT NULL, '
-      'PRIMARY KEY (lang, hash))');
+  final db = await databaseFactoryFfi.openDatabase(
+    path,
+    options: OpenDatabaseOptions(singleInstance: false),
+  );
+  await db.execute(
+    'CREATE TABLE translations '
+    '(lang TEXT NOT NULL, hash TEXT NOT NULL, translation TEXT NOT NULL, '
+    'PRIMARY KEY (lang, hash))',
+  );
   for (final (lang, hash, translation) in rows) {
-    await db.insert('translations',
-        {'lang': lang, 'hash': hash, 'translation': translation});
+    await db.insert('translations', {
+      'lang': lang,
+      'hash': hash,
+      'translation': translation,
+    });
   }
   await db.close();
   final bytes = await File(path).readAsBytes();
@@ -47,17 +54,16 @@ void main() {
     expect(scanPacks(dir), {'ja': '${dir.path}/makago-lang-ja.db'});
   });
 
-  test('garbage and multi language files are refused and cleaned up',
-      () async {
+  test('garbage and multi language files are refused and cleaned up', () async {
     await expectLater(
       importPackBytes(
-          databaseFactoryFfi, dir, Uint8List.fromList([1, 2, 3, 4])),
+        databaseFactoryFfi,
+        dir,
+        Uint8List.fromList([1, 2, 3, 4]),
+      ),
       throwsFormatException,
     );
-    final twoLangs = await packBytes([
-      ('ja', 'h1', 'a'),
-      ('de', 'h1', 'b'),
-    ]);
+    final twoLangs = await packBytes([('ja', 'h1', 'a'), ('de', 'h1', 'b')]);
     await expectLater(
       importPackBytes(databaseFactoryFfi, dir, twoLangs),
       throwsFormatException,
@@ -66,26 +72,29 @@ void main() {
     expect(dir.listSync(), isEmpty);
   });
 
-  test('an installed pack answers translationsFor and can be removed',
-      () async {
-    final repo = PuzzleRepository(await openFixtureDb());
-    final bytes = await packBytes([('ja', textHash('WRONG!'), '違う！')]);
-    final lang = await importPackBytes(databaseFactoryFfi, dir, bytes);
-    final packDb = await databaseFactoryFfi.openDatabase(
+  test(
+    'an installed pack answers translationsFor and can be removed',
+    () async {
+      final repo = PuzzleRepository(await openFixtureDb());
+      final bytes = await packBytes([('ja', textHash('WRONG!'), '違う！')]);
+      final lang = await importPackBytes(databaseFactoryFfi, dir, bytes);
+      final packDb = await databaseFactoryFfi.openDatabase(
         scanPacks(dir)[lang]!,
-        options: OpenDatabaseOptions(readOnly: true, singleInstance: false));
-    repo.addPack(lang, packDb);
+        options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+      );
+      repo.addPack(lang, packDb);
 
-    expect(await repo.translationLanguages(), {'fr', 'ja'});
-    expect(await repo.translationsFor('ja', {'WRONG!'}),
-        {'WRONG!': '違う！'});
-    // the embedded fr keeps working next to the pack
-    expect(await repo.translationsFor('fr', {'WRONG!'}),
-        {'WRONG!': 'FAUX !'});
+      expect(await repo.translationLanguages(), {'fr', 'ja'});
+      expect(await repo.translationsFor('ja', {'WRONG!'}), {'WRONG!': '違う！'});
+      // the embedded fr keeps working next to the pack
+      expect(await repo.translationsFor('fr', {'WRONG!'}), {
+        'WRONG!': 'FAUX !',
+      });
 
-    await repo.removePack('ja');
-    expect(await repo.translationLanguages(), {'fr'});
-    expect(await repo.translationsFor('ja', {'WRONG!'}), isEmpty);
-    await repo.db.close();
-  });
+      await repo.removePack('ja');
+      expect(await repo.translationLanguages(), {'fr'});
+      expect(await repo.translationsFor('ja', {'WRONG!'}), isEmpty);
+      await repo.db.close();
+    },
+  );
 }

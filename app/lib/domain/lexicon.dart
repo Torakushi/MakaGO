@@ -15,8 +15,13 @@ class LexiconDiagram {
   final int tryMoves;
   final Stone first;
 
-  const LexiconDiagram(this.board, this.marks, this.caption,
-      {this.tryMoves = 0, this.first = Stone.black});
+  const LexiconDiagram(
+    this.board,
+    this.marks,
+    this.caption, {
+    this.tryMoves = 0,
+    this.first = Stone.black,
+  });
 }
 
 class LexiconEntry {
@@ -67,16 +72,18 @@ Future<List<LexiconEntry>> loadLexicon(String lang) async {
       return (m[lang] ?? m['en']) as String;
     }
 
-    out.add(LexiconEntry(
-      id: t['id'] as String,
-      also: ((t['also'] as List?) ?? const []).cast<String>(),
-      name: pick('name'),
-      short: pick('short'),
-      long: pick('long'),
-      diagram: t['diagram'] == null
-          ? null
-          : _diagram(t['diagram'] as Map<String, dynamic>, lang),
-    ));
+    out.add(
+      LexiconEntry(
+        id: t['id'] as String,
+        also: ((t['also'] as List?) ?? const []).cast<String>(),
+        name: pick('name'),
+        short: pick('short'),
+        long: pick('long'),
+        diagram: t['diagram'] == null
+            ? null
+            : _diagram(t['diagram'] as Map<String, dynamic>, lang),
+      ),
+    );
   }
   out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   return _cache[lang] = out;
@@ -121,4 +128,3 @@ LexiconDiagram _diagram(Map<String, dynamic> d, String lang) {
     first: d['first'] == 'white' ? Stone.white : Stone.black,
   );
 }
-

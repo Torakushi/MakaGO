@@ -34,12 +34,13 @@ class QuickPlayScreen extends StatefulWidget {
   final List<int>? dailyIds;
   final int dailyStartSlot;
 
-  const QuickPlayScreen(
-      {super.key,
-      required this.repo,
-      required this.user,
-      this.dailyIds,
-      this.dailyStartSlot = 0});
+  const QuickPlayScreen({
+    super.key,
+    required this.repo,
+    required this.user,
+    this.dailyIds,
+    this.dailyStartSlot = 0,
+  });
 
   @override
   State<QuickPlayScreen> createState() => _QuickPlayScreenState();
@@ -115,16 +116,28 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     _loadLexicon();
     _calibration = await Calibration.load(widget.user);
     _picker = QuickPlayPicker(
-        puzzles: widget.repo, user: widget.user, calibration: _calibration);
-    _autoNext = await widget.user
-        .boolSetting(UserRepository.settingAutoNext, fallback: false);
-    _tapDirect = await widget.user
-        .boolSetting(UserRepository.settingTapDirect, fallback: false);
-    _confirmHintDone = _tapDirect ||
-        await widget.user
-            .boolSetting(UserRepository.kvTapConfirmSeen, fallback: false);
-    _showMascot = await widget.user
-        .boolSetting(UserRepository.settingShowMascot, fallback: true);
+      puzzles: widget.repo,
+      user: widget.user,
+      calibration: _calibration,
+    );
+    _autoNext = await widget.user.boolSetting(
+      UserRepository.settingAutoNext,
+      fallback: false,
+    );
+    _tapDirect = await widget.user.boolSetting(
+      UserRepository.settingTapDirect,
+      fallback: false,
+    );
+    _confirmHintDone =
+        _tapDirect ||
+        await widget.user.boolSetting(
+          UserRepository.kvTapConfirmSeen,
+          fallback: false,
+        );
+    _showMascot = await widget.user.boolSetting(
+      UserRepository.settingShowMascot,
+      fallback: true,
+    );
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
     _played = 0;
@@ -143,13 +156,20 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     _calibration = await Calibration.load(widget.user);
     _dailyStore = DailyStore(puzzles: widget.repo, user: widget.user);
     _autoNext = false;
-    _tapDirect = await widget.user
-        .boolSetting(UserRepository.settingTapDirect, fallback: false);
-    _confirmHintDone = _tapDirect ||
-        await widget.user
-            .boolSetting(UserRepository.kvTapConfirmSeen, fallback: false);
-    _showMascot = await widget.user
-        .boolSetting(UserRepository.settingShowMascot, fallback: true);
+    _tapDirect = await widget.user.boolSetting(
+      UserRepository.settingTapDirect,
+      fallback: false,
+    );
+    _confirmHintDone =
+        _tapDirect ||
+        await widget.user.boolSetting(
+          UserRepository.kvTapConfirmSeen,
+          fallback: false,
+        );
+    _showMascot = await widget.user.boolSetting(
+      UserRepository.settingShowMascot,
+      fallback: true,
+    );
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
     _dailyState = await _dailyStore!.load(DateTime.now(), rating: _rating);
@@ -209,7 +229,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           : _calibration!.effectiveRank(
               puzzleId: puzzle.id,
               collectionId: puzzle.collectionId,
-              rank: puzzle.rank!);
+              rank: puzzle.rank!,
+            );
       _firstAttempt = _mode == AttemptMode.ranked && countsForRating;
       _hintUsed = false;
       _hintZone = null;
@@ -224,7 +245,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   Future<void> _finish({required bool solved, Stone? sandboxStart}) async {
     final durationMs = _clock.stop();
-    _surprise = solved &&
+    _surprise =
+        solved &&
         _effectiveRank != null &&
         expectedScore(_rating, _effectiveRank!) < 0.3;
     if (_countedIds.add(_puzzle!.id)) {
@@ -262,13 +284,13 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       hintUsed: _hintUsed,
       ratingAfter: _lastDelta == null ? null : _rating,
     );
-    if (_isDaily &&
-        _dailyState!.states[_dailySlot] == DailySlotState.pending) {
+    if (_isDaily && _dailyState!.states[_dailySlot] == DailySlotState.pending) {
       _dailyState = await _dailyStore!.record(
-          _dailyState!,
-          _dailySlot,
-          solved ? DailySlotState.solved : DailySlotState.failed,
-          DateTime.now());
+        _dailyState!,
+        _dailySlot,
+        solved ? DailySlotState.solved : DailySlotState.failed,
+        DateTime.now(),
+      );
     }
     if (!mounted) return;
     final shown = solved ? _Phase.solved : _Phase.failed;
@@ -297,8 +319,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _noteStack.add(const []);
       engine.board = engine.board.place(p, _sandboxToPlay);
       _lastMove = p;
-      _sandboxToPlay =
-          _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+      _sandboxToPlay = _sandboxToPlay == Stone.black
+          ? Stone.white
+          : Stone.black;
     });
   }
 
@@ -311,8 +334,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       if (_noteStack.isNotEmpty) _noteStack.removeLast();
       if (_sandboxHistory.isNotEmpty) {
         engine.board = _sandboxHistory.removeLast();
-        _sandboxToPlay =
-            _sandboxToPlay == Stone.black ? Stone.white : Stone.black;
+        _sandboxToPlay = _sandboxToPlay == Stone.black
+            ? Stone.white
+            : Stone.black;
         _lastMove = null;
         return;
       }
@@ -459,10 +483,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     };
     // leaving mid solve burns the attempt: a daily has one try a day, and a
     // ranked puzzle would otherwise be free to look at and walk away from
-    final atStake = _phase == _Phase.playing &&
+    final atStake =
+        _phase == _Phase.playing &&
         (_isDaily
             ? _dailyState != null &&
-                _dailyState!.states[_dailySlot] == DailySlotState.pending
+                  _dailyState!.states[_dailySlot] == DailySlotState.pending
             : _firstAttempt && _puzzle?.rank != null);
     return PopScope(
       canPop: !atStake,
@@ -482,8 +507,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   // these off, one with both on. offered once, at the end of a session
   Future<void> _offerSpeedup() async {
     if (_autoNext && _tapDirect) return;
-    if (await widget.user
-        .boolSetting(UserRepository.kvSpeedupOffered, fallback: false)) {
+    if (await widget.user.boolSetting(
+      UserRepository.kvSpeedupOffered,
+      fallback: false,
+    )) {
       return;
     }
     await widget.user.setBoolSetting(UserRepository.kvSpeedupOffered, true);
@@ -550,8 +577,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           IconButton(
             tooltip: l10n.display,
             icon: const Icon(Icons.tune),
-            onPressed: () => showDisplaySheet(context,
-                user: widget.user, repo: widget.repo, onPuzzleLanguageChanged: _reloadTexts),
+            onPressed: () => showDisplaySheet(
+              context,
+              user: widget.user,
+              repo: widget.repo,
+              onPuzzleLanguageChanged: _reloadTexts,
+            ),
           ),
         ],
       ),
@@ -591,8 +622,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(l10n.howToPlay,
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(l10n.howToPlay, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () {
@@ -659,15 +689,16 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
             child: Text(
               l10n.tapAgainToConfirm,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary),
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
         Text(
           _isDaily
               ? '${_dailySlot + 1}/${_dailyState?.ids.length ?? 3}'
-                  '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}'
+                    '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}'
               : '${_played < sessionLength ? _played + 1 : sessionLength}/$sessionLength'
-                  '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}',
+                    '${_effectiveRank == null ? '' : ' • ${rankLabel(_effectiveRank!.round())}'}',
           style: Theme.of(context).textTheme.labelLarge,
         ),
         Wrap(
@@ -726,7 +757,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                 padding: const EdgeInsets.all(12),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                      maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+                  ),
                   child: goban,
                 ),
               ),
@@ -749,7 +781,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         return Row(
           children: [
             Expanded(
-                child: Padding(padding: const EdgeInsets.all(12), child: goban)),
+              child: Padding(padding: const EdgeInsets.all(12), child: goban),
+            ),
             SizedBox(
               width: 260,
               child: Column(
@@ -772,22 +805,23 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(l10n.sessionDone,
-              style: Theme.of(context).textTheme.headlineMedium),
+          Text(
+            l10n.sessionDone,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           const SizedBox(height: 12),
           Text(l10n.solvedCount(_solvedCount, _played)),
           if (_mode == AttemptMode.ranked)
-            Text(l10n.ratingChange(
-              ratingLabel(_sessionStartRating),
-              ratingLabel(_rating),
-              '${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
-            )),
+            Text(
+              l10n.ratingChange(
+                ratingLabel(_sessionStartRating),
+                ratingLabel(_rating),
+                '${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
+              ),
+            ),
           const SizedBox(height: 24),
           if (!_isDaily)
-            FilledButton(
-              onPressed: _startSession,
-              child: Text(l10n.playAgain),
-            ),
+            FilledButton(onPressed: _startSession, child: Text(l10n.playAgain)),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.home),
@@ -810,27 +844,27 @@ class _StatusLine extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     final (text, color) = switch (phase) {
       _Phase.solved => (
-          delta == null
-              ? l10n.solvedBang
-              : l10n.solvedWithDelta('+${delta!.toStringAsFixed(1)}'),
-          solvedColor(brightness)
-        ),
+        delta == null
+            ? l10n.solvedBang
+            : l10n.solvedWithDelta('+${delta!.toStringAsFixed(1)}'),
+        solvedColor(brightness),
+      ),
       _Phase.failed => (
-          delta == null
-              ? l10n.wrong
-              : l10n.wrongWithDelta(delta!.toStringAsFixed(1)),
-          failedColor(brightness)
-        ),
+        delta == null
+            ? l10n.wrong
+            : l10n.wrongWithDelta(delta!.toStringAsFixed(1)),
+        failedColor(brightness),
+      ),
       _ => (l10n.yourMove, Theme.of(context).colorScheme.onSurface),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         text,
-        style: Theme.of(context)
-            .textTheme
-            .titleMedium
-            ?.copyWith(color: color, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

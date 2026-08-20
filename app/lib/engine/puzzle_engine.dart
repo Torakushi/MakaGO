@@ -3,13 +3,7 @@ import 'dart:math';
 import '../goban/board.dart';
 import 'move_tree.dart';
 
-enum PlayOutcome {
-  advanced,
-
-  solved,
-
-  wrong,
-}
+enum PlayOutcome { advanced, solved, wrong }
 
 class PlayResult {
   final PlayOutcome outcome;
@@ -18,7 +12,11 @@ class PlayResult {
 
   final List<String> notes;
 
-  const PlayResult(this.outcome, [this.replies = const [], this.notes = const []]);
+  const PlayResult(
+    this.outcome, [
+    this.replies = const [],
+    this.notes = const [],
+  ]);
 }
 
 class PuzzleEngine {
@@ -41,9 +39,9 @@ class PuzzleEngine {
     required this.playerColor,
     this.autoReply = true,
     Random? rng,
-  })  : _cursor = root,
-        _turn = playerColor,
-        _rng = rng ?? Random();
+  }) : _cursor = root,
+       _turn = playerColor,
+       _rng = rng ?? Random();
 
   Stone get opponentColor =>
       playerColor == Stone.black ? Stone.white : Stone.black;
@@ -55,9 +53,9 @@ class PuzzleEngine {
   List<BoardMark> get marks => _cursor.marks;
 
   List<Point<int>> get nextMoves => [
-        for (final b in _cursor.branches)
-          if (b.x >= 0 && b.y >= 0) b.point
-      ];
+    for (final b in _cursor.branches)
+      if (b.x >= 0 && b.y >= 0) b.point,
+  ];
 
   bool get canUndo => _history.isNotEmpty;
 
@@ -112,11 +110,13 @@ class PuzzleEngine {
     if (reply.text != null) notes.add(reply.text!);
     if (reply.correctAnswer || reply.branches.isEmpty) {
       _finished = true;
-      return PlayResult(
-          PlayOutcome.solved, [(reply.point, opponentColor)], notes);
+      return PlayResult(PlayOutcome.solved, [
+        (reply.point, opponentColor),
+      ], notes);
     }
-    return PlayResult(
-        PlayOutcome.advanced, [(reply.point, opponentColor)], notes);
+    return PlayResult(PlayOutcome.advanced, [
+      (reply.point, opponentColor),
+    ], notes);
   }
 
   PlayResult _step(MoveNode node) {
@@ -146,7 +146,10 @@ class PuzzleEngine {
   }
 
   List<(Point<int>, Stone)> _playLine(
-      MoveNode from, Stone firstColor, List<String> notes) {
+    MoveNode from,
+    Stone firstColor,
+    List<String> notes,
+  ) {
     final replies = <(Point<int>, Stone)>[];
     var node = from;
     var color = firstColor;

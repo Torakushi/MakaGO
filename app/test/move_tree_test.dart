@@ -9,8 +9,10 @@ void main() {
   // mirror of the norm.rs tests in ogs-seed, keep both in sync
   test('cleanText matches norm::clean in ogs-seed', () {
     expect(MoveNode.cleanText('<b>WRONG!</b>'), 'WRONG!');
-    expect(MoveNode.cleanText('line one<br>line two &amp; more'),
-        'line one\nline two & more');
+    expect(
+      MoveNode.cleanText('line one<br>line two &amp; more'),
+      'line one\nline two & more',
+    );
     expect(MoveNode.cleanText('<b></b>'), isNull); // rust gives "", app null
     expect(MoveNode.cleanText('  spaced  '), 'spaced');
     expect(MoveNode.cleanText('a<br/>b'), 'a\nb');
@@ -58,12 +60,7 @@ void main() {
   test('html in ogs move comments is stripped', () {
     final root = MoveNode.fromJson({
       'branches': [
-        {
-          'x': 1,
-          'y': 1,
-          'text': '<b>WRONG!</b>',
-          'wrong_answer': true,
-        },
+        {'x': 1, 'y': 1, 'text': '<b>WRONG!</b>', 'wrong_answer': true},
         {
           'x': 2,
           'y': 2,
@@ -117,34 +114,47 @@ void main() {
 
   // same trees as solvable_agrees_with_the_app_engine on the seed side
   test('solutionLine agrees with the seed solvable column', () {
-    bool solvable(String json) =>
-        MoveNode.fromJson(jsonDecode(json) as Map<String, dynamic>)
-            .solutionLine()
-            .any((n) => n.correctAnswer);
+    bool solvable(String json) => MoveNode.fromJson(
+      jsonDecode(json) as Map<String, dynamic>,
+    ).solutionLine().any((n) => n.correctAnswer);
 
     expect(
-        solvable(
-            '{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"correct_answer":true}]}'),
-        isTrue);
+      solvable(
+        '{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"correct_answer":true}]}',
+      ),
+      isTrue,
+    );
     expect(
-        solvable('{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"branches":['
-            '{"x":1,"y":1,"branches":[{"x":2,"y":2,"correct_answer":true}]}]}]}'),
-        isTrue);
+      solvable(
+        '{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"branches":['
+        '{"x":1,"y":1,"branches":[{"x":2,"y":2,"correct_answer":true}]}]}]}',
+      ),
+      isTrue,
+    );
     expect(
-        solvable('{"x":-1,"y":-1,"branches":['
-            '{"x":9,"y":9,"wrong_answer":true},'
-            '{"x":0,"y":0,"correct_answer":true}]}'),
-        isTrue);
+      solvable(
+        '{"x":-1,"y":-1,"branches":['
+        '{"x":9,"y":9,"wrong_answer":true},'
+        '{"x":0,"y":0,"correct_answer":true}]}',
+      ),
+      isTrue,
+    );
 
     expect(solvable('{"x":-1,"y":-1}'), isFalse);
     expect(solvable('{"x":-1,"y":-1,"branches":[]}'), isFalse);
     expect(
-        solvable('{"x":-1,"y":-1,"branches":[{"x":0,"y":0,'
-            '"branches":[{"x":1,"y":1}]}]}'),
-        isFalse);
+      solvable(
+        '{"x":-1,"y":-1,"branches":[{"x":0,"y":0,'
+        '"branches":[{"x":1,"y":1}]}]}',
+      ),
+      isFalse,
+    );
     expect(
-        solvable('{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"wrong_answer":true,'
-            '"branches":[{"x":1,"y":1,"correct_answer":true}]}]}'),
-        isFalse);
+      solvable(
+        '{"x":-1,"y":-1,"branches":[{"x":0,"y":0,"wrong_answer":true,'
+        '"branches":[{"x":1,"y":1,"correct_answer":true}]}]}',
+      ),
+      isFalse,
+    );
   });
 }

@@ -32,8 +32,7 @@ class PuzzleCollection {
       );
 
   // the prefix marks our own collections, it is not part of the title
-  String get title =>
-      name.replaceFirst(RegExp(r'^\[MakaGO\]\s*'), '');
+  String get title => name.replaceFirst(RegExp(r'^\[MakaGO\]\s*'), '');
 }
 
 class PuzzleSummary {
@@ -42,18 +41,19 @@ class PuzzleSummary {
   final String name;
   final int? rank;
 
-  const PuzzleSummary(
-      {required this.id,
-      required this.collectionId,
-      required this.name,
-      this.rank});
+  const PuzzleSummary({
+    required this.id,
+    required this.collectionId,
+    required this.name,
+    this.rank,
+  });
 
   factory PuzzleSummary.fromRow(Map<String, Object?> row) => PuzzleSummary(
-        id: row['id'] as int,
-        collectionId: row['collection_id'] as int,
-        name: row['name'] as String,
-        rank: row['rank'] as int?,
-      );
+    id: row['id'] as int,
+    collectionId: row['collection_id'] as int,
+    name: row['name'] as String,
+    rank: row['rank'] as int?,
+  );
 }
 
 // json text, or a zlib blob in the vendored db
@@ -108,9 +108,9 @@ class Puzzle {
         white: (state['white'] as String?) ?? '',
       ),
       root: MoveNode.fromJson(
-          jsonDecode(_treeJson(row['move_tree']!)) as Map<String, dynamic>),
-      toPlay:
-          row['initial_player'] == 'white' ? Stone.white : Stone.black,
+        jsonDecode(_treeJson(row['move_tree']!)) as Map<String, dynamic>,
+      ),
+      toPlay: row['initial_player'] == 'white' ? Stone.white : Stone.black,
       fixedMoves: row['player_move_mode'] == 'fixed',
       manualOpponent: row['opponent_move_mode'] == 'manual',
       type: row['puzzle_type'] as String?,

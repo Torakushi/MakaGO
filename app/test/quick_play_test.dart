@@ -57,25 +57,27 @@ void main() {
     expect(await picker.next(15), isNull);
   });
 
-  test('an old solved puzzle comes back only with spaced repetition on',
-      () async {
-    final old = DateTime.now()
-        .subtract(const Duration(days: 8))
-        .millisecondsSinceEpoch;
-    await user.db.insert('progress', {
-      'puzzle_id': 91331,
-      'status': 'solved',
-      'attempts': 1,
-      'last_seen_at': old,
-      'solved_at': old,
-    });
-    expect((await picker.next(15))!.id, 91331);
+  test(
+    'an old solved puzzle comes back only with spaced repetition on',
+    () async {
+      final old = DateTime.now()
+          .subtract(const Duration(days: 8))
+          .millisecondsSinceEpoch;
+      await user.db.insert('progress', {
+        'puzzle_id': 91331,
+        'status': 'solved',
+        'attempts': 1,
+        'last_seen_at': old,
+        'solved_at': old,
+      });
+      expect((await picker.next(15))!.id, 91331);
 
-    await user.setBoolSetting(UserRepository.settingSpacedRepetition, false);
-    final pick = await picker.next(15);
-    expect(pick, isNotNull);
-    expect(pick!.id, isNot(91331));
-  });
+      await user.setBoolSetting(UserRepository.settingSpacedRepetition, false);
+      final pick = await picker.next(15);
+      expect(pick, isNotNull);
+      expect(pick!.id, isNot(91331));
+    },
+  );
 
   test('rank 0 and tutorials never reach quick play', () async {
     final pick = await picker.next(0);

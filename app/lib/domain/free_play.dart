@@ -26,8 +26,14 @@ class _Snapshot {
   final int passes;
   final String? addedSignature;
 
-  const _Snapshot(this.board, this.toPlay, this.blackPrisoners,
-      this.whitePrisoners, this.passes, this.addedSignature);
+  const _Snapshot(
+    this.board,
+    this.toPlay,
+    this.blackPrisoners,
+    this.whitePrisoners,
+    this.passes,
+    this.addedSignature,
+  );
 }
 
 class FreeGame {
@@ -41,7 +47,7 @@ class FreeGame {
   final Set<String> _seen = {};
 
   FreeGame(int size)
-      : board = Board(width: size, height: size, stones: const {}) {
+    : board = Board(width: size, height: size, stones: const {}) {
     _seen.add(_signature(board));
   }
 
@@ -51,10 +57,14 @@ class FreeGame {
 
   // positional superko, any earlier position is illegal again
   static String _signature(Board b) {
-    final parts = b.stones.entries
-        .map((e) => '${e.key.x},${e.key.y}${e.value == Stone.black ? 'b' : 'w'}')
-        .toList()
-      ..sort();
+    final parts =
+        b.stones.entries
+            .map(
+              (e) =>
+                  '${e.key.x},${e.key.y}${e.value == Stone.black ? 'b' : 'w'}',
+            )
+            .toList()
+          ..sort();
     return parts.join(';');
   }
 
@@ -68,10 +78,12 @@ class FreeGame {
     if (_seen.contains(sig)) return PlayRejection.ko;
 
     final other = toPlay == Stone.black ? Stone.white : Stone.black;
-    final captured = board.stones.values.where((s) => s == other).length -
+    final captured =
+        board.stones.values.where((s) => s == other).length -
         next.stones.values.where((s) => s == other).length;
-    _history.add(_Snapshot(
-        board, toPlay, blackPrisoners, whitePrisoners, passes, sig));
+    _history.add(
+      _Snapshot(board, toPlay, blackPrisoners, whitePrisoners, passes, sig),
+    );
     _seen.add(sig);
     if (toPlay == Stone.black) {
       blackPrisoners += captured;
@@ -86,8 +98,9 @@ class FreeGame {
 
   void pass() {
     if (over) return;
-    _history.add(_Snapshot(
-        board, toPlay, blackPrisoners, whitePrisoners, passes, null));
+    _history.add(
+      _Snapshot(board, toPlay, blackPrisoners, whitePrisoners, passes, null),
+    );
     toPlay = toPlay == Stone.black ? Stone.white : Stone.black;
     passes += 1;
   }
@@ -141,27 +154,40 @@ class FreeGame {
       }
     }
 
-    var black = territory.values.where((s) => s == Stone.black).length.toDouble();
-    var white = territory.values.where((s) => s == Stone.white).length.toDouble();
+    var black = territory.values
+        .where((s) => s == Stone.black)
+        .length
+        .toDouble();
+    var white = territory.values
+        .where((s) => s == Stone.white)
+        .length
+        .toDouble();
     if (rules == FreeRules.chinese) {
       black += stones.values.where((s) => s == Stone.black).length;
       white += stones.values.where((s) => s == Stone.white).length;
     } else {
-      final deadBlack =
-          dead.where((p) => board.stones[p] == Stone.black).length;
-      final deadWhite =
-          dead.where((p) => board.stones[p] == Stone.white).length;
+      final deadBlack = dead
+          .where((p) => board.stones[p] == Stone.black)
+          .length;
+      final deadWhite = dead
+          .where((p) => board.stones[p] == Stone.white)
+          .length;
       black += blackPrisoners + deadWhite;
       white += whitePrisoners + deadBlack;
     }
     return ScoreResult(black, white + komi, territory);
   }
 
-  List<Point<int>> _neighbors(Point<int> p) => [
-        Point(p.x - 1, p.y), Point(p.x + 1, p.y),
-        Point(p.x, p.y - 1), Point(p.x, p.y + 1),
-      ]
-          .where((n) =>
-              n.x >= 0 && n.x < board.width && n.y >= 0 && n.y < board.height)
+  List<Point<int>> _neighbors(Point<int> p) =>
+      [
+            Point(p.x - 1, p.y),
+            Point(p.x + 1, p.y),
+            Point(p.x, p.y - 1),
+            Point(p.x, p.y + 1),
+          ]
+          .where(
+            (n) =>
+                n.x >= 0 && n.x < board.width && n.y >= 0 && n.y < board.height,
+          )
           .toList();
 }

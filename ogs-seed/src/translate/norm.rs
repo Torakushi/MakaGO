@@ -8,16 +8,16 @@ pub fn clean(raw: &str) -> String {
     let mut i = 0;
 
     while i < bytes.len() {
-        if bytes[i] == '<' {
-            if let Some(end) = bytes[i..].iter().position(|c| *c == '>') {
-                let tag: String = bytes[i + 1..i + end].iter().collect();
-                let name = tag.trim().trim_start_matches('/').to_ascii_lowercase();
-                if name == "br" || name.starts_with("br ") || name == "br/" {
-                    out.push('\n');
-                }
-                i += end + 1;
-                continue;
+        if bytes[i] == '<'
+            && let Some(end) = bytes[i..].iter().position(|c| *c == '>')
+        {
+            let tag: String = bytes[i + 1..i + end].iter().collect();
+            let name = tag.trim().trim_start_matches('/').to_ascii_lowercase();
+            if name == "br" || name.starts_with("br ") || name == "br/" {
+                out.push('\n');
             }
+            i += end + 1;
+            continue;
         }
         out.push(bytes[i]);
         i += 1;

@@ -5,42 +5,43 @@ on:
     types: [published]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  apk:
-    name: arm64 apk
+  verify:
+    name: verify the release apks
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
+    env:
+      # sha-256 of the MakaGO release signing certificate
+      EXPECTED_CERT: 1fe2654ae8dcfb0edc9740daf30d1eadfefad9e9c07a606d45bcce4f8bbfb1aa
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.44.8
-          channel: stable
-          cache: true
-      - run: flutter pub get --enforce-lockfile
-      # unsigned, sign locally before release
-      - run: flutter build apk --release --target-platform android-arm64
-      - name: guard against the INTERNET permission
-        run: |
-          apk=$(find build/app/outputs -name '*.apk' | head -1)
-          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -1)
-          if "$aapt2" dump permissions "$apk" | grep -q 'android.permission.INTERNET'; then
-            echo "::error::the apk requests INTERNET"
-            exit 1
-          fi
-      - name: checksum
-        run: |
-          cd build/app/outputs/flutter-apk
-          for f in *.apk; do sha256sum "$f" > "$f.sha256"; done
-      - name: attach to the release
+      - name: download the attached apks
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" \
-            build/app/outputs/flutter-apk/*.apk \
-            build/app/outputs/flutter-apk/*.sha256 \
-            --repo "${{ github.repository }}"
+          gh release download "${{ github.event.release.tag_name }}" \
+            --repo "${{ github.repository }}" --pattern '*.apk' --dir apks
+      - name: signed by our key and no INTERNET
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -1)
+          shopt -s nullglob
+          apks=(apks/*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "::error::no apk attached to the release, upload the locally signed apk first"
+            exit 1
+          fi
+          for apk in "${apks[@]}"; do
+            echo "checking $apk"
+            got=$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+            if [ "$got" != "$EXPECTED_CERT" ]; then
+              echo "::error::$apk is signed by $got, not the release key $EXPECTED_CERT"
+              exit 1
+            fi
+            "$apksigner" verify "$apk" || { echo "::error::$apk signature does not verify"; exit 1; }
+            if "$aapt2" dump permissions "$apk" | grep -q "name='android.permission.INTERNET'"; then
+              echo "::error::$apk requests INTERNET"
+              exit 1
+            fi
+            echo "$apk ok"
+          done

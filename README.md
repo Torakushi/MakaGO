@@ -37,6 +37,19 @@ and it runs once.
 Languages other than english and french ship as separate files on the release
 page. You import them yourself, the app never downloads anything.
 
+## Verify the apk
+
+Every release apk is signed with the same key. Its certificate fingerprint is
+
+    SHA-256  1fe2654ae8dcfb0edc9740daf30d1eadfefad9e9c07a606d45bcce4f8bbfb1aa
+
+This never changes unless the key changes. Obtainium and Android refuse an
+update whose signature does not match the one you first installed, so the only
+thing to check by hand is the very first install: point AppVerifier at the
+installed app and compare it to the fingerprint above, and you know the build
+is mine. The sha-256 of each apk file is written in its release notes too, so
+you can also check the download did not get corrupted.
+
 ## Licences
 
 The code is GPL-3.0, plus one term: a fork must keep "Based on MakaGO by

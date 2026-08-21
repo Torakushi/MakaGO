@@ -5,7 +5,7 @@ on:
     types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -14,13 +14,12 @@ jobs:
     env:
       # sha-256 of the MakaGO release signing certificate
       EXPECTED_CERT: 1fe2654ae8dcfb0edc9740daf30d1eadfefad9e9c07a606d45bcce4f8bbfb1aa
+      TAG: ${{ github.event.release.tag_name }}
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: download the attached apks
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download "${{ github.event.release.tag_name }}" \
-            --repo "${{ github.repository }}" --pattern '*.apk' --dir apks
+        run: gh release download "$TAG" --repo "$REPO" --pattern '*.apk' --dir apks
       - name: signed by our key and no INTERNET
         run: |
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
@@ -45,3 +44,20 @@ jobs:
             fi
             echo "$apk ok"
           done
+      - name: publish the checksums
+        run: |
+          shopt -s nullglob
+          for apk in apks/*.apk; do sha256sum "$apk" | sed 's# apks/# #' > "$apk.sha256"; done
+          gh release upload "$TAG" apks/*.apk.sha256 --repo "$REPO" --clobber
+          marker="<!-- verify-block -->"
+          body=$(gh release view "$TAG" --repo "$REPO" --json body -q .body)
+          if grep -qF "$marker" <<<"$body"; then
+            echo "verify block already there, leaving the notes alone"
+            exit 0
+          fi
+          block="$marker"$'\n'"## Verify"$'\n\n'"Signed with certificate SHA-256"$'\n\n'"    $EXPECTED_CERT"$'\n\n'"apk file sha-256:"$'\n'
+          for apk in apks/*.apk; do
+            sum=$(sha256sum "$apk" | cut -d' ' -f1)
+            block="$block"$'\n'"- \`$(basename "$apk")\` \`$sum\`"
+          done
+          gh release edit "$TAG" --repo "$REPO" --notes "$body"$'\n\n'"$block"

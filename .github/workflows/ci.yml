@@ -34,7 +34,7 @@ jobs:
           tool: cargo-llvm-cov
       - name: test with coverage
         run: cargo llvm-cov --all-features --lcov --output-path ${{ github.workspace }}/seed-lcov.info
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: seed-lcov
           path: seed-lcov.info
@@ -68,11 +68,11 @@ jobs:
             exit 1
           fi
           echo "no INTERNET permission, good"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: app-lcov
           path: app/coverage/lcov.info
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: app-arm64-apk
           path: app/build/app/outputs/flutter-apk/*.apk

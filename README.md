@@ -29,6 +29,27 @@ flutter build apk --release --target-platform android-arm64
 arm64 only. The apk carries the puzzle database, so the app works with the
 plane mode on.
 
+## Release
+
+The version is not kept in pubspec. I set it when I build, so nothing needs a
+commit or a pull request per release:
+
+```sh
+V=1.0.0-beta.1
+cd app
+flutter build apk --release --target-platform android-arm64 \
+  --build-name=$V --build-number=$(git rev-list --count HEAD)
+cp build/app/outputs/flutter-apk/app-release.apk \
+  build/app/outputs/flutter-apk/makago-$V-arm64.apk
+gh release create v$V \
+  build/app/outputs/flutter-apk/makago-$V-arm64.apk \
+  --title "MakaGO $V" --prerelease
+```
+
+The build is signed with my key because key.properties lives on my machine.
+Publishing the release runs the workflow that checks the apk is signed with my
+key, has no INTERNET, and writes its sha-256 into the notes.
+
 ## The crawl
 
 See `ogs-seed/README.md`. It is slow on purpose, about one request per second,

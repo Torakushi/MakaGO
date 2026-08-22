@@ -1090,6 +1090,42 @@ void main() {
     expect(stones(), initial + 1);
   });
 
+  testWidgets('the sandbox after a replayed solution takes the next turn', (
+    tester,
+  ) async {
+    await tester.runAsync(() => user.setRating(15));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PuzzleScreen(
+          repo: repo,
+          user: user,
+          playlist: const [555005],
+          mode: AttemptMode.browse,
+        ),
+      ),
+    );
+    await settleReal(tester);
+
+    // fail without a refutation, so black put the last stone down
+    final wrong = emptySpot(tester, col: 1, row: 3);
+    await tester.tapAt(wrong);
+    await tester.pump();
+    await tester.tapAt(wrong);
+    await settleReal(tester);
+    expect(find.textContaining('Wrong'), findsOneWidget);
+
+    // the replayed line ends on the white reply, black explores first
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(
+      tester.widget<GobanView>(find.byType(GobanView)).toPlay,
+      Stone.black,
+    );
+  });
+
   testWidgets('cancelling the leave dialog keeps the daily slot', (
     tester,
   ) async {

@@ -146,6 +146,36 @@ Future<Database> openFixtureDb({
     'opponent_move_mode': 'manual',
   });
 
+  // the correct line ends on a white reply: the sandbox after a replay
+  // must hand the turn back to black. rank null keeps it out of the pickers
+  await db.insert('puzzles', {
+    'id': 555005,
+    'collection_id': 10093,
+    'name': 'Ends on a white reply',
+    'width': 9,
+    'height': 9,
+    'initial_player': 'black',
+    'description': null,
+    'initial_state': jsonEncode({'black': 'cb', 'white': 'cc'}),
+    'move_tree': jsonEncode({
+      'x': -1,
+      'y': -1,
+      'branches': [
+        {
+          'x': 3,
+          'y': 2,
+          'branches': [
+            {'x': 3, 'y': 3, 'correct_answer': true},
+          ],
+        },
+        {'x': 1, 'y': 3, 'wrong_answer': true},
+      ],
+    }),
+    'rating': 4.0,
+    'rating_count': 5,
+    'rank': null,
+  });
+
   // no branch at all, like the real ones: candidates() must skip it
   await db.insert('puzzles', {
     'id': 555002,

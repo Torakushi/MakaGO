@@ -61,3 +61,26 @@ jobs:
             block="$block"$'\n'"- \`$(basename "$apk")\` \`$sum\`"
           done
           gh release edit "$TAG" --repo "$REPO" --notes "$body"$'\n\n'"$block"
+      - name: virustotal scan
+        env:
+          VT_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          if [ -z "$VT_KEY" ]; then
+            echo "no VIRUSTOTAL_API_KEY secret, skipping"
+            exit 0
+          fi
+          marker="<!-- virustotal -->"
+          body=$(gh release view "$TAG" --repo "$REPO" --json body -q .body)
+          if grep -qF "$marker" <<<"$body"; then
+            echo "virustotal block already there, leaving the notes alone"
+            exit 0
+          fi
+          block="$marker"$'\n'"VirusTotal report:"$'\n'
+          shopt -s nullglob
+          for apk in apks/*.apk; do
+            curl -sf --retry 3 -H "x-apikey: $VT_KEY" -F "file=@$apk" \
+              https://www.virustotal.com/api/v3/files > /dev/null
+            sum=$(sha256sum "$apk" | cut -d' ' -f1)
+            block="$block"$'\n'"- [$(basename "$apk")](https://www.virustotal.com/gui/file/$sum)"
+          done
+          gh release edit "$TAG" --repo "$REPO" --notes "$body"$'\n\n'"$block"

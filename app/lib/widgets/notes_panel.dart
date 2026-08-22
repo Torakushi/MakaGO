@@ -9,6 +9,8 @@ class NotesPanel extends StatefulWidget {
   final List<String> notes;
   final Map<String, String> translations;
   final List<LexiconEntry> lexicon;
+  // folds the texts behind a header, unfolding is per puzzle
+  final bool startCollapsed;
 
   const NotesPanel({
     super.key,
@@ -16,6 +18,7 @@ class NotesPanel extends StatefulWidget {
     this.notes = const [],
     this.translations = const {},
     this.lexicon = const [],
+    this.startCollapsed = false,
   });
 
   @override
@@ -24,11 +27,30 @@ class NotesPanel extends StatefulWidget {
 
 class _NotesPanelState extends State<NotesPanel> {
   bool _showOriginal = false;
+  late bool _expanded = !widget.startCollapsed;
+  final ScrollController _scroll = ScrollController();
 
   @override
   void didUpdateWidget(NotesPanel old) {
     super.didUpdateWidget(old);
-    if (old.description != widget.description) _showOriginal = false;
+    if (old.description != widget.description) {
+      _showOriginal = false;
+      _expanded = !widget.startCollapsed;
+    }
+    // a new note lands at the bottom, keep it in view
+    if (widget.notes.length > old.notes.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scroll.hasClients) {
+          _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   String _display(String text) =>
@@ -58,7 +80,7 @@ class _NotesPanelState extends State<NotesPanel> {
     final texts = ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 200),
       child: SingleChildScrollView(
-        reverse: true,
+        controller: _scroll,
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,24 +104,59 @@ class _NotesPanelState extends State<NotesPanel> {
         ),
       ),
     );
-    if (!_hasTranslation) return texts;
     final l10n = AppLocalizations.of(context)!;
-    return Row(
+    final body = !_hasTranslation
+        ? texts
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: texts),
+              IconButton(
+                tooltip: _showOriginal
+                    ? l10n.showTranslation
+                    : l10n.showOriginal,
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.translate,
+                  color: _showOriginal
+                      ? Theme.of(context).colorScheme.outline
+                      : Theme.of(context).colorScheme.primary,
+                ),
+                onPressed: () => setState(() => _showOriginal = !_showOriginal),
+              ),
+            ],
+          );
+    if (!widget.startCollapsed) return body;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(child: texts),
-        IconButton(
-          tooltip: _showOriginal ? l10n.showTranslation : l10n.showOriginal,
-          iconSize: 18,
-          visualDensity: VisualDensity.compact,
-          icon: Icon(
-            Icons.translate,
-            color: _showOriginal
-                ? Theme.of(context).colorScheme.outline
-                : Theme.of(context).colorScheme.primary,
+        InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _expanded ? Icons.expand_more : Icons.chevron_right,
+                  size: 18,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    l10n.puzzleText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+              ],
+            ),
           ),
-          onPressed: () => setState(() => _showOriginal = !_showOriginal),
         ),
+        if (_expanded) body,
       ],
     );
   }

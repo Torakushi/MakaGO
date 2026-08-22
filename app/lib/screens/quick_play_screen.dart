@@ -22,6 +22,7 @@ import '../goban/goban_view.dart';
 import '../widgets/display_sheet.dart';
 import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
+import 'puzzle_screen.dart';
 
 const sessionLength = 10;
 
@@ -71,8 +72,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _confirmHintDone = true;
   bool _ghostPending = false;
   bool _showMascot = true;
+  bool _hideNotes = false;
   bool _surprise = false;
-  Timer? _replayTimer;
+  List<(Point<int>, Stone)> _solutionMoves = const [];
+  int _solutionAt = 0;
   static const _sandboxLimit = 12;
   final List<Board> _sandboxHistory = [];
   Stone _sandboxToPlay = Stone.black;
@@ -86,6 +89,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   int _solvedCount = 0;
   final Set<int> _sessionIds = {};
   final Set<int> _countedIds = {};
+  // first result of each puzzle, in play order, for the recap list
+  final List<({int id, String name, bool solved, int? rank})> _results = [];
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
   List<LexiconEntry> _lexicon = const [];
@@ -101,7 +106,6 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   @override
   void dispose() {
-    _replayTimer?.cancel();
     _clock.dispose();
     super.dispose();
   }
@@ -138,12 +142,17 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       UserRepository.settingShowMascot,
       fallback: true,
     );
+    _hideNotes = await widget.user.boolSetting(
+      UserRepository.settingHideNotes,
+      fallback: false,
+    );
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
     _played = 0;
     _solvedCount = 0;
     _sessionIds.clear();
     _countedIds.clear();
+    _results.clear();
     // today's dailies stay out of the normal pool
     final store = DailyStore(puzzles: widget.repo, user: widget.user);
     final daily = await store.load(DateTime.now());
@@ -169,6 +178,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     _showMascot = await widget.user.boolSetting(
       UserRepository.settingShowMascot,
       fallback: true,
+    );
+    _hideNotes = await widget.user.boolSetting(
+      UserRepository.settingHideNotes,
+      fallback: false,
     );
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
@@ -238,6 +251,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastDelta = null;
       _noteStack.clear();
       _sandboxHistory.clear();
+      _solutionMoves = const [];
+      _solutionAt = 0;
       _phase = _Phase.playing;
     });
     _clock.restart();
@@ -252,6 +267,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     if (_countedIds.add(_puzzle!.id)) {
       _played += 1;
       if (solved) _solvedCount += 1;
+      _results.add((
+        id: _puzzle!.id,
+        name: _translations[_puzzle!.name] ?? _puzzle!.name,
+        solved: solved,
+        rank: _effectiveRank?.round(),
+      ));
     }
     if (_firstAttempt && _puzzle!.rank != null) {
       _firstAttempt = false;
@@ -397,25 +418,29 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     );
     final moves = engine.solution();
     if (moves.isEmpty) return;
-    _replayTimer?.cancel();
     setState(() {
       _engine = engine;
       _hintZone = null;
       _lastMove = null;
       _noteStack.clear();
       _sandboxHistory.clear();
+      // the sandbox continues the replayed line, not the failed one
+      _sandboxToPlay = moves.last.$2 == Stone.black ? Stone.white : Stone.black;
+      _solutionMoves = moves;
+      _solutionAt = 0;
     });
-    var i = 0;
-    _replayTimer = Timer.periodic(const Duration(milliseconds: 600), (t) {
-      if (!mounted || i >= moves.length) {
-        t.cancel();
-        return;
-      }
-      final (point, color) = moves[i++];
-      setState(() {
-        engine.board = engine.board.place(point, color);
-        _lastMove = point;
-      });
+    // the first move lands right away, the rest waits for the step button
+    _solutionStep();
+  }
+
+  bool get _stepping => _solutionAt < _solutionMoves.length;
+
+  void _solutionStep() {
+    final (point, color) = _solutionMoves[_solutionAt];
+    setState(() {
+      _engine!.board = _engine!.board.place(point, color);
+      _lastMove = point;
+      _solutionAt++;
     });
   }
 
@@ -449,6 +474,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastMove = null;
       _noteStack.clear();
       _sandboxHistory.clear();
+      _solutionMoves = const [];
+      _solutionAt = 0;
       _phase = _Phase.playing;
     });
     _clock.restart();
@@ -666,18 +693,39 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
-      onPlay: _phase == _Phase.playing ? _onPlay : _sandboxPlay,
+      // no free stones in the middle of a replayed line
+      onPlay: _phase == _Phase.playing
+          ? _onPlay
+          : _stepping
+          ? (_) {}
+          : _sandboxPlay,
       onGhost: _ghostWaiting,
     );
 
     final panel = TutorPanel(
       face: face,
-      status: _StatusLine(phase: _phase, delta: _lastDelta),
+      status: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _StatusLine(phase: _phase, delta: _lastDelta),
+          // once it is over the name can no longer spoil anything, and it
+          // is what lets the player find the puzzle again
+          if (_phase == _Phase.solved || _phase == _Phase.failed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                _translations[puzzle.name] ?? puzzle.name,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+        ],
+      ),
       notes: NotesPanel(
         description: goalHint(l10n, puzzle) ?? puzzle.description,
         notes: _notes,
         translations: _translations,
         lexicon: _lexicon,
+        startCollapsed: _hideNotes,
       ),
     );
     final controls = Column(
@@ -736,6 +784,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                   tooltip: l10n.showSolution,
                   icon: const Icon(Icons.visibility_outlined),
                   onPressed: _showSolution,
+                ),
+              if (_stepping)
+                IconButton(
+                  tooltip: l10n.nextMove,
+                  icon: const Icon(Icons.redo),
+                  onPressed: _solutionStep,
                 ),
               IconButton(
                 tooltip: l10n.next,
@@ -800,34 +854,68 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   Widget _recap(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final brightness = Theme.of(context).brightness;
     final delta = _rating - _sessionStartRating;
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+    return Column(
+      children: [
+        const SizedBox(height: 24),
+        Text(
+          l10n.sessionDone,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 12),
+        Text(l10n.solvedCount(_solvedCount, _played)),
+        if (_mode == AttemptMode.ranked)
           Text(
-            l10n.sessionDone,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 12),
-          Text(l10n.solvedCount(_solvedCount, _played)),
-          if (_mode == AttemptMode.ranked)
-            Text(
-              l10n.ratingChange(
-                ratingLabel(_sessionStartRating),
-                ratingLabel(_rating),
-                '${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
-              ),
+            l10n.ratingChange(
+              ratingLabel(_sessionStartRating),
+              ratingLabel(_rating),
+              '${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
             ),
-          const SizedBox(height: 24),
-          if (!_isDaily)
-            FilledButton(onPressed: _startSession, child: Text(l10n.playAgain)),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.home),
           ),
-        ],
-      ),
+        const SizedBox(height: 12),
+        // the played puzzles, tap one to look at it again outside the rating
+        Expanded(
+          child: ListView(
+            children: [
+              for (final r in _results)
+                ListTile(
+                  dense: true,
+                  leading: Icon(
+                    r.solved ? Icons.check_circle : Icons.cancel,
+                    color: r.solved
+                        ? solvedColor(brightness)
+                        : failedColor(brightness),
+                  ),
+                  title: Text(
+                    r.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: r.rank == null ? null : Text(rankLabel(r.rank!)),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PuzzleScreen(
+                        repo: widget.repo,
+                        user: widget.user,
+                        playlist: [r.id],
+                        mode: AttemptMode.browse,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (!_isDaily)
+          FilledButton(onPressed: _startSession, child: Text(l10n.playAgain)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.home),
+        ),
+        const SizedBox(height: 12),
+      ],
     );
   }
 }

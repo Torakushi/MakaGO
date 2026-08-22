@@ -343,6 +343,41 @@ void main() {
       () => user.boolSetting(UserRepository.settingTapDirect, fallback: false),
     );
     expect(direct, isTrue);
+
+    await tester.tap(find.text('Hide puzzle texts'));
+    await settleReal(tester);
+    final hide = await tester.runAsync(
+      () => user.boolSetting(UserRepository.settingHideNotes, fallback: false),
+    );
+    expect(hide, isTrue);
+  });
+
+  testWidgets('hide puzzle texts folds browse but never learn', (tester) async {
+    await tester.runAsync(
+      () => user.setBoolSetting(UserRepository.settingHideNotes, true),
+    );
+    await openFirstPuzzle(tester);
+    expect(find.text('Puzzle text'), findsOneWidget);
+    expect(find.textContaining('kill black'), findsNothing);
+
+    // unfolding is one tap, on the spot
+    await tester.tap(find.text('Puzzle text'));
+    await settleReal(tester);
+    expect(find.textContaining('kill black'), findsOneWidget);
+
+    // the tutorials teach through their texts, the setting leaves them alone
+    for (var i = 0; i < 3; i++) {
+      await tester.binding.handlePopRoute();
+      await settleReal(tester);
+    }
+    await tester.tap(find.text('Learn'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining('Capturing Stones').first);
+    await settleReal(tester);
+    await tester.tap(find.text('Capture in atari').first);
+    await settleReal(tester);
+    expect(find.text('Puzzle text'), findsNothing);
+    expect(find.textContaining('one liberty'), findsOneWidget);
   });
 
   testWidgets('direct placement plays with a single tap', (tester) async {
@@ -963,6 +998,40 @@ void main() {
     expect(find.textContaining('1/'), findsOneWidget);
   });
 
+  testWidgets('the list ticks every puzzle solved through the next button', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining("Alex's").first);
+    await settleReal(tester);
+    await tester.tap(find.text('Simple capture 6'));
+    await settleReal(tester);
+
+    Future<void> solve() async {
+      final spot = emptySpot(tester, col: 2, row: 3);
+      await tester.tapAt(spot);
+      await tester.pump();
+      await tester.tapAt(spot);
+      await settleReal(tester);
+      expect(find.textContaining('Solved'), findsOneWidget);
+    }
+
+    // next replaces the route, the await in the list resolved long ago
+    await solve();
+    await tester.tap(find.byIcon(Icons.arrow_forward));
+    await settleReal(tester);
+    // the replaced route lingers until its transition is done
+    await tester.pumpAndSettle();
+    await solve();
+
+    await tester.pageBack();
+    await settleReal(tester);
+    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+    expect(find.textContaining('2/'), findsOneWidget);
+  });
+
   testWidgets('the filters sheet stays reachable on a short screen', (
     tester,
   ) async {
@@ -1057,8 +1126,8 @@ void main() {
         tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
     final before = stones();
     await tester.tap(find.byIcon(Icons.visibility_outlined));
-    // stones land one at a time, a single pump shows the first
-    await tester.pump(const Duration(milliseconds: 700));
+    // the eye plays the first solution move at once
+    await tester.pump();
     expect(stones(), greaterThan(before));
   });
 
@@ -1085,9 +1154,64 @@ void main() {
     expect(stones(), greaterThan(initial + 1));
 
     await tester.tap(find.byIcon(Icons.visibility_outlined));
-    // stones land one at a time, a single pump shows the first
-    await tester.pump(const Duration(milliseconds: 700));
+    // the board is rebuilt from the start, plus the first solution move
+    await tester.pump();
     expect(stones(), initial + 1);
+  });
+
+  testWidgets('the sandbox after a replayed solution takes the next turn', (
+    tester,
+  ) async {
+    await tester.runAsync(() => user.setRating(15));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PuzzleScreen(
+          repo: repo,
+          user: user,
+          playlist: const [555005],
+          mode: AttemptMode.browse,
+        ),
+      ),
+    );
+    await settleReal(tester);
+
+    // fail without a refutation, so black put the last stone down
+    final wrong = emptySpot(tester, col: 1, row: 3);
+    await tester.tapAt(wrong);
+    await tester.pump();
+    await tester.tapAt(wrong);
+    await settleReal(tester);
+    expect(find.textContaining('Wrong'), findsOneWidget);
+
+    int stones() =>
+        tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
+
+    // the eye rebuilds the board and plays the first solution move
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pump();
+    expect(stones(), 3);
+
+    // the board takes no free stone in the middle of the line
+    final free = emptySpot(tester, col: 4, row: 4);
+    await tester.tapAt(free);
+    await tester.pump();
+    await tester.tapAt(free);
+    await settleReal(tester);
+    expect(stones(), 3);
+
+    // one tap, one move, until the line is done and the button goes
+    await tester.tap(find.byIcon(Icons.redo));
+    await tester.pump();
+    expect(stones(), 4);
+    expect(find.byIcon(Icons.redo), findsNothing);
+
+    // the replayed line ends on the white reply, black explores first
+    expect(
+      tester.widget<GobanView>(find.byType(GobanView)).toPlay,
+      Stone.black,
+    );
   });
 
   testWidgets('cancelling the leave dialog keeps the daily slot', (

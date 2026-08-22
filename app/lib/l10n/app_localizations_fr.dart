@@ -206,6 +206,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showSolution => 'Voir la solution';
 
   @override
+  String get nextMove => 'Coup suivant';
+
+  @override
+  String get hideNotes => 'Masquer les textes des problèmes';
+
+  @override
+  String get hideNotesHint => 'Chaque problème démarre avec son texte replié';
+
+  @override
+  String get puzzleText => 'Texte du problème';
+
+  @override
   String get hereIsTheSolution => 'Voilà la solution';
 
   @override

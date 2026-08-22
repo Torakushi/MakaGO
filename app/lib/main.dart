@@ -12,6 +12,7 @@ import 'domain/language.dart';
 import 'domain/theme.dart';
 import 'goban/goban_theme.dart';
 import 'l10n/app_localizations.dart';
+import 'navigation.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 
@@ -100,6 +101,7 @@ class MakaGoApp extends StatelessWidget {
       listenable: Listenable.merge([appLocale, appThemeMode]),
       builder: (context, _) => MaterialApp(
         title: 'MakaGO',
+        navigatorObservers: [routeObserver],
         scaffoldMessengerKey: rootMessengerKey,
         locale: appLocale.value,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

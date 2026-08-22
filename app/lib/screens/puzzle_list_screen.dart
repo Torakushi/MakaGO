@@ -7,6 +7,7 @@ import '../domain/language.dart';
 import '../domain/rating.dart';
 import '../domain/theme.dart';
 import '../l10n/app_localizations.dart';
+import '../navigation.dart';
 import 'puzzle_screen.dart';
 
 class PuzzleListScreen extends StatefulWidget {
@@ -29,7 +30,7 @@ class PuzzleListScreen extends StatefulWidget {
   State<PuzzleListScreen> createState() => _PuzzleListScreenState();
 }
 
-class _PuzzleListScreenState extends State<PuzzleListScreen> {
+class _PuzzleListScreenState extends State<PuzzleListScreen> with RouteAware {
   String? _title;
   Map<String, String> _names = const {};
   List<PuzzleSummary>? _puzzles;
@@ -59,6 +60,25 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
       _names = tr;
       _status = {for (final e in progress.entries) e.key: e.value.status};
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) routeObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  // fires on the way back from a puzzle, even after next replaced the route
+  @override
+  void didPopNext() {
+    _reloadProgress();
   }
 
   // one query, cheap enough to run on every return from a puzzle
@@ -122,8 +142,8 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
                       trailing: p.rank == null || tutorial
                           ? null
                           : Text(rankLabel(p.rank!)),
-                      onTap: () async {
-                        await Navigator.push(
+                      onTap: () {
+                        Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => PuzzleScreen(
@@ -135,7 +155,6 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
                             ),
                           ),
                         );
-                        await _reloadProgress();
                       },
                     );
                   },

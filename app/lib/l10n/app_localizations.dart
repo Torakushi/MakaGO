@@ -464,6 +464,30 @@ abstract class AppLocalizations {
   /// **'Show solution'**
   String get showSolution;
 
+  /// No description provided for @nextMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Next move'**
+  String get nextMove;
+
+  /// No description provided for @hideNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide puzzle texts'**
+  String get hideNotes;
+
+  /// No description provided for @hideNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start every puzzle with its text folded'**
+  String get hideNotesHint;
+
+  /// No description provided for @puzzleText.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzle text'**
+  String get puzzleText;
+
   /// No description provided for @hereIsTheSolution.
   ///
   /// In en, this message translates to:

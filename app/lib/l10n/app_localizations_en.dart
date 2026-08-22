@@ -209,6 +209,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextMove => 'Next move';
 
   @override
+  String get hideNotes => 'Hide puzzle texts';
+
+  @override
+  String get hideNotesHint => 'Start every puzzle with its text folded';
+
+  @override
+  String get puzzleText => 'Puzzle text';
+
+  @override
   String get hereIsTheSolution => 'Here is the solution';
 
   @override

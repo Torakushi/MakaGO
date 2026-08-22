@@ -68,6 +68,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.flag_outlined));
     await waitFor(tester, find.textContaining('Wrong'));
+    await waitFor(tester, find.textContaining('Simple capture'));
     expect(find.textContaining('Simple capture'), findsOneWidget);
   });
 

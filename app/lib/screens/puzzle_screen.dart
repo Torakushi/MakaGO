@@ -59,6 +59,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   bool _ghostPending = false;
   bool _solutionShown = false;
   bool _showMascot = true;
+  bool _hideNotes = false;
   List<(Point<int>, Stone)> _solutionMoves = const [];
   int _solutionAt = 0;
   final List<List<String>> _noteStack = [];
@@ -103,6 +104,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _showMascot = await widget.user.boolSetting(
       UserRepository.settingShowMascot,
       fallback: true,
+    );
+    _hideNotes = await widget.user.boolSetting(
+      UserRepository.settingHideNotes,
+      fallback: false,
     );
     final puzzle = await widget.repo.puzzle(_puzzleId);
     final lang = await effectivePuzzleLanguage(widget.user);
@@ -397,6 +402,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         notes: _notes,
         translations: _translations,
         lexicon: _lexicon,
+        // the tutorials teach through their texts, they never fold
+        startCollapsed: _hideNotes && widget.mode != AttemptMode.learn,
       ),
     );
     final controls = Column(

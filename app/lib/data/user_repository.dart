@@ -46,6 +46,7 @@ class UserRepository {
   static const settingTapDirect = 'tap_direct';
   static const settingSpacedRepetition = 'spaced_repetition';
   static const settingShowMascot = 'show_mascot';
+  static const settingHideNotes = 'hide_notes';
   static const settingLanguage = 'language';
   static const settingPuzzleLanguage = 'puzzle_language';
   static const settingThemeMode = 'theme_mode';

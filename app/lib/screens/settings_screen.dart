@@ -33,6 +33,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool? _tapDirect;
   bool? _spacedRepetition;
   bool? _showMascot;
+  bool? _hideNotes;
   String? _language;
   String? _puzzleLanguage;
   String? _themeMode;
@@ -62,6 +63,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       UserRepository.settingShowMascot,
       fallback: true,
     );
+    final hideNotes = await widget.user.boolSetting(
+      UserRepository.settingHideNotes,
+      fallback: false,
+    );
     final language =
         await widget.user.stringSetting(UserRepository.settingLanguage) ??
         languageSystem;
@@ -77,6 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _tapDirect = tapDirect;
       _spacedRepetition = spaced;
       _showMascot = mascot;
+      _hideNotes = hideNotes;
       _language = language;
       _puzzleLanguage = puzzleLanguage;
       _themeMode = theme;
@@ -303,6 +309,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: Text(l10n.showMakaHint),
                   value: _showMascot!,
                   onChanged: (v) => _set(UserRepository.settingShowMascot, v),
+                ),
+                SwitchListTile(
+                  title: Text(l10n.hideNotes),
+                  subtitle: Text(l10n.hideNotesHint),
+                  value: _hideNotes!,
+                  onChanged: (v) => _set(UserRepository.settingHideNotes, v),
                 ),
                 ListTile(
                   leading: const Icon(Icons.translate),

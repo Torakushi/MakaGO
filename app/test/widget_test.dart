@@ -343,6 +343,41 @@ void main() {
       () => user.boolSetting(UserRepository.settingTapDirect, fallback: false),
     );
     expect(direct, isTrue);
+
+    await tester.tap(find.text('Hide puzzle texts'));
+    await settleReal(tester);
+    final hide = await tester.runAsync(
+      () => user.boolSetting(UserRepository.settingHideNotes, fallback: false),
+    );
+    expect(hide, isTrue);
+  });
+
+  testWidgets('hide puzzle texts folds browse but never learn', (tester) async {
+    await tester.runAsync(
+      () => user.setBoolSetting(UserRepository.settingHideNotes, true),
+    );
+    await openFirstPuzzle(tester);
+    expect(find.text('Puzzle text'), findsOneWidget);
+    expect(find.textContaining('kill black'), findsNothing);
+
+    // unfolding is one tap, on the spot
+    await tester.tap(find.text('Puzzle text'));
+    await settleReal(tester);
+    expect(find.textContaining('kill black'), findsOneWidget);
+
+    // the tutorials teach through their texts, the setting leaves them alone
+    for (var i = 0; i < 3; i++) {
+      await tester.binding.handlePopRoute();
+      await settleReal(tester);
+    }
+    await tester.tap(find.text('Learn'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining('Capturing Stones').first);
+    await settleReal(tester);
+    await tester.tap(find.text('Capture in atari').first);
+    await settleReal(tester);
+    expect(find.text('Puzzle text'), findsNothing);
+    expect(find.textContaining('one liberty'), findsOneWidget);
   });
 
   testWidgets('direct placement plays with a single tap', (tester) async {

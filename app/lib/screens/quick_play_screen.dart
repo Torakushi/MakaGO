@@ -72,6 +72,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _confirmHintDone = true;
   bool _ghostPending = false;
   bool _showMascot = true;
+  bool _hideNotes = false;
   bool _surprise = false;
   List<(Point<int>, Stone)> _solutionMoves = const [];
   int _solutionAt = 0;
@@ -141,6 +142,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       UserRepository.settingShowMascot,
       fallback: true,
     );
+    _hideNotes = await widget.user.boolSetting(
+      UserRepository.settingHideNotes,
+      fallback: false,
+    );
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
     _played = 0;
@@ -173,6 +178,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     _showMascot = await widget.user.boolSetting(
       UserRepository.settingShowMascot,
       fallback: true,
+    );
+    _hideNotes = await widget.user.boolSetting(
+      UserRepository.settingHideNotes,
+      fallback: false,
     );
     _rating = (await widget.user.rating()) ?? 15;
     _sessionStartRating = _rating;
@@ -716,6 +725,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
         notes: _notes,
         translations: _translations,
         lexicon: _lexicon,
+        startCollapsed: _hideNotes,
       ),
     );
     final controls = Column(

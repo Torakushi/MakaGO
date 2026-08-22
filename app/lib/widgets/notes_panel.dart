@@ -24,11 +24,26 @@ class NotesPanel extends StatefulWidget {
 
 class _NotesPanelState extends State<NotesPanel> {
   bool _showOriginal = false;
+  final ScrollController _scroll = ScrollController();
 
   @override
   void didUpdateWidget(NotesPanel old) {
     super.didUpdateWidget(old);
     if (old.description != widget.description) _showOriginal = false;
+    // a new note lands at the bottom, keep it in view
+    if (widget.notes.length > old.notes.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scroll.hasClients) {
+          _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   String _display(String text) =>
@@ -58,7 +73,7 @@ class _NotesPanelState extends State<NotesPanel> {
     final texts = ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 200),
       child: SingleChildScrollView(
-        reverse: true,
+        controller: _scroll,
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

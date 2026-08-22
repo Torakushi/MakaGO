@@ -30,6 +30,18 @@ here it is.
 - english and french, more languages as packs on the release page
 - Maka the border collie lives under the goban :) you can turn her off
 
+## What I want to build next
+
+No date on any of this, it is a side project.
+
+- a weakness profile: success rate by problem type in the stats, and a Quick
+  Play option that serves more of what you fail
+- blitz sessions, ten problems on a short clock, outside ranked
+- maybe a blind reading mode, you play the whole line and your stones only
+  show at the end
+- KataGo on the free board, still offline: analysis, dead stone marking, maybe
+  an opponent at your level. Big one, the phone has to survive it first
+
 ## Build
 
 ```sh

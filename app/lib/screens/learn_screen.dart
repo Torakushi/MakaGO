@@ -5,6 +5,7 @@ import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
 import '../domain/language.dart';
 import '../l10n/app_localizations.dart';
+import '../navigation.dart';
 import 'puzzle_list_screen.dart';
 
 class LearnScreen extends StatefulWidget {
@@ -25,13 +26,31 @@ class _TutorialEntry {
   const _TutorialEntry(this.collection, this.solved, this.total);
 }
 
-class _LearnScreenState extends State<LearnScreen> {
+class _LearnScreenState extends State<LearnScreen> with RouteAware {
   List<_TutorialEntry>? _entries;
   Map<String, String> _names = const {};
 
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) routeObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
     _load();
   }
 
@@ -89,8 +108,8 @@ class _LearnScreenState extends State<LearnScreen> {
                           color: Theme.of(context).colorScheme.primary,
                         )
                       : const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    await Navigator.push(
+                  onTap: () {
+                    Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => PuzzleListScreen(
@@ -101,7 +120,6 @@ class _LearnScreenState extends State<LearnScreen> {
                         ),
                       ),
                     );
-                    _load();
                   },
                 );
               },

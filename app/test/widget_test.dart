@@ -963,6 +963,40 @@ void main() {
     expect(find.textContaining('1/'), findsOneWidget);
   });
 
+  testWidgets('the list ticks every puzzle solved through the next button', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Collections'));
+    await settleReal(tester);
+    await tester.tap(find.textContaining("Alex's").first);
+    await settleReal(tester);
+    await tester.tap(find.text('Simple capture 6'));
+    await settleReal(tester);
+
+    Future<void> solve() async {
+      final spot = emptySpot(tester, col: 2, row: 3);
+      await tester.tapAt(spot);
+      await tester.pump();
+      await tester.tapAt(spot);
+      await settleReal(tester);
+      expect(find.textContaining('Solved'), findsOneWidget);
+    }
+
+    // next replaces the route, the await in the list resolved long ago
+    await solve();
+    await tester.tap(find.byIcon(Icons.arrow_forward));
+    await settleReal(tester);
+    // the replaced route lingers until its transition is done
+    await tester.pumpAndSettle();
+    await solve();
+
+    await tester.pageBack();
+    await settleReal(tester);
+    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+    expect(find.textContaining('2/'), findsOneWidget);
+  });
+
   testWidgets('the filters sheet stays reachable on a short screen', (
     tester,
   ) async {

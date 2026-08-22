@@ -39,6 +39,8 @@ No date on any of this, it is a side project.
 - blitz sessions, ten problems on a short clock, outside ranked
 - maybe a blind reading mode, you play the whole line and your stones only
   show at the end
+- KataGo on the free board, still offline: analysis, dead stone marking, maybe
+  an opponent at your level. Big one, the phone has to survive it first
 
 ## Build
 

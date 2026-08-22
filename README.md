@@ -1,5 +1,10 @@
 # MakaGO
 
+[![ci](https://github.com/Torakushi/MakaGO/actions/workflows/ci.yml/badge.svg)](https://github.com/Torakushi/MakaGO/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Torakushi/MakaGO/badge)](https://scorecard.dev/viewer/?uri=github.com/Torakushi/MakaGO)
+[![license](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![release](https://img.shields.io/github/v/release/Torakushi/MakaGO?include_prereleases)](https://github.com/Torakushi/MakaGO/releases)
+
 Tsumego on my phone, offline, no account, no ads: go life and death problems
 with the progress kept on the device. I wanted that and could not find it, so
 here it is.
@@ -94,7 +99,8 @@ whose signature does not match the one you first installed, so the only thing
 to check by hand is the very first install: point AppVerifier at the installed
 app and compare it to the fingerprint above, and you know the build is mine.
 The sha-256 of each apk file is written in its release notes too, so you can
-also check the download did not get corrupted.
+also check the download did not get corrupted. Each release also carries a
+link to the VirusTotal report of its apk.
 
 If you get MakaGO from F-Droid instead, this fingerprint does not apply. F-Droid
 builds from source and signs with its own key, so an app from F-Droid and the

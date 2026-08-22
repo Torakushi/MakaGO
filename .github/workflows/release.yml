@@ -3,6 +3,11 @@ name: Release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: tag of the release to verify
+        required: true
 
 permissions:
   contents: write
@@ -14,7 +19,7 @@ jobs:
     env:
       # sha-256 of the MakaGO release signing certificate
       EXPECTED_CERT: 1fe2654ae8dcfb0edc9740daf30d1eadfefad9e9c07a606d45bcce4f8bbfb1aa
-      TAG: ${{ github.event.release.tag_name }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
       REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -55,9 +60,32 @@ jobs:
             echo "verify block already there, leaving the notes alone"
             exit 0
           fi
-          block="$marker"$'\n'"## Verify"$'\n\n'"Signed with certificate SHA-256"$'\n\n'"    $EXPECTED_CERT"$'\n\n'"apk file sha-256:"$'\n'
+          block="$marker"$'\n'"## Verify"$'\n\n'"Signed with certificate SHA-256"$'\n\n'"    $EXPECTED_CERT"$'\n\n'"The apk asks no INTERNET permission, this workflow refuses to publish otherwise."$'\n\n'"apk file sha-256:"$'\n'
           for apk in apks/*.apk; do
             sum=$(sha256sum "$apk" | cut -d' ' -f1)
             block="$block"$'\n'"- \`$(basename "$apk")\` \`$sum\`"
+          done
+          gh release edit "$TAG" --repo "$REPO" --notes "$body"$'\n\n'"$block"
+      - name: virustotal scan
+        env:
+          VT_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          if [ -z "$VT_KEY" ]; then
+            echo "no VIRUSTOTAL_API_KEY secret, skipping"
+            exit 0
+          fi
+          marker="<!-- virustotal -->"
+          body=$(gh release view "$TAG" --repo "$REPO" --json body -q .body)
+          if grep -qF "$marker" <<<"$body"; then
+            echo "virustotal block already there, leaving the notes alone"
+            exit 0
+          fi
+          block="$marker"$'\n'"VirusTotal report:"$'\n'
+          shopt -s nullglob
+          for apk in apks/*.apk; do
+            curl -sf --retry 3 -H "x-apikey: $VT_KEY" -F "file=@$apk" \
+              https://www.virustotal.com/api/v3/files > /dev/null
+            sum=$(sha256sum "$apk" | cut -d' ' -f1)
+            block="$block"$'\n'"- [$(basename "$apk")](https://www.virustotal.com/gui/file/$sum)"
           done
           gh release edit "$TAG" --repo "$REPO" --notes "$body"$'\n\n'"$block"

@@ -11,12 +11,24 @@ here it is.
 
 ## What it does
 
-- 26k puzzles from online-go.com, by collection and by level
-- Quick Play picks puzzles at your level and moves your rating
-- 12 collections of tutorials I made myself, and a go lexicon
-- stats, spaced repetition, solved or not per puzzle
-- free board with chinese and japanese scoring
-- english and french, interface and puzzle texts
+- 26k puzzles crawled once from online-go.com, by collection and by level
+- Quick Play: sessions of ten around your level, only the first try of a
+  puzzle moves your rating. The rating is on the OGS scale so it reads ~12k
+- ranks on OGS are typed by the puzzle authors and a quarter of the pool
+  never left the default, so lots of them lie. The app learns the real
+  difficulty from your results, a "25k" that beats you every time slowly
+  stops being served as a 25k
+- training mode plays the same puzzles without touching the rating, and
+  there are three dailies a day
+- wrong move: the app plays the refutation if it knows one, so you see why,
+  then the board is a sandbox and you play both colors
+- hint halves the rating gain. Show solution replays the line move by move
+- collections with search, filters, favorites, solved ticks
+- Learn: 12 tutorials I wrote for the app, and a small go lexicon
+- stats, spaced repetition after a week, backup export and import
+- free board, chinese and japanese scoring
+- english and french, more languages as packs on the release page
+- Maka the border collie lives under the goban :) you can turn her off
 
 ## Build
 

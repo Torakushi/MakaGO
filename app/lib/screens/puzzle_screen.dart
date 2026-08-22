@@ -59,7 +59,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   bool _ghostPending = false;
   bool _solutionShown = false;
   bool _showMascot = true;
-  Timer? _replayTimer;
+  List<(Point<int>, Stone)> _solutionMoves = const [];
+  int _solutionAt = 0;
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
   List<LexiconEntry> _lexicon = const [];
@@ -84,13 +85,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   @override
   void dispose() {
-    _replayTimer?.cancel();
     _clock.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
-    _replayTimer?.cancel();
     _tapDirect = await widget.user.boolSetting(
       UserRepository.settingTapDirect,
       fallback: false,
@@ -124,6 +123,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       );
       _phase = _Phase.playing;
       _solutionShown = false;
+      _solutionMoves = const [];
+      _solutionAt = 0;
       _lastMove = null;
       _hintZone = null;
       _sandboxHistory.clear();
@@ -266,7 +267,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     );
     final moves = engine.solution();
     if (moves.isEmpty) return;
-    _replayTimer?.cancel();
     setState(() {
       _engine = engine;
       _hintZone = null;
@@ -276,18 +276,21 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _solutionShown = true;
       // the sandbox continues the replayed line, not the failed one
       _sandboxToPlay = moves.last.$2 == Stone.black ? Stone.white : Stone.black;
+      _solutionMoves = moves;
+      _solutionAt = 0;
     });
-    var i = 0;
-    _replayTimer = Timer.periodic(const Duration(milliseconds: 600), (t) {
-      if (!mounted || i >= moves.length) {
-        t.cancel();
-        return;
-      }
-      final (point, color) = moves[i++];
-      setState(() {
-        engine.board = engine.board.place(point, color);
-        _lastMove = point;
-      });
+    // the first move lands right away, the rest waits for the step button
+    _solutionStep();
+  }
+
+  bool get _stepping => _solutionAt < _solutionMoves.length;
+
+  void _solutionStep() {
+    final (point, color) = _solutionMoves[_solutionAt];
+    setState(() {
+      _engine!.board = _engine!.board.place(point, color);
+      _lastMove = point;
+      _solutionAt++;
     });
   }
 
@@ -361,7 +364,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
-      onPlay: _phase == _Phase.playing ? _onPlay : _sandboxPlay,
+      // no free stones in the middle of a replayed line
+      onPlay: _phase == _Phase.playing
+          ? _onPlay
+          : _stepping
+          ? (_) {}
+          : _sandboxPlay,
       onGhost: _ghostWaiting,
     );
 
@@ -433,6 +441,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 tooltip: l10n.showSolution,
                 icon: const Icon(Icons.visibility_outlined),
                 onPressed: _showSolution,
+              ),
+            if (_stepping)
+              IconButton(
+                tooltip: l10n.nextMove,
+                icon: const Icon(Icons.redo),
+                onPressed: _solutionStep,
               ),
             if (hasNext && _phase != _Phase.playing)
               IconButton(

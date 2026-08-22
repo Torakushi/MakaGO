@@ -464,6 +464,12 @@ abstract class AppLocalizations {
   /// **'Show solution'**
   String get showSolution;
 
+  /// No description provided for @nextMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Next move'**
+  String get nextMove;
+
   /// No description provided for @hereIsTheSolution.
   ///
   /// In en, this message translates to:

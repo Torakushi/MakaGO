@@ -206,6 +206,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showSolution => 'Voir la solution';
 
   @override
+  String get nextMove => 'Coup suivant';
+
+  @override
   String get hereIsTheSolution => 'Voilà la solution';
 
   @override

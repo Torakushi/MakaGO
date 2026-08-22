@@ -73,7 +73,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   bool _ghostPending = false;
   bool _showMascot = true;
   bool _surprise = false;
-  Timer? _replayTimer;
+  List<(Point<int>, Stone)> _solutionMoves = const [];
+  int _solutionAt = 0;
   static const _sandboxLimit = 12;
   final List<Board> _sandboxHistory = [];
   Stone _sandboxToPlay = Stone.black;
@@ -104,7 +105,6 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   @override
   void dispose() {
-    _replayTimer?.cancel();
     _clock.dispose();
     super.dispose();
   }
@@ -242,6 +242,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastDelta = null;
       _noteStack.clear();
       _sandboxHistory.clear();
+      _solutionMoves = const [];
+      _solutionAt = 0;
       _phase = _Phase.playing;
     });
     _clock.restart();
@@ -407,7 +409,6 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     );
     final moves = engine.solution();
     if (moves.isEmpty) return;
-    _replayTimer?.cancel();
     setState(() {
       _engine = engine;
       _hintZone = null;
@@ -416,18 +417,21 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _sandboxHistory.clear();
       // the sandbox continues the replayed line, not the failed one
       _sandboxToPlay = moves.last.$2 == Stone.black ? Stone.white : Stone.black;
+      _solutionMoves = moves;
+      _solutionAt = 0;
     });
-    var i = 0;
-    _replayTimer = Timer.periodic(const Duration(milliseconds: 600), (t) {
-      if (!mounted || i >= moves.length) {
-        t.cancel();
-        return;
-      }
-      final (point, color) = moves[i++];
-      setState(() {
-        engine.board = engine.board.place(point, color);
-        _lastMove = point;
-      });
+    // the first move lands right away, the rest waits for the step button
+    _solutionStep();
+  }
+
+  bool get _stepping => _solutionAt < _solutionMoves.length;
+
+  void _solutionStep() {
+    final (point, color) = _solutionMoves[_solutionAt];
+    setState(() {
+      _engine!.board = _engine!.board.place(point, color);
+      _lastMove = point;
+      _solutionAt++;
     });
   }
 
@@ -461,6 +465,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastMove = null;
       _noteStack.clear();
       _sandboxHistory.clear();
+      _solutionMoves = const [];
+      _solutionAt = 0;
       _phase = _Phase.playing;
     });
     _clock.restart();
@@ -678,7 +684,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       marks: engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
-      onPlay: _phase == _Phase.playing ? _onPlay : _sandboxPlay,
+      // no free stones in the middle of a replayed line
+      onPlay: _phase == _Phase.playing
+          ? _onPlay
+          : _stepping
+          ? (_) {}
+          : _sandboxPlay,
       onGhost: _ghostWaiting,
     );
 
@@ -763,6 +774,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                   tooltip: l10n.showSolution,
                   icon: const Icon(Icons.visibility_outlined),
                   onPressed: _showSolution,
+                ),
+              if (_stepping)
+                IconButton(
+                  tooltip: l10n.nextMove,
+                  icon: const Icon(Icons.redo),
+                  onPressed: _solutionStep,
                 ),
               IconButton(
                 tooltip: l10n.next,

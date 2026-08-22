@@ -1091,8 +1091,8 @@ void main() {
         tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
     final before = stones();
     await tester.tap(find.byIcon(Icons.visibility_outlined));
-    // stones land one at a time, a single pump shows the first
-    await tester.pump(const Duration(milliseconds: 700));
+    // the eye plays the first solution move at once
+    await tester.pump();
     expect(stones(), greaterThan(before));
   });
 
@@ -1119,8 +1119,8 @@ void main() {
     expect(stones(), greaterThan(initial + 1));
 
     await tester.tap(find.byIcon(Icons.visibility_outlined));
-    // stones land one at a time, a single pump shows the first
-    await tester.pump(const Duration(milliseconds: 700));
+    // the board is rebuilt from the start, plus the first solution move
+    await tester.pump();
     expect(stones(), initial + 1);
   });
 
@@ -1150,10 +1150,29 @@ void main() {
     await settleReal(tester);
     expect(find.textContaining('Wrong'), findsOneWidget);
 
-    // the replayed line ends on the white reply, black explores first
+    int stones() =>
+        tester.widget<GobanView>(find.byType(GobanView)).board.stones.length;
+
+    // the eye rebuilds the board and plays the first solution move
     await tester.tap(find.byIcon(Icons.visibility_outlined));
-    await tester.pump(const Duration(milliseconds: 700));
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump();
+    expect(stones(), 3);
+
+    // the board takes no free stone in the middle of the line
+    final free = emptySpot(tester, col: 4, row: 4);
+    await tester.tapAt(free);
+    await tester.pump();
+    await tester.tapAt(free);
+    await settleReal(tester);
+    expect(stones(), 3);
+
+    // one tap, one move, until the line is done and the button goes
+    await tester.tap(find.byIcon(Icons.redo));
+    await tester.pump();
+    expect(stones(), 4);
+    expect(find.byIcon(Icons.redo), findsNothing);
+
+    // the replayed line ends on the white reply, black explores first
     expect(
       tester.widget<GobanView>(find.byType(GobanView)).toPlay,
       Stone.black,

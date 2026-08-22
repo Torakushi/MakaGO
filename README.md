@@ -55,24 +55,24 @@ plane mode on.
 
 ## Release
 
-The version is not kept in pubspec. I set it when I build, so nothing needs a
-commit or a pull request per release:
+Two steps, through a pull request:
 
 ```sh
-V=1.0.0-beta.1
-cd app
-flutter build apk --release --target-platform android-arm64 \
-  --build-name=$V --build-number=$(git rev-list --count HEAD)
-cp build/app/outputs/flutter-apk/app-release.apk \
-  build/app/outputs/flutter-apk/makago-$V-arm64.apk
-gh release create v$V \
-  build/app/outputs/flutter-apk/makago-$V-arm64.apk \
-  --title "MakaGO $V" --prerelease
+./release.sh open 1.0.1
+# merge the release PR once ci is green, then
+./release.sh publish 1.0.1 notes.md
 ```
 
-The build is signed with my key because key.properties lives on my machine.
-Publishing the release runs the workflow that checks the apk is signed with my
-key, has no INTERNET, and writes its sha-256 into the notes.
+open bumps the version in pubspec and opens the PR, this way ci runs on the
+code that ships. publish builds the arm64 apk, pushes a signed tag and makes
+the github release: my notes, with the merged PRs appended below. The notes
+file is not optional, without it nothing gets published. `--dry-run` builds
+and pushes nothing. The build number follows the commit count, the script
+refuses one that goes down.
+
+The build runs on my machine because key.properties lives here, so nobody
+else can cut a release :) publishing it runs the workflow that checks the apk
+is signed with my key, has no INTERNET, and writes its sha-256 into the notes.
 
 ## The crawl
 

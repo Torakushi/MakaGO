@@ -404,6 +404,8 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastMove = null;
       _noteStack.clear();
       _sandboxHistory.clear();
+      // the sandbox continues the replayed line, not the failed one
+      _sandboxToPlay = moves.last.$2 == Stone.black ? Stone.white : Stone.black;
     });
     var i = 0;
     _replayTimer = Timer.periodic(const Duration(milliseconds: 600), (t) {

@@ -91,6 +91,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   final Set<int> _countedIds = {};
   // first result of each puzzle, in play order, for the recap list
   final List<({int id, String name, bool solved, int? rank})> _results = [];
+  String? _collectionName;
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
   List<LexiconEntry> _lexicon = const [];
@@ -221,15 +222,20 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     setState(() => _phase = _Phase.loading);
     final puzzle = await widget.repo.puzzle(id);
     final countsForRating = await widget.user.countsForRating(id);
+    final collectionName = await widget.repo.collectionName(
+      puzzle.collectionId,
+    );
     final lang = await effectivePuzzleLanguage(widget.user);
     final translations = await widget.repo.translationsFor(lang, {
       puzzle.name,
+      ?collectionName,
       if (puzzle.description != null) puzzle.description!,
       ...puzzle.root.allTexts(),
     });
     if (!mounted) return;
     setState(() {
       _puzzle = puzzle;
+      _collectionName = collectionName;
       _translations = translations;
       _engine = PuzzleEngine(
         root: puzzle.root,
@@ -389,8 +395,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     final puzzle = _puzzle;
     if (puzzle == null) return;
     final lang = await effectivePuzzleLanguage(widget.user);
+    final collectionName = _collectionName;
     final translations = await widget.repo.translationsFor(lang, {
       puzzle.name,
+      ?collectionName,
       if (puzzle.description != null) puzzle.description!,
       ...puzzle.root.allTexts(),
     });
@@ -704,22 +712,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
     final panel = TutorPanel(
       face: face,
-      status: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _StatusLine(phase: _phase, delta: _lastDelta),
-          // once it is over the name can no longer spoil anything, and it
-          // is what lets the player find the puzzle again
-          if (_phase == _Phase.solved || _phase == _Phase.failed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                _translations[puzzle.name] ?? puzzle.name,
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-            ),
-        ],
-      ),
+      status: _StatusLine(phase: _phase, delta: _lastDelta),
       notes: NotesPanel(
         description: goalHint(l10n, puzzle) ?? puzzle.description,
         notes: _notes,
@@ -799,6 +792,25 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
             ],
           ],
         ),
+        // once it is over the name can no longer spoil anything, and it
+        // is what lets the player find the puzzle again
+        if (_phase == _Phase.solved || _phase == _Phase.failed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              [
+                _translations[puzzle.name] ?? puzzle.name,
+                if (_collectionName != null)
+                  _translations[_collectionName!] ?? _collectionName!,
+              ].join('  ·  '),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
       ],
     );
 

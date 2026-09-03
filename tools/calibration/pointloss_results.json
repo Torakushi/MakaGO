@@ -1,0 +1,35 @@
+{
+ "note": "points thrown away per move, judged at 120 visits, 40 positions from one self play game",
+ "profiles": [
+  {
+   "profile": "rank_12k",
+   "moves": 38,
+   "mean_points_lost": 3.81,
+   "median_points_lost": 2.27
+  },
+  {
+   "profile": "rank_16k",
+   "moves": 38,
+   "mean_points_lost": 3.93,
+   "median_points_lost": 2.56
+  },
+  {
+   "profile": "rank_18k",
+   "moves": 38,
+   "mean_points_lost": 3.99,
+   "median_points_lost": 3.05
+  },
+  {
+   "profile": "rank_20k",
+   "moves": 38,
+   "mean_points_lost": 4.38,
+   "median_points_lost": 2.78
+  },
+  {
+   "profile": "rank_8k",
+   "moves": 38,
+   "mean_points_lost": 3.08,
+   "median_points_lost": 1.08
+  }
+ ]
+}

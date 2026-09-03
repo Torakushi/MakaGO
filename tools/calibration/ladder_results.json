@@ -1,0 +1,27 @@
+{
+ "note": "b6 self-play, 9x9 chinese komi 7.5, 30 games per pair, colors alternated",
+ "v1_curve_t005_dan64visits": [
+  {"pair": "10 vs 0", "stronger_wins": "27/30"},
+  {"pair": "20 vs 10", "stronger_wins": "24/30"},
+  {"pair": "29 vs 20", "stronger_wins": "24/30"},
+  {"pair": "31 vs 29", "stronger_wins": "28/30"},
+  {"pair": "29 vs 0", "stronger_wins": "30/30"}
+ ],
+ "v2_steeper_slope_visit_ramp": [
+  {"pair": "10 vs 0", "stronger_wins": "25/30"},
+  {"pair": "29 vs 20", "stronger_wins": "28/30"},
+  {"pair": "31 vs 29", "stronger_wins": "30/30"},
+  {"pair": "34 vs 31", "stronger_wins": "22/30"}
+ ],
+ "v3_sharpened_policy_dan": [
+  {"pair": "31 vs 29", "stronger_wins": "13/30"},
+  {"pair": "34 vs 31", "stronger_wins": "30/30"},
+  {"pair": "34 vs 29", "stronger_wins": "29/30"}
+ ],
+ "v4_search_mix_shipped": [
+  {"pair": "31 vs 29", "stronger_wins": "18/30"},
+  {"pair": "33 vs 31", "stronger_wins": "24/30"},
+  {"pair": "34 vs 33", "stronger_wins": "15/30"},
+  {"pair": "29 vs 34", "stronger_wins": "30/30"}
+ ]
+}

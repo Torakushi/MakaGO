@@ -55,6 +55,11 @@ class UserRepository {
   static const kvTapConfirmSeen = 'tap_confirm_seen';
   static const kvSpeedupOffered = 'speedup_offered';
   static const kvFreeSetup = 'free_setup';
+  static const settingAnalysisDepth = 'analysis_depth';
+  static const kvAnalysisBench = 'analysis_bench_ms';
+  static const kvMakaRating = 'maka_rating';
+  static const kvMakaGames = 'maka_games';
+  static const kvFreeIntroSeen = 'free_intro_seen';
   static const kvDailyDate = 'daily_date';
   static const kvDailyIds = 'daily_ids';
   static const kvDailyState = 'daily_state';

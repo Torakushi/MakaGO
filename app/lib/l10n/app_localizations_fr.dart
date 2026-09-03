@@ -692,4 +692,167 @@ class AppLocalizationsFr extends AppLocalizations {
   String solvedWithDelta(String delta) {
     return 'Résolu ! ($delta de classement)';
   }
+
+  @override
+  String get analyse => 'Analyser';
+
+  @override
+  String get aiDeadStones => 'Marquer les pierres mortes (IA)';
+
+  @override
+  String get analysisFailed => 'Le moteur d\'analyse s\'est arrêté';
+
+  @override
+  String get analysisDepth => 'Profondeur d\'analyse';
+
+  @override
+  String get analysisDepthHint =>
+      'Plus profond lit mieux et prend plus de temps';
+
+  @override
+  String get depthFast => 'Rapide';
+
+  @override
+  String get depthNormal => 'Normale';
+
+  @override
+  String get depthDeep => 'Profonde';
+
+  @override
+  String get importNetwork => 'Importer le réseau d\'analyse';
+
+  @override
+  String get importNetworkHint =>
+      'Un fichier réseau katago téléchargé depuis la page des releases';
+
+  @override
+  String get getNetwork => 'Obtenir le réseau d\'analyse';
+
+  @override
+  String get getNetworkHint =>
+      'Ouvre la page des releases MakaGO dans le navigateur';
+
+  @override
+  String networkInstalled(String label) {
+    return 'Réseau d\'analyse installé : $label';
+  }
+
+  @override
+  String get notANetwork => 'Ce fichier n\'est pas un réseau d\'analyse MakaGO';
+
+  @override
+  String get networkRemoved => 'Réseau d\'analyse retiré';
+
+  @override
+  String get analysisNetwork => 'Réseau d\'analyse';
+
+  @override
+  String get networkMissingTitle => 'L\'analyse a besoin d\'un fichier réseau';
+
+  @override
+  String get networkMissingBody =>
+      'Le moteur est dans l\'app, son réseau de neurones non. Télécharge-le une fois depuis la page des releases (3,7 Mo), puis importe-le ici ou ouvre-le avec MakaGO. L\'app ne télécharge jamais rien elle-même.';
+
+  @override
+  String get downloadAction => 'Télécharger';
+
+  @override
+  String get recommendedDepth => 'Profondeur recommandée';
+
+  @override
+  String get recommendedDepthHint =>
+      'Chronomètre une analyse sur ce téléphone et choisit le cran';
+
+  @override
+  String depthRecommended(String label, String seconds) {
+    return 'Profondeur d\'analyse réglée sur $label (${seconds}s)';
+  }
+
+  @override
+  String get opponent => 'Adversaire';
+
+  @override
+  String get opponentHuman => 'Deux joueurs';
+
+  @override
+  String get yourColor => 'Ta couleur';
+
+  @override
+  String get colorBlack => 'Noir';
+
+  @override
+  String get colorWhite => 'Blanc';
+
+  @override
+  String get colorRandom => 'Hasard';
+
+  @override
+  String get makaStrength => 'Niveau de Maka';
+
+  @override
+  String makaAuto(String label) {
+    return 'Auto ($label)';
+  }
+
+  @override
+  String get friendlyGame => 'Partie amicale';
+
+  @override
+  String get friendlyGameHint => 'Maka n\'apprend rien de celle-ci';
+
+  @override
+  String get makaThinking => 'Maka réfléchit…';
+
+  @override
+  String get makaNotCounting =>
+      'La partie ne comptera plus pour le niveau de Maka. Continuer ?';
+
+  @override
+  String get continueAction => 'Continuer';
+
+  @override
+  String get makaStartLine => 'À nous deux ! Je fais de mon mieux.';
+
+  @override
+  String get makaCaptureLine => 'Je t\'ai pris des pierres !';
+
+  @override
+  String get makaLostStonesLine => 'Aïe, bien vu…';
+
+  @override
+  String get makaWinLine => 'Je gagne celle-ci ! On remet ça ?';
+
+  @override
+  String get makaLossLine => 'Tu m\'as eue. Bien joué !';
+
+  @override
+  String get skipAction => 'Passer';
+
+  @override
+  String get freeIntroBoardTitle => 'Le plateau libre';
+
+  @override
+  String get freeIntroBoardBody =>
+      'Un vrai goban pour jouer. Deux joueurs sur un téléphone, ou contre Maka. Deux passes terminent la partie, tu marques les pierres mortes et le score est compté.';
+
+  @override
+  String get freeIntroMakaTitle => 'Jouer contre Maka';
+
+  @override
+  String get freeIntroMakaBody =>
+      'Maka démarre autour de ton niveau et s\'ajuste après chaque partie : elle descend quand elle gagne, monte quand elle perd. Tu peux aussi la bloquer sur un niveau fixe pour t\'entraîner.';
+
+  @override
+  String get freeIntroFriendlyTitle => 'Parties amicales';
+
+  @override
+  String get freeIntroFriendlyBody =>
+      'Une partie amicale est juste pour le plaisir : Maka n\'en apprend rien. Dans une partie normale, utiliser l\'annulation ou l\'analyse l\'empêche aussi de compter, l\'app te demande d\'abord.';
+
+  @override
+  String get freeIntroAnalysisTitle => 'L\'analyse';
+
+  @override
+  String get freeIntroAnalysisBody =>
+      'Le bouton Analyser montre qui mène et les meilleurs coups, sur n\'importe quelle partie. Il demande un petit fichier réseau, téléchargé une fois depuis la page des releases.';
 }

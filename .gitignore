@@ -13,3 +13,6 @@ target/
 .DS_Store
 
 ogs-seed/puzzles.db
+
+# built by tools/build-katago.sh, never committed
+app/android/app/src/main/jniLibs/

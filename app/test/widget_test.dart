@@ -381,9 +381,10 @@ void main() {
   });
 
   testWidgets('direct placement plays with a single tap', (tester) async {
-    await tester.runAsync(
-      () => user.setBoolSetting(UserRepository.settingTapDirect, true),
-    );
+    await tester.runAsync(() async {
+      await user.setBoolSetting(UserRepository.settingTapDirect, true);
+      await user.setBoolSetting(UserRepository.kvFreeIntroSeen, true);
+    });
     await openFirstPuzzle(tester);
 
     await tester.tapAt(emptySpot(tester));
@@ -469,9 +470,10 @@ void main() {
   testWidgets('free board plays a stone, passes twice and scores', (
     tester,
   ) async {
-    await tester.runAsync(
-      () => user.setBoolSetting(UserRepository.settingTapDirect, true),
-    );
+    await tester.runAsync(() async {
+      await user.setBoolSetting(UserRepository.settingTapDirect, true);
+      await user.setBoolSetting(UserRepository.kvFreeIntroSeen, true);
+    });
     await pumpApp(tester);
     // the daily card pushed this button below the test viewport
     await tester.ensureVisible(find.text('Free board'));
@@ -580,9 +582,10 @@ void main() {
   testWidgets('the zoomed free board still plays under the finger', (
     tester,
   ) async {
-    await tester.runAsync(
-      () => user.setBoolSetting(UserRepository.settingTapDirect, true),
-    );
+    await tester.runAsync(() async {
+      await user.setBoolSetting(UserRepository.settingTapDirect, true);
+      await user.setBoolSetting(UserRepository.kvFreeIntroSeen, true);
+    });
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -750,6 +753,9 @@ void main() {
   });
 
   Future<void> pumpFreeBoard(WidgetTester tester) async {
+    await tester.runAsync(
+      () => user.setBoolSetting(UserRepository.kvFreeIntroSeen, true),
+    );
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

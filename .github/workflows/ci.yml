@@ -56,8 +56,19 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test --coverage
-      - name: drop the app entrypoint from coverage
-        run: awk '/^SF:lib\/main\.dart$/{skip=1} skip&&/^end_of_record$/{skip=0;next} !skip' coverage/lcov.info > coverage/lcov.tmp && mv coverage/lcov.tmp coverage/lcov.info
+      - name: drop the entrypoint, the generated l10n and the process transport from coverage
+        run: awk '/^SF:lib\/main\.dart$/{skip=1} /^SF:lib\/l10n\/app_localizations/{skip=1} /^SF:lib\/engine\/katago_process\.dart$/{skip=1} skip&&/^end_of_record$/{skip=0;next} !skip' coverage/lcov.info > coverage/lcov.tmp && mv coverage/lcov.tmp coverage/lcov.info
+      - name: cache the katago engine
+        id: katago
+        uses: actions/cache@v4
+        with:
+          path: app/android/app/src/main/jniLibs
+          key: katago-${{ hashFiles('tools/build-katago.sh') }}
+      - name: build the katago engine
+        if: steps.katago.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libeigen3-dev
+          ../tools/build-katago.sh
       - name: build arm64 apk
         run: flutter build apk --release --target-platform android-arm64
       - name: guard against the INTERNET permission
@@ -70,6 +81,11 @@ jobs:
             exit 1
           fi
           echo "no INTERNET permission, good"
+      - name: guard the engine is in the apk
+        run: |
+          apk=$(find build/app/outputs -name '*.apk' | head -1)
+          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libkatago.so' \
+            || { echo "::error::libkatago.so missing from the apk"; exit 1; }
       - uses: actions/upload-artifact@v7
         with:
           name: app-lcov

@@ -7,6 +7,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/katago_network.dart';
+import '../engine/katago_client.dart';
+import '../engine/katago_process.dart';
+import '../goban/board.dart';
 import '../data/language_packs.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
@@ -21,8 +25,14 @@ import 'about_screen.dart';
 class SettingsScreen extends StatefulWidget {
   final UserRepository user;
   final PuzzleRepository repo;
+  final KatagoClient? testClient;
 
-  const SettingsScreen({super.key, required this.user, required this.repo});
+  const SettingsScreen({
+    super.key,
+    required this.user,
+    required this.repo,
+    this.testClient,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -38,6 +48,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String? _puzzleLanguage;
   String? _themeMode;
   String? _gobanTheme;
+  String? _analysisDepth;
+  File? _network;
+  bool _benchRunning = false;
   Set<String> _translationLanguages = const {};
 
   @override
@@ -76,6 +89,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final theme = await themeSetting(widget.user);
     final goban = (await gobanThemeSetting(widget.user)).id;
     final translationLanguages = await widget.repo.translationLanguages();
+    final depth =
+        await widget.user.stringSetting(UserRepository.settingAnalysisDepth) ??
+        'normal';
+    File? network;
+    try {
+      network = scanNetwork(await getApplicationDocumentsDirectory());
+    } on MissingPluginException {
+      network = null;
+    }
     if (!mounted) return;
     setState(() {
       _autoNext = autoNext;
@@ -87,6 +109,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _puzzleLanguage = puzzleLanguage;
       _themeMode = theme;
       _gobanTheme = goban;
+      _analysisDepth = depth;
+      _network = network;
       _translationLanguages = translationLanguages;
     });
   }
@@ -179,6 +203,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const XTypeGroup(
           label: 'MakaGO language pack',
           extensions: ['db', 'gz'],
+          mimeTypes: [
+            'application/gzip',
+            'application/x-gzip',
+            'application/octet-stream',
+            'application/x-sqlite3',
+          ],
         ),
       ],
     );
@@ -212,6 +242,82 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (file.existsSync()) await file.delete();
     if (!mounted) return;
     _toast(AppLocalizations.of(context)!.packRemoved);
+    _load();
+  }
+
+  Future<void> _importNetwork() async {
+    final l10n = AppLocalizations.of(context)!;
+    final file = await openFile(acceptedTypeGroups: [networkTypeGroup]);
+    if (file == null || !mounted) return;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final net = await importNetworkBytes(dir, await file.readAsBytes());
+      _toast(l10n.networkInstalled(net.label));
+      _load();
+    } on FormatException {
+      _toast(l10n.notANetwork);
+    } catch (e) {
+      _toast(l10n.importFailed('$e'));
+    }
+  }
+
+  // one timed query on an empty 19x19, the level follows the phone
+  Future<void> _runBenchmark() async {
+    final l10n = AppLocalizations.of(context)!;
+    final binary = widget.testClient == null
+        ? await engineBinaryPath()
+        : 'test';
+    final network = _network;
+    if (binary == null || network == null) {
+      _toast(l10n.analysisFailed);
+      return;
+    }
+    setState(() => _benchRunning = true);
+    final client =
+        widget.testClient ??
+        KatagoClient(
+          ProcessTransport(binary: binary, networkPath: network.path),
+        );
+    try {
+      final started = DateTime.now();
+      final result = await client.analyse(
+        board: Board(width: 19, height: 19, stones: const {}),
+        toPlay: Stone.black,
+        rules: 'chinese',
+        komi: 7.5,
+        maxVisits: 200,
+        includeOwnership: false,
+      );
+      if (result == null) {
+        _toast(l10n.analysisFailed);
+        return;
+      }
+      final ms = DateTime.now().difference(started).inMilliseconds;
+      final depth = depthForMs(ms);
+      await widget.user.setStringSetting(UserRepository.kvAnalysisBench, '$ms');
+      await widget.user.setStringSetting(
+        UserRepository.settingAnalysisDepth,
+        depth,
+      );
+      if (!mounted) return;
+      final label = switch (depth) {
+        'fast' => l10n.depthFast,
+        'deep' => l10n.depthDeep,
+        _ => l10n.depthNormal,
+      };
+      _toast(l10n.depthRecommended(label, (ms / 1000).toStringAsFixed(1)));
+      _load();
+    } finally {
+      client.dispose();
+      if (mounted) setState(() => _benchRunning = false);
+    }
+  }
+
+  Future<void> _removeNetwork() async {
+    final network = _network;
+    if (network != null && network.existsSync()) await network.delete();
+    if (!mounted) return;
+    _toast(AppLocalizations.of(context)!.networkRemoved);
     _load();
   }
 
@@ -457,6 +563,82 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       tooltip: l10n.removeAction,
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => _removePack(lang),
+                    ),
+                  ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.insights),
+                  title: Text(l10n.analysisDepth),
+                  subtitle: Text(l10n.analysisDepthHint),
+                  trailing: DropdownButton<String>(
+                    value: _analysisDepth,
+                    items: [
+                      DropdownMenuItem(
+                        value: 'fast',
+                        child: Text(l10n.depthFast),
+                      ),
+                      DropdownMenuItem(
+                        value: 'normal',
+                        child: Text(l10n.depthNormal),
+                      ),
+                      DropdownMenuItem(
+                        value: 'deep',
+                        child: Text(l10n.depthDeep),
+                      ),
+                    ],
+                    onChanged: (v) async {
+                      if (v == null) return;
+                      await widget.user.setStringSetting(
+                        UserRepository.settingAnalysisDepth,
+                        v,
+                      );
+                      _load();
+                    },
+                  ),
+                ),
+                if (_network != null)
+                  ListTile(
+                    leading: const Icon(Icons.speed),
+                    title: Text(l10n.recommendedDepth),
+                    subtitle: Text(l10n.recommendedDepthHint),
+                    enabled: !_benchRunning,
+                    trailing: _benchRunning
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : null,
+                    onTap: _runBenchmark,
+                  ),
+                if (_network == null) ...[
+                  ListTile(
+                    leading: const Icon(Icons.memory),
+                    title: Text(l10n.importNetwork),
+                    subtitle: Text(l10n.importNetworkHint),
+                    onTap: _importNetwork,
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.open_in_browser),
+                    title: Text(l10n.getNetwork),
+                    subtitle: Text(l10n.getNetworkHint),
+                    onTap: () => launchUrl(
+                      Uri.parse('https://github.com/Torakushi/MakaGO/releases'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                  ),
+                ] else
+                  ListTile(
+                    leading: const Icon(Icons.memory),
+                    title: Text(
+                      _network!.uri.pathSegments.last,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(l10n.analysisNetwork),
+                    trailing: IconButton(
+                      tooltip: l10n.removeAction,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: _removeNetwork,
                     ),
                   ),
                 const Divider(),

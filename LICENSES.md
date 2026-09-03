@@ -58,6 +58,28 @@ names kept as their authors wrote them.
 If you are the author of a collection and want it out, open an issue and it
 will be removed from the next release.
 
+## The analysis engine: KataGo, MIT
+
+The free board can analyse a position and play against Maka. That runs
+[KataGo](https://github.com/lightvector/KataGo) by David J Wu ("lightvector")
+and its contributors, MIT licensed, compiled from source by
+`tools/build-katago.sh` at a pinned commit and shipped inside the APK as
+`libkatago.so`. MIT is GPL-compatible, so it sits next to our code without
+friction. Its one obligation is that the copyright notice travels with the
+binary: it does, the app registers it so it shows in the third party licences
+page under About.
+
+The neural network the engine needs is **not** in the APK. The user downloads
+it once from the releases page and imports it. The published network comes from
+KataGo's g170 run, which its authors placed in the **public domain (CC0)**, and
+the app only accepts a file whose sha-256 matches a version pinned in the code.
+If another network is ever published as a pack, its own licence gets checked
+first, KataGo's networks do not all share one.
+
+The strength calibration in `tools/calibration/` used KataGo's human SL model
+as a measuring instrument on a desktop machine. That model is not shipped and
+not redistributed, only the numbers measured with it.
+
 ## Third party dependencies
 
 The Flutter and Rust dependencies keep their own licences (MIT, BSD, Apache-2.0

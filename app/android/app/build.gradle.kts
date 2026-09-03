@@ -34,6 +34,9 @@ android {
     packaging {
         jniLibs {
             excludes += listOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+            // extracted libs, not stored-in-apk: the app runs libkatago.so as
+            // a subprocess and only nativeLibraryDir files can be executed
+            useLegacyPackaging = true
         }
     }
 

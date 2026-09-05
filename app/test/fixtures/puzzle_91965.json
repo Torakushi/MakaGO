@@ -1,0 +1,39 @@
+{
+ "id": 91965,
+ "name": "Couper 3",
+ "puzzle": {
+  "mode": "puzzle",
+  "name": "Couper 3",
+  "width": 13,
+  "height": 13,
+  "initial_player": "black",
+  "initial_state": {
+   "black": "akbkckdkekfkgkhkikjkkklkmk",
+   "white": "alblcldldmbmhliljlklhmlllmjmml"
+  },
+  "move_tree": {
+   "branches": [
+    {
+     "branches": [
+      {
+       "text": "Connect\u00e9 !",
+       "wrong_answer": true,
+       "x": 5,
+       "y": 12
+      }
+     ],
+     "x": 5,
+     "y": 11
+    },
+    {
+     "correct_answer": true,
+     "text": "Bravo !",
+     "x": 5,
+     "y": 12
+    }
+   ],
+   "x": -1,
+   "y": -1
+  }
+ }
+}

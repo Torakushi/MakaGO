@@ -1,0 +1,63 @@
+{
+ "id": 1686,
+ "name": "Easy, #281",
+ "puzzle": {
+  "mode": "puzzle",
+  "name": "Easy, #281",
+  "width": 13,
+  "height": 13,
+  "initial_player": "black",
+  "initial_state": {
+   "black": "abbbcbdceceaeb",
+   "white": "cafafbfcfdedddccbcacce"
+  },
+  "move_tree": {
+   "branches": [
+    {
+     "correct_answer": true,
+     "text": "#Correct!\n\n**-> Black can easily form two eyes now and is alive.**",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "branches": [
+      {
+       "text": "#Incorrect!\n\n**-> Black has formed only one eye and is dead.**",
+       "wrong_answer": true,
+       "x": 1,
+       "y": 0
+      }
+     ],
+     "x": 3,
+     "y": 1
+    },
+    {
+     "branches": [
+      {
+       "text": "#Incorrect!\n\n**-> Black is captured.**",
+       "wrong_answer": true,
+       "x": 3,
+       "y": 1
+      }
+     ],
+     "x": 3,
+     "y": 0
+    },
+    {
+     "branches": [
+      {
+       "text": "#Incorrect!\n\n**-> Black has formed only one eye and is dead.**",
+       "wrong_answer": true,
+       "x": 3,
+       "y": 0
+      }
+     ],
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "x": -1,
+   "y": -1
+  }
+ }
+}

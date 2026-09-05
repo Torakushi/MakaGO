@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/models.dart';
 import '../data/puzzle_repository.dart';
@@ -341,6 +342,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   void _sandboxPlay(Point<int> p) {
     if (_sandboxHistory.length >= _sandboxLimit) return;
     final engine = _engine!;
+    if (engine.board.isSuicide(p, _sandboxToPlay)) {
+      _rejectIllegal();
+      return;
+    }
     setState(() {
       _sandboxHistory.add(engine.board);
       _noteStack.add(const []);
@@ -350,6 +355,19 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           ? Stone.white
           : Stone.black;
     });
+  }
+
+  void _rejectIllegal() {
+    HapticFeedback.heavyImpact();
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.suicideForbidden),
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   bool get _canUndo => _sandboxHistory.isNotEmpty || _engine!.canUndo;
@@ -376,6 +394,10 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   void _onPlay(Point<int> p) {
     _confirmHintLearned();
     final result = _engine!.play(p);
+    if (result.outcome == PlayOutcome.illegal) {
+      _rejectIllegal();
+      return;
+    }
     setState(() {
       _hintZone = null;
       _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;

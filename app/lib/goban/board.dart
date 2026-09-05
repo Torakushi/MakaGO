@@ -73,6 +73,13 @@ class Board {
     return copyWith(stones: next);
   }
 
+  // captures apply first, a capturing move is never suicide
+  bool isSuicide(Point<int> p, Stone color) {
+    final next = place(p, color);
+    final (_, alive) = next.groupWithLiberty(p);
+    return !alive;
+  }
+
   ({int left, int top, int right, int bottom}) regionOfInterest({
     int margin = 2,
   }) {

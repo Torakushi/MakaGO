@@ -176,6 +176,29 @@ Future<Database> openFixtureDb({
     'rank': null,
   });
 
+  // one eye of each color: (0,0) is suicide for black, (8,8) for white.
+  // rank null keeps it out of the pickers
+  await db.insert('puzzles', {
+    'id': 555006,
+    'collection_id': 10093,
+    'name': 'Two corner eyes',
+    'width': 9,
+    'height': 9,
+    'initial_player': 'black',
+    'description': null,
+    'initial_state': jsonEncode({'black': 'hiih', 'white': 'baab'}),
+    'move_tree': jsonEncode({
+      'x': -1,
+      'y': -1,
+      'branches': [
+        {'x': 4, 'y': 4, 'correct_answer': true},
+      ],
+    }),
+    'rating': 4.0,
+    'rating_count': 5,
+    'rank': null,
+  });
+
   // no branch at all, like the real ones: candidates() must skip it
   await db.insert('puzzles', {
     'id': 555002,

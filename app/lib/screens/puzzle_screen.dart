@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 import '../data/models.dart';
 import '../data/puzzle_repository.dart';
 import '../data/user_repository.dart';
+import '../engine/katago_client.dart';
+import '../engine/move_tree.dart';
+import '../engine/puzzle_analysis.dart';
 import '../engine/puzzle_engine.dart';
 import '../domain/attempt_clock.dart';
 import '../domain/language.dart';
@@ -19,6 +22,7 @@ import '../l10n/goal_labels.dart';
 import '../goban/goban_view.dart';
 import '../widgets/display_sheet.dart';
 import '../widgets/mascot.dart';
+import '../widgets/analysis_reading.dart';
 import '../widgets/notes_panel.dart';
 
 enum _Phase { playing, solved, failed }
@@ -29,6 +33,7 @@ class PuzzleScreen extends StatefulWidget {
   final List<int> playlist;
   final int index;
   final AttemptMode mode;
+  final KatagoClient? analysisClient;
 
   const PuzzleScreen({
     super.key,
@@ -37,6 +42,7 @@ class PuzzleScreen extends StatefulWidget {
     required this.playlist,
     this.index = 0,
     this.mode = AttemptMode.browse,
+    this.analysisClient,
   });
 
   @override
@@ -65,6 +71,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
   bool _hidden = false;
+  late final PuzzleAnalysis _analyzer;
+  bool _analysisOn = false;
+  AnalysisResult? _analysisResult;
+  int _analysisSeq = 0;
+  String _depth = 'normal';
   List<LexiconEntry> _lexicon = const [];
   final AttemptClock _clock = AttemptClock();
 
@@ -75,6 +86,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   @override
   void initState() {
     super.initState();
+    _analyzer = PuzzleAnalysis(testClient: widget.analysisClient);
+    _analyzer.init().then((_) {
+      if (mounted) setState(() {});
+    });
+    widget.user.stringSetting(UserRepository.settingAnalysisDepth).then((v) {
+      if (mounted && v != null) setState(() => _depth = v);
+    });
     _loadLexicon();
     _load();
   }
@@ -87,6 +105,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   @override
   void dispose() {
+    _analyzer.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -137,6 +156,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _hintZone = null;
       _sandboxHistory.clear();
       _noteStack.clear();
+      _analysisSeq++;
+      _analysisOn = false;
+      _analysisResult = null;
     });
     _clock.restart();
   }
@@ -245,6 +267,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           ? Stone.white
           : Stone.black;
     });
+    if (_analysisOn) _analyse();
   }
 
   bool get _canUndo => _sandboxHistory.isNotEmpty || _engine!.canUndo;
@@ -266,7 +289,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _hintZone = null;
       _phase = _Phase.playing;
       _solutionShown = false;
+      // back into the puzzle, no reading while it counts
+      _analysisSeq++;
+      _analysisOn = false;
+      _analysisResult = null;
     });
+    if (_analysisOn) _analyse();
   }
 
   // shown under the board until the player confirms a stone once, then never
@@ -307,6 +335,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _sandboxToPlay = moves.last.$2 == Stone.black ? Stone.white : Stone.black;
       _solutionMoves = moves;
       _solutionAt = 0;
+      _analysisSeq++;
+      _analysisOn = false;
+      _analysisResult = null;
     });
     // the first move lands right away, the rest waits for the step button
     _solutionStep();
@@ -358,6 +389,50 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     Navigator.pop(context);
   }
 
+  void _toggleAnalysis() {
+    if (_analysisOn) {
+      setState(() {
+        _analysisSeq++;
+        _analysisOn = false;
+        _analysisResult = null;
+      });
+      return;
+    }
+    if (_analyzer.gone()) {
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.analysisFailed)));
+      return;
+    }
+    setState(() => _analysisOn = true);
+    _analyse();
+  }
+
+  Future<void> _analyse() async {
+    final engine = _engine;
+    if (engine == null) return;
+    final seq = ++_analysisSeq;
+    setState(() => _analysisResult = null);
+    final result = await _analyzer.analyse(
+      board: engine.board,
+      toPlay: _sandboxToPlay,
+      maxVisits: depthVisits(_depth),
+    );
+    if (!mounted || seq != _analysisSeq || !_analysisOn) return;
+    if (result == null) {
+      final l10n = AppLocalizations.of(context)!;
+      setState(() {
+        _analysisOn = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.analysisFailed)));
+      return;
+    }
+    setState(() => _analysisResult = result);
+  }
+
   Future<void> _toggleHidden() async {
     await widget.user.setPuzzleHidden(_puzzleId, !_hidden);
     if (!mounted) return;
@@ -396,7 +471,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       nextMoves: puzzle.fixedMoves && _phase == _Phase.playing
           ? engine.nextMoves
           : const [],
-      marks: engine.marks,
+      marks: _analysisOn && _analysisResult != null
+          ? [
+              for (final (i, m) in _analysisResult!.bestMoves.indexed)
+                BoardMark(m.point, const ['A', 'B', 'C'][i]),
+            ]
+          : engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
       // no free stones in the middle of a replayed line
@@ -485,6 +565,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 icon: const Icon(Icons.redo),
                 onPressed: _solutionStep,
               ),
+            if (_phase != _Phase.playing && _analyzer.available)
+              IconButton(
+                tooltip: l10n.analyse,
+                icon: const Icon(Icons.insights),
+                isSelected: _analysisOn,
+                onPressed: _toggleAnalysis,
+              ),
             if (_phase != _Phase.playing &&
                 puzzle.collectionId < tutorialCollectionsStart)
               IconButton(
@@ -501,6 +588,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               ),
           ],
         ),
+        if (_analysisOn) AnalysisReading(result: _analysisResult),
       ],
     );
 

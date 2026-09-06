@@ -14,12 +14,16 @@ import '../domain/language.dart';
 import '../domain/lexicon.dart';
 import '../domain/quick_play.dart';
 import '../domain/rating.dart';
+import '../engine/katago_client.dart';
+import '../engine/move_tree.dart';
+import '../engine/puzzle_analysis.dart';
 import '../engine/puzzle_engine.dart';
 import '../goban/board.dart';
 import '../domain/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/goal_labels.dart';
 import '../goban/goban_view.dart';
+import '../widgets/analysis_reading.dart';
 import '../widgets/display_sheet.dart';
 import '../widgets/mascot.dart';
 import '../widgets/notes_panel.dart';
@@ -35,6 +39,7 @@ class QuickPlayScreen extends StatefulWidget {
   // when set, the screen plays these three instead of picking: daily mode
   final List<int>? dailyIds;
   final int dailyStartSlot;
+  final KatagoClient? analysisClient;
 
   const QuickPlayScreen({
     super.key,
@@ -42,6 +47,7 @@ class QuickPlayScreen extends StatefulWidget {
     required this.user,
     this.dailyIds,
     this.dailyStartSlot = 0,
+    this.analysisClient,
   });
 
   @override
@@ -95,11 +101,24 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   String? _collectionName;
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
+  bool _hidden = false;
+  late final PuzzleAnalysis _analyzer;
+  bool _analysisOn = false;
+  AnalysisResult? _analysisResult;
+  int _analysisSeq = 0;
+  String _depth = 'normal';
   List<LexiconEntry> _lexicon = const [];
 
   @override
   void initState() {
     super.initState();
+    _analyzer = PuzzleAnalysis(testClient: widget.analysisClient);
+    _analyzer.init().then((_) {
+      if (mounted) setState(() {});
+    });
+    widget.user.stringSetting(UserRepository.settingAnalysisDepth).then((v) {
+      if (mounted && v != null) setState(() => _depth = v);
+    });
     if (_isDaily) {
       _mode = AttemptMode.ranked;
       _startDaily();
@@ -108,6 +127,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
 
   @override
   void dispose() {
+    _analyzer.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -252,6 +272,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
               rank: puzzle.rank!,
             );
       _firstAttempt = _mode == AttemptMode.ranked && countsForRating;
+      _hidden = false;
       _hintUsed = false;
       _hintZone = null;
       _lastMove = null;
@@ -260,6 +281,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _sandboxHistory.clear();
       _solutionMoves = const [];
       _solutionAt = 0;
+      _analysisSeq++;
+      _analysisOn = false;
+      _analysisResult = null;
       _phase = _Phase.playing;
     });
     _clock.restart();
@@ -355,6 +379,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
           ? Stone.white
           : Stone.black;
     });
+    if (_analysisOn) _analyse();
   }
 
   void _rejectIllegal() {
@@ -388,7 +413,11 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _lastMove = engine.undo();
       _hintZone = null;
       _phase = _Phase.playing;
+      _analysisSeq++;
+      _analysisOn = false;
+      _analysisResult = null;
     });
+    if (_analysisOn) _analyse();
   }
 
   void _onPlay(Point<int> p) {
@@ -458,6 +487,9 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _sandboxToPlay = moves.last.$2 == Stone.black ? Stone.white : Stone.black;
       _solutionMoves = moves;
       _solutionAt = 0;
+      _analysisSeq++;
+      _analysisOn = false;
+      _analysisResult = null;
     });
     // the first move lands right away, the rest waits for the step button
     _solutionStep();
@@ -506,9 +538,64 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _sandboxHistory.clear();
       _solutionMoves = const [];
       _solutionAt = 0;
+      _analysisSeq++;
+      _analysisOn = false;
+      _analysisResult = null;
       _phase = _Phase.playing;
     });
     _clock.restart();
+  }
+
+  void _toggleAnalysis() {
+    if (_analysisOn) {
+      setState(() {
+        _analysisSeq++;
+        _analysisOn = false;
+        _analysisResult = null;
+      });
+      return;
+    }
+    if (_analyzer.gone()) {
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.analysisFailed)));
+      return;
+    }
+    setState(() => _analysisOn = true);
+    _analyse();
+  }
+
+  Future<void> _analyse() async {
+    final engine = _engine;
+    if (engine == null) return;
+    final seq = ++_analysisSeq;
+    setState(() => _analysisResult = null);
+    final result = await _analyzer.analyse(
+      board: engine.board,
+      toPlay: _sandboxToPlay,
+      maxVisits: depthVisits(_depth),
+    );
+    if (!mounted || seq != _analysisSeq || !_analysisOn) return;
+    if (result == null) {
+      final l10n = AppLocalizations.of(context)!;
+      setState(() {
+        _analysisOn = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.analysisFailed)));
+      return;
+    }
+    setState(() => _analysisResult = result);
+  }
+
+  Future<void> _toggleHidden() async {
+    final puzzle = _puzzle;
+    if (puzzle == null) return;
+    await widget.user.setPuzzleHidden(puzzle.id, !_hidden);
+    if (!mounted) return;
+    setState(() => _hidden = !_hidden);
   }
 
   void _next() {
@@ -720,7 +807,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       toPlay: _phase == _Phase.playing ? puzzle.toPlay : _sandboxToPlay,
       lastMove: _lastMove,
       hintZone: _hintZone,
-      marks: engine.marks,
+      marks: _analysisOn && _analysisResult != null
+          ? [
+              for (final (i, m) in _analysisResult!.bestMoves.indexed)
+                BoardMark(m.point, const ['A', 'B', 'C'][i]),
+            ]
+          : engine.marks,
       zoomed: _zoomed,
       tapDirect: _tapDirect,
       // no free stones in the middle of a replayed line
@@ -806,6 +898,19 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                   icon: const Icon(Icons.redo),
                   onPressed: _solutionStep,
                 ),
+              if (_analyzer.available)
+                IconButton(
+                  tooltip: l10n.analyse,
+                  icon: const Icon(Icons.insights),
+                  isSelected: _analysisOn,
+                  onPressed: _toggleAnalysis,
+                ),
+              IconButton(
+                tooltip: _hidden ? l10n.unhidePuzzle : l10n.hidePuzzle,
+                icon: const Icon(Icons.block),
+                isSelected: _hidden,
+                onPressed: _toggleHidden,
+              ),
               IconButton(
                 tooltip: l10n.next,
                 icon: const Icon(Icons.arrow_forward),
@@ -814,6 +919,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
             ],
           ],
         ),
+        if (_analysisOn) AnalysisReading(result: _analysisResult),
         // once it is over the name can no longer spoil anything, and it
         // is what lets the player find the puzzle again
         if (_phase == _Phase.solved || _phase == _Phase.failed)

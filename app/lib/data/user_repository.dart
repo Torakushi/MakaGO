@@ -86,7 +86,7 @@ class UserRepository {
     return factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 5,
+        version: 6,
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE progress (
@@ -104,6 +104,7 @@ class UserRepository {
           await _createAttemptsTable(db);
           await _createCalibrationTables(db);
           await _createFavoritesTable(db);
+          await _createHiddenTable(db);
         },
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) {
@@ -115,6 +116,7 @@ class UserRepository {
           }
           if (oldVersion < 4) await _createCalibrationTables(db);
           if (oldVersion < 5) await _createFavoritesTable(db);
+          if (oldVersion < 6) await _createHiddenTable(db);
         },
       ),
     );
@@ -135,6 +137,11 @@ class UserRepository {
   static Future<void> _createFavoritesTable(Database db) => db.execute('''
         CREATE TABLE favorite_collections (
           collection_id INTEGER PRIMARY KEY
+        )''');
+
+  static Future<void> _createHiddenTable(Database db) => db.execute('''
+        CREATE TABLE hidden_puzzles (
+          puzzle_id INTEGER PRIMARY KEY
         )''');
 
   static Future<void> _createCalibrationTables(Database db) async {
@@ -336,6 +343,23 @@ class UserRepository {
           where: 'collection_id = ?',
           whereArgs: [collectionId],
         );
+
+  Future<Set<int>> hiddenPuzzles() async {
+    final rows = await db.query('hidden_puzzles');
+    return rows.map((r) => r['puzzle_id'] as int).toSet();
+  }
+
+  Future<void> setPuzzleHidden(int puzzleId, bool hidden) => hidden
+      ? db.insert('hidden_puzzles', {
+          'puzzle_id': puzzleId,
+        }, conflictAlgorithm: ConflictAlgorithm.replace)
+      : db.delete(
+          'hidden_puzzles',
+          where: 'puzzle_id = ?',
+          whereArgs: [puzzleId],
+        );
+
+  Future<void> unhideAll() => db.delete('hidden_puzzles');
 
   Future<Uint8List> exportBytes() async {
     final (factory, path) = _backupTarget();

@@ -471,6 +471,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get hidePuzzle => 'Hide this puzzle';
+
+  @override
+  String get unhidePuzzle => 'Show this puzzle again';
+
+  @override
+  String get showHiddenPuzzles => 'Show the hidden puzzles';
+
+  @override
+  String get hiddenPuzzles => 'Hidden puzzles';
+
+  @override
+  String hiddenPuzzlesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puzzles out of Quick Play and the lists',
+      one: '1 puzzle out of Quick Play and the lists',
+      zero: 'None',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unhideAll => 'Show them again';
+
+  @override
+  String get unhideAllTitle => 'Show all hidden puzzles again?';
+
+  @override
+  String get unhideAllBody =>
+      'Every hidden puzzle comes back in Quick Play and in the lists.';
+
+  @override
   String get resetStats => 'Reset statistics';
 
   @override

@@ -52,6 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   File? _network;
   bool _benchRunning = false;
   Set<String> _translationLanguages = const {};
+  int _hiddenCount = 0;
 
   @override
   void initState() {
@@ -98,6 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } on MissingPluginException {
       network = null;
     }
+    final hiddenCount = (await widget.user.hiddenPuzzles()).length;
     if (!mounted) return;
     setState(() {
       _autoNext = autoNext;
@@ -112,7 +114,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _analysisDepth = depth;
       _network = network;
       _translationLanguages = translationLanguages;
+      _hiddenCount = hiddenCount;
     });
+  }
+
+  Future<void> _confirmUnhideAll() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.unhideAllTitle),
+        content: Text(l10n.unhideAllBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.unhideAll),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await widget.user.unhideAll();
+    _load();
   }
 
   Future<void> _set(String key, bool value) async {
@@ -653,6 +680,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text(l10n.importProgress),
                   subtitle: Text(l10n.importProgressHint),
                   onTap: _confirmImport,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.block),
+                  title: Text(l10n.hiddenPuzzles),
+                  subtitle: Text(l10n.hiddenPuzzlesCount(_hiddenCount)),
+                  onTap: _hiddenCount == 0 ? null : _confirmUnhideAll,
                 ),
                 const Divider(),
                 ListTile(

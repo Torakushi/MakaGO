@@ -938,6 +938,54 @@ abstract class AppLocalizations {
   /// **'Import failed: {error}'**
   String importFailed(String error);
 
+  /// No description provided for @hidePuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this puzzle'**
+  String get hidePuzzle;
+
+  /// No description provided for @unhidePuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this puzzle again'**
+  String get unhidePuzzle;
+
+  /// No description provided for @showHiddenPuzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the hidden puzzles'**
+  String get showHiddenPuzzles;
+
+  /// No description provided for @hiddenPuzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden puzzles'**
+  String get hiddenPuzzles;
+
+  /// No description provided for @hiddenPuzzlesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None} one{1 puzzle out of Quick Play and the lists} other{{count} puzzles out of Quick Play and the lists}}'**
+  String hiddenPuzzlesCount(int count);
+
+  /// No description provided for @unhideAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show them again'**
+  String get unhideAll;
+
+  /// No description provided for @unhideAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all hidden puzzles again?'**
+  String get unhideAllTitle;
+
+  /// No description provided for @unhideAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every hidden puzzle comes back in Quick Play and in the lists.'**
+  String get unhideAllBody;
+
   /// No description provided for @resetStats.
   ///
   /// In en, this message translates to:

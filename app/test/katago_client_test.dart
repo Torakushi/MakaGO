@@ -108,6 +108,42 @@ void main() {
     expect(q['maxVisits'], 200);
   });
 
+  test('an avoid list fences both players until deep in the search', () {
+    final board = Board(
+      width: 9,
+      height: 9,
+      stones: {const Point(0, 0): Stone.black},
+    );
+    final q = buildQuery(
+      id: 'q1',
+      board: board,
+      toPlay: Stone.black,
+      rules: 'chinese',
+      komi: 7.5,
+      maxVisits: 200,
+      avoid: const [Point(8, 8), Point(7, 8)],
+    );
+    final avoid = q['avoidMoves'] as List;
+    expect(avoid, hasLength(2));
+    final black = avoid.first as Map;
+    expect(black['player'], 'B');
+    expect(black['moves'], ['J1', 'H1']);
+    expect(black['untilDepth'], 50);
+    expect((avoid.last as Map)['player'], 'W');
+
+    expect(
+      buildQuery(
+        id: 'q2',
+        board: board,
+        toPlay: Stone.black,
+        rules: 'chinese',
+        komi: 7.5,
+        maxVisits: 200,
+      ).containsKey('avoidMoves'),
+      isFalse,
+    );
+  });
+
   test('the reply parser sorts by order, skips pass and keeps three', () {
     final r = parseResult(
       jsonDecode(jsonEncode(replyFor('q1'))) as Map<String, dynamic>,

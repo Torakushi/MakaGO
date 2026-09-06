@@ -41,6 +41,12 @@ class AnalysisResult {
   ]);
 }
 
+int depthVisits(String depth) => switch (depth) {
+  'fast' => 50,
+  'deep' => 800,
+  _ => 200,
+};
+
 Map<String, Object> buildQuery({
   required String id,
   required Board board,
@@ -50,6 +56,7 @@ Map<String, Object> buildQuery({
   required int maxVisits,
   bool includeOwnership = true,
   bool includePolicy = false,
+  List<Point<int>> avoid = const [],
 }) => {
   'id': id,
   'initialStones': [
@@ -65,6 +72,15 @@ Map<String, Object> buildQuery({
   'includeOwnership': includeOwnership,
   'includePolicy': includePolicy,
   'maxVisits': maxVisits,
+  if (avoid.isNotEmpty)
+    'avoidMoves': [
+      for (final player in const ['B', 'W'])
+        {
+          'player': player,
+          'moves': [for (final p in avoid) gtpVertex(p, board.height)],
+          'untilDepth': 50,
+        },
+    ],
 };
 
 AnalysisResult parseResult(Map<String, dynamic> json, int height) {
@@ -191,6 +207,7 @@ class KatagoClient {
     required int maxVisits,
     bool includeOwnership = true,
     bool includePolicy = false,
+    List<Point<int>> avoid = const [],
   }) async {
     if (!await _ensureStarted()) return null;
     if (_activeId != null) {
@@ -215,6 +232,7 @@ class KatagoClient {
           maxVisits: maxVisits,
           includeOwnership: includeOwnership,
           includePolicy: includePolicy,
+          avoid: avoid,
         ),
       ),
     );

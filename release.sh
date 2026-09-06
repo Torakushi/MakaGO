@@ -76,6 +76,7 @@ publish)
     echo "main does not carry $V, merge the release PR first"; exit 1; }
   git rev-parse "v$V" >/dev/null 2>&1 && { echo "tag v$V exists"; exit 1; }
 
+  ./tools/build-katago.sh
   (cd app && flutter build apk --release --target-platform android-arm64)
   APK="app/build/app/outputs/flutter-apk/makago-$V-arm64.apk"
   cp app/build/app/outputs/flutter-apk/app-release.apk "$APK"

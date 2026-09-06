@@ -291,5 +291,70 @@
     "placeholders": {
       "delta": {"type": "String"}
     }
-  }
+  },
+  "analyse": "Analyse",
+  "aiDeadStones": "Mark dead stones (AI)",
+  "analysisFailed": "The analysis engine stopped",
+  "analysisDepth": "Analysis depth",
+  "analysisDepthHint": "Deeper reads better and takes longer",
+  "depthFast": "Fast",
+  "depthNormal": "Normal",
+  "depthDeep": "Deep",
+  "importNetwork": "Import the analysis network",
+  "importNetworkHint": "A katago network file downloaded from the releases page",
+  "getNetwork": "Get the analysis network",
+  "getNetworkHint": "Opens the MakaGO releases page in the browser",
+  "networkInstalled": "Analysis network installed: {label}",
+  "@networkInstalled": {
+    "placeholders": {
+      "label": {"type": "String"}
+    }
+  },
+  "notANetwork": "This file is not a MakaGO analysis network",
+  "networkRemoved": "Analysis network removed",
+  "analysisNetwork": "Analysis network",
+  "networkMissingTitle": "Analysis needs a network file",
+  "networkMissingBody": "The engine ships with the app, its neural network does not. Download it once from the releases page (3.7 MB), then import it here or open it with MakaGO. The app never downloads anything itself.",
+  "downloadAction": "Download",
+  "recommendedDepth": "Recommended depth",
+  "recommendedDepthHint": "Times one analysis on this phone and picks the level",
+  "depthRecommended": "Analysis depth set to {label} ({seconds}s)",
+  "@depthRecommended": {
+    "placeholders": {
+      "label": {"type": "String"},
+      "seconds": {"type": "String"}
+    }
+  },
+  "opponent": "Opponent",
+  "opponentHuman": "Two players",
+  "yourColor": "Your colour",
+  "colorBlack": "Black",
+  "colorWhite": "White",
+  "colorRandom": "Random",
+  "makaStrength": "Maka's level",
+  "makaAuto": "Auto ({label})",
+  "@makaAuto": {
+    "placeholders": {
+      "label": {"type": "String"}
+    }
+  },
+  "friendlyGame": "Friendly game",
+  "friendlyGameHint": "Maka learns nothing from this one",
+  "makaThinking": "Maka is thinking…",
+  "makaNotCounting": "The game will no longer count for Maka's level. Continue?",
+  "continueAction": "Continue",
+  "makaStartLine": "Let's play! I'll do my best.",
+  "makaCaptureLine": "Got some of your stones!",
+  "makaLostStonesLine": "Ouch, well spotted…",
+  "makaWinLine": "I win this one! Rematch?",
+  "makaLossLine": "You got me. Well played!",
+  "skipAction": "Skip",
+  "freeIntroBoardTitle": "The free board",
+  "freeIntroBoardBody": "A real goban to play on. Two players on one phone, or against Maka. Two passes end the game, then you mark the dead stones and the score is counted.",
+  "freeIntroMakaTitle": "Playing Maka",
+  "freeIntroMakaBody": "Maka starts around your level and adjusts after every game: she steps down when she wins, up when she loses. You can also lock her on a fixed level to train against.",
+  "freeIntroFriendlyTitle": "Friendly games",
+  "freeIntroFriendlyBody": "A friendly game is just for fun: Maka learns nothing from it. In a normal game, using undo or the analysis also stops it from counting, the app asks you first.",
+  "freeIntroAnalysisTitle": "Analysis",
+  "freeIntroAnalysisBody": "The Analyse button shows who leads and the best moves, on any game. It needs a small network file, downloaded once from the releases page."
 }

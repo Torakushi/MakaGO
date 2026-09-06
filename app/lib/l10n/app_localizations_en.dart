@@ -689,4 +689,165 @@ class AppLocalizationsEn extends AppLocalizations {
   String solvedWithDelta(String delta) {
     return 'Solved! ($delta rating)';
   }
+
+  @override
+  String get analyse => 'Analyse';
+
+  @override
+  String get aiDeadStones => 'Mark dead stones (AI)';
+
+  @override
+  String get analysisFailed => 'The analysis engine stopped';
+
+  @override
+  String get analysisDepth => 'Analysis depth';
+
+  @override
+  String get analysisDepthHint => 'Deeper reads better and takes longer';
+
+  @override
+  String get depthFast => 'Fast';
+
+  @override
+  String get depthNormal => 'Normal';
+
+  @override
+  String get depthDeep => 'Deep';
+
+  @override
+  String get importNetwork => 'Import the analysis network';
+
+  @override
+  String get importNetworkHint =>
+      'A katago network file downloaded from the releases page';
+
+  @override
+  String get getNetwork => 'Get the analysis network';
+
+  @override
+  String get getNetworkHint => 'Opens the MakaGO releases page in the browser';
+
+  @override
+  String networkInstalled(String label) {
+    return 'Analysis network installed: $label';
+  }
+
+  @override
+  String get notANetwork => 'This file is not a MakaGO analysis network';
+
+  @override
+  String get networkRemoved => 'Analysis network removed';
+
+  @override
+  String get analysisNetwork => 'Analysis network';
+
+  @override
+  String get networkMissingTitle => 'Analysis needs a network file';
+
+  @override
+  String get networkMissingBody =>
+      'The engine ships with the app, its neural network does not. Download it once from the releases page (3.7 MB), then import it here or open it with MakaGO. The app never downloads anything itself.';
+
+  @override
+  String get downloadAction => 'Download';
+
+  @override
+  String get recommendedDepth => 'Recommended depth';
+
+  @override
+  String get recommendedDepthHint =>
+      'Times one analysis on this phone and picks the level';
+
+  @override
+  String depthRecommended(String label, String seconds) {
+    return 'Analysis depth set to $label (${seconds}s)';
+  }
+
+  @override
+  String get opponent => 'Opponent';
+
+  @override
+  String get opponentHuman => 'Two players';
+
+  @override
+  String get yourColor => 'Your colour';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorWhite => 'White';
+
+  @override
+  String get colorRandom => 'Random';
+
+  @override
+  String get makaStrength => 'Maka\'s level';
+
+  @override
+  String makaAuto(String label) {
+    return 'Auto ($label)';
+  }
+
+  @override
+  String get friendlyGame => 'Friendly game';
+
+  @override
+  String get friendlyGameHint => 'Maka learns nothing from this one';
+
+  @override
+  String get makaThinking => 'Maka is thinking…';
+
+  @override
+  String get makaNotCounting =>
+      'The game will no longer count for Maka\'s level. Continue?';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get makaStartLine => 'Let\'s play! I\'ll do my best.';
+
+  @override
+  String get makaCaptureLine => 'Got some of your stones!';
+
+  @override
+  String get makaLostStonesLine => 'Ouch, well spotted…';
+
+  @override
+  String get makaWinLine => 'I win this one! Rematch?';
+
+  @override
+  String get makaLossLine => 'You got me. Well played!';
+
+  @override
+  String get skipAction => 'Skip';
+
+  @override
+  String get freeIntroBoardTitle => 'The free board';
+
+  @override
+  String get freeIntroBoardBody =>
+      'A real goban to play on. Two players on one phone, or against Maka. Two passes end the game, then you mark the dead stones and the score is counted.';
+
+  @override
+  String get freeIntroMakaTitle => 'Playing Maka';
+
+  @override
+  String get freeIntroMakaBody =>
+      'Maka starts around your level and adjusts after every game: she steps down when she wins, up when she loses. You can also lock her on a fixed level to train against.';
+
+  @override
+  String get freeIntroFriendlyTitle => 'Friendly games';
+
+  @override
+  String get freeIntroFriendlyBody =>
+      'A friendly game is just for fun: Maka learns nothing from it. In a normal game, using undo or the analysis also stops it from counting, the app asks you first.';
+
+  @override
+  String get freeIntroAnalysisTitle => 'Analysis';
+
+  @override
+  String get freeIntroAnalysisBody =>
+      'The Analyse button shows who leads and the best moves, on any game. It needs a small network file, downloaded once from the releases page.';
 }

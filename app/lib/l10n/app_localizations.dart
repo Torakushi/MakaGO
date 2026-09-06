@@ -1327,6 +1327,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Solved! ({delta} rating)'**
   String solvedWithDelta(String delta);
+
+  /// No description provided for @analyse.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse'**
+  String get analyse;
+
+  /// No description provided for @aiDeadStones.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark dead stones (AI)'**
+  String get aiDeadStones;
+
+  /// No description provided for @analysisFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The analysis engine stopped'**
+  String get analysisFailed;
+
+  /// No description provided for @analysisDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis depth'**
+  String get analysisDepth;
+
+  /// No description provided for @analysisDepthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deeper reads better and takes longer'**
+  String get analysisDepthHint;
+
+  /// No description provided for @depthFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get depthFast;
+
+  /// No description provided for @depthNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get depthNormal;
+
+  /// No description provided for @depthDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep'**
+  String get depthDeep;
+
+  /// No description provided for @importNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the analysis network'**
+  String get importNetwork;
+
+  /// No description provided for @importNetworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A katago network file downloaded from the releases page'**
+  String get importNetworkHint;
+
+  /// No description provided for @getNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the analysis network'**
+  String get getNetwork;
+
+  /// No description provided for @getNetworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the MakaGO releases page in the browser'**
+  String get getNetworkHint;
+
+  /// No description provided for @networkInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis network installed: {label}'**
+  String networkInstalled(String label);
+
+  /// No description provided for @notANetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a MakaGO analysis network'**
+  String get notANetwork;
+
+  /// No description provided for @networkRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis network removed'**
+  String get networkRemoved;
+
+  /// No description provided for @analysisNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis network'**
+  String get analysisNetwork;
+
+  /// No description provided for @networkMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis needs a network file'**
+  String get networkMissingTitle;
+
+  /// No description provided for @networkMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The engine ships with the app, its neural network does not. Download it once from the releases page (3.7 MB), then import it here or open it with MakaGO. The app never downloads anything itself.'**
+  String get networkMissingBody;
+
+  /// No description provided for @downloadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadAction;
+
+  /// No description provided for @recommendedDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended depth'**
+  String get recommendedDepth;
+
+  /// No description provided for @recommendedDepthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Times one analysis on this phone and picks the level'**
+  String get recommendedDepthHint;
+
+  /// No description provided for @depthRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis depth set to {label} ({seconds}s)'**
+  String depthRecommended(String label, String seconds);
+
+  /// No description provided for @opponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent'**
+  String get opponent;
+
+  /// No description provided for @opponentHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Two players'**
+  String get opponentHuman;
+
+  /// No description provided for @yourColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your colour'**
+  String get yourColor;
+
+  /// No description provided for @colorBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get colorBlack;
+
+  /// No description provided for @colorWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get colorWhite;
+
+  /// No description provided for @colorRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get colorRandom;
+
+  /// No description provided for @makaStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Maka\'s level'**
+  String get makaStrength;
+
+  /// No description provided for @makaAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto ({label})'**
+  String makaAuto(String label);
+
+  /// No description provided for @friendlyGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly game'**
+  String get friendlyGame;
+
+  /// No description provided for @friendlyGameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Maka learns nothing from this one'**
+  String get friendlyGameHint;
+
+  /// No description provided for @makaThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Maka is thinking…'**
+  String get makaThinking;
+
+  /// No description provided for @makaNotCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'The game will no longer count for Maka\'s level. Continue?'**
+  String get makaNotCounting;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @makaStartLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play! I\'ll do my best.'**
+  String get makaStartLine;
+
+  /// No description provided for @makaCaptureLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Got some of your stones!'**
+  String get makaCaptureLine;
+
+  /// No description provided for @makaLostStonesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Ouch, well spotted…'**
+  String get makaLostStonesLine;
+
+  /// No description provided for @makaWinLine.
+  ///
+  /// In en, this message translates to:
+  /// **'I win this one! Rematch?'**
+  String get makaWinLine;
+
+  /// No description provided for @makaLossLine.
+  ///
+  /// In en, this message translates to:
+  /// **'You got me. Well played!'**
+  String get makaLossLine;
+
+  /// No description provided for @skipAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipAction;
+
+  /// No description provided for @freeIntroBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The free board'**
+  String get freeIntroBoardTitle;
+
+  /// No description provided for @freeIntroBoardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A real goban to play on. Two players on one phone, or against Maka. Two passes end the game, then you mark the dead stones and the score is counted.'**
+  String get freeIntroBoardBody;
+
+  /// No description provided for @freeIntroMakaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing Maka'**
+  String get freeIntroMakaTitle;
+
+  /// No description provided for @freeIntroMakaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Maka starts around your level and adjusts after every game: she steps down when she wins, up when she loses. You can also lock her on a fixed level to train against.'**
+  String get freeIntroMakaBody;
+
+  /// No description provided for @freeIntroFriendlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly games'**
+  String get freeIntroFriendlyTitle;
+
+  /// No description provided for @freeIntroFriendlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A friendly game is just for fun: Maka learns nothing from it. In a normal game, using undo or the analysis also stops it from counting, the app asks you first.'**
+  String get freeIntroFriendlyBody;
+
+  /// No description provided for @freeIntroAnalysisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis'**
+  String get freeIntroAnalysisTitle;
+
+  /// No description provided for @freeIntroAnalysisBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Analyse button shows who leads and the best moves, on any game. It needs a small network file, downloaded once from the releases page.'**
+  String get freeIntroAnalysisBody;
 }
 
 class _AppLocalizationsDelegate

@@ -22,3 +22,27 @@ flutter run                    # on a plugged phone
 
 Tests run on a small fake database (`test/fixtures/test_db.dart`), never on the
 real one.
+
+## KataGo engine
+
+The free board analysis and Maka the opponent both run KataGo as a subprocess.
+The engine binary is not committed: `../tools/build-katago.sh` compiles it
+(pinned KataGo commit, eigen CPU backend, android NDK) into
+`android/app/src/main/jniLibs/arm64-v8a/`. Run it once before building an apk,
+CI does the same with a cache. Android only executes files from
+nativeLibraryDir, which is why the engine travels as `libkatago.so` and why
+`useLegacyPackaging` is on: without it AGP leaves the .so inside the apk where
+it cannot be exec'd.
+
+The neural network is not in the apk either: the user downloads it from the
+releases page and imports it, the app checks its sha-256 against a pinned list
+(`lib/data/katago_network.dart`). Its MIT notice is registered in `main.dart`
+so it shows under About, third party licences.
+
+- `lib/engine/katago_client.dart`: the query codec and the client. One query in
+  flight, a new position terminates the previous one. The transport is injected
+  so tests drive a fake engine.
+- `lib/engine/katago_process.dart`: the real transport, `Process.start` on the
+  binary plus the config written at first use.
+- `lib/domain/maka_bot.dart`: how a rank becomes a playing strength. Every
+  number in there was measured, see `../tools/calibration/`.

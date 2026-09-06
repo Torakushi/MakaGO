@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "label_rank": 10,
+  "t": 1.633,
+  "maka_wins": 9,
+  "games": 40
+ },
+ {
+  "round": 0,
+  "label_rank": 12,
+  "t": 1.509,
+  "maka_wins": 9,
+  "games": 40
+ },
+ {
+  "round": 0,
+  "label_rank": 14,
+  "t": 1.385,
+  "maka_wins": 5,
+  "games": 40
+ },
+ {
+  "round": 0,
+  "label_rank": 16,
+  "t": 1.261,
+  "maka_wins": 6,
+  "games": 40
+ },
+ {
+  "round": 0,
+  "label_rank": 18,
+  "t": 1.137,
+  "maka_wins": 14,
+  "games": 40
+ },
+ {
+  "round": 0,
+  "label_rank": 20,
+  "t": 1.013,
+  "maka_wins": 20,
+  "games": 40
+ },
+ {
+  "round": 1,
+  "label_rank": 10,
+  "t": 1.7404,
+  "maka_wins": 9,
+  "games": 40
+ },
+ {
+  "round": 1,
+  "label_rank": 12,
+  "t": 1.6164,
+  "maka_wins": 9,
+  "games": 40
+ },
+ {
+  "round": 1,
+  "label_rank": 14,
+  "t": 1.554,
+  "maka_wins": 3,
+  "games": 40
+ },
+ {
+  "round": 1,
+  "label_rank": 16,
+  "t": 1.4117,
+  "maka_wins": 7,
+  "games": 40
+ },
+ {
+  "round": 1,
+  "label_rank": 18,
+  "t": 1.1908,
+  "maka_wins": 14,
+  "games": 40
+ },
+ {
+  "round": 1,
+  "label_rank": 20,
+  "t": 1.013,
+  "maka_wins": 20,
+  "games": 40
+ },
+ {
+  "round": 2,
+  "label_rank": 10,
+  "t": 1.8478,
+  "maka_wins": 6,
+  "games": 40
+ },
+ {
+  "round": 2,
+  "label_rank": 12,
+  "t": 1.7238,
+  "maka_wins": 7,
+  "games": 40
+ },
+ {
+  "round": 2,
+  "label_rank": 14,
+  "t": 1.7722,
+  "maka_wins": 5,
+  "games": 40
+ },
+ {
+  "round": 2,
+  "label_rank": 16,
+  "t": 1.5463,
+  "maka_wins": 2,
+  "games": 40
+ },
+ {
+  "round": 2,
+  "label_rank": 18,
+  "t": 1.2445,
+  "maka_wins": 7,
+  "games": 40
+ },
+ {
+  "round": 2,
+  "label_rank": 20,
+  "t": 1.013,
+  "maka_wins": 7,
+  "games": 10
+ },
+ {
+  "round": 3,
+  "label_rank": 10,
+  "t": 1.57,
+  "maka_wins": 9,
+  "games": 40
+ },
+ {
+  "round": 3,
+  "label_rank": 12,
+  "t": 1.38,
+  "maka_wins": 20,
+  "games": 40
+ },
+ {
+  "round": 3,
+  "label_rank": 14,
+  "t": 1.27,
+  "maka_wins": 16,
+  "games": 40
+ },
+ {
+  "round": 3,
+  "label_rank": 16,
+  "t": 1.2,
+  "maka_wins": 14,
+  "games": 40
+ },
+ {
+  "round": 3,
+  "label_rank": 18,
+  "t": 1.08,
+  "maka_wins": 20,
+  "games": 40
+ },
+ {
+  "round": 3,
+  "label_rank": 20,
+  "t": 1.017,
+  "maka_wins": 15,
+  "games": 40
+ },
+ {
+  "round": 4,
+  "label_rank": 10,
+  "t": 1.564,
+  "maka_wins": 9,
+  "games": 48
+ },
+ {
+  "round": 4,
+  "label_rank": 14,
+  "t": 1.289,
+  "maka_wins": 15,
+  "games": 48
+ },
+ {
+  "round": 4,
+  "label_rank": 18,
+  "t": 1.079,
+  "maka_wins": 26,
+  "games": 48
+ },
+ {
+  "round": 4,
+  "label_rank": 22,
+  "t": 0.879,
+  "maka_wins": 27,
+  "games": 48
+ },
+ {
+  "round": 4,
+  "label_rank": 26,
+  "t": 0.619,
+  "maka_wins": 29,
+  "games": 48
+ },
+ {
+  "round": 4,
+  "label_rank": 29,
+  "t": 0.449,
+  "maka_wins": 25,
+  "games": 48
+ }
+]

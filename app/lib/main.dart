@@ -1,10 +1,12 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'data/katago_network.dart';
 import 'data/language_packs.dart';
 import 'data/puzzle_repository.dart';
 import 'data/user_repository.dart';
@@ -16,8 +18,40 @@ import 'navigation.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 
+// the analysis engine ships as a binary in the apk, its MIT notice has to
+// travel with it and the flutter licence page only knows dart packages
+const _katagoLicence = '''
+Copyright 2025 David J Wu ("lightvector") and/or other authors of the content
+in the KataGo repository.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+''';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(
+    () => Stream.value(
+      const LicenseEntryWithLineBreaks([
+        'KataGo (analysis engine)',
+      ], _katagoLicence),
+    ),
+  );
   final repo = await PuzzleRepository.openFromAsset();
   final user = await UserRepository.open();
   await _loadPacks(repo);
@@ -71,7 +105,16 @@ Future<void> _installPack(PuzzleRepository repo, Uint8List bytes) async {
     repo.addPack(lang, packDb);
     message = (l10n) => l10n.packImported(languageNames[lang] ?? lang);
   } on FormatException {
-    message = (l10n) => l10n.notAPack;
+    // not a language pack, maybe a katago network, told apart by its sha-256
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final net = await importNetworkBytes(dir, bytes);
+      message = (l10n) => l10n.networkInstalled(net.label);
+    } on FormatException {
+      message = (l10n) => l10n.notAPack;
+    } catch (e) {
+      message = (l10n) => l10n.importFailed('$e');
+    }
   }
   // fetched after the awaits, used at once
   final context = rootMessengerKey.currentContext;

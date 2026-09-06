@@ -32,6 +32,11 @@ here it is.
 - Learn: 12 tutorials I wrote for the app, and a small go lexicon
 - stats, spaced repetition after a week, backup export and import
 - free board, chinese and japanese scoring
+- on the free board, an offline KataGo can analyse the position (who leads,
+  best moves, marking the dead stones at the end) and Maka can play you. She
+  starts around your level and adjusts after every game. The engine is in the
+  app, its neural network is a 3.7 MB file you download once from the releases
+  page and import, so the app still asks for no network permission
 - english and french, more languages as packs on the release page
 - Maka the border collie lives under the goban :) you can turn her off
 
@@ -44,8 +49,8 @@ No date on any of this, it is a side project.
 - blitz sessions, ten problems on a short clock, outside ranked
 - maybe a blind reading mode, you play the whole line and your stones only
   show at the end
-- KataGo on the free board, still offline: analysis, dead stone marking, maybe
-  an opponent at your level. Big one, the phone has to survive it first
+- handicap stones against Maka, once real games say whether she needs them
+- Maka on the tsumego side too, she only plays the free board for now
 
 ## Build
 
@@ -57,6 +62,11 @@ flutter build apk --release --target-platform android-arm64
 
 arm64 only. The apk carries the puzzle database, so the app works with the
 plane mode on.
+
+The analysis engine is not committed, `tools/build-katago.sh` compiles it from
+the KataGo source into the app before the build. It needs the android NDK and
+the eigen headers, and it skips itself once built. How Maka's playing strength
+was measured is in `tools/calibration/`.
 
 ## Release
 

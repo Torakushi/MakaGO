@@ -30,6 +30,7 @@ class MainActivity : FlutterActivity() {
                     pendingBytes = null
                 }
                 "saveFile" -> saveFile(call.argument("name"), call.argument("bytes"), result)
+                "nativeLibDir" -> result.success(applicationInfo.nativeLibraryDir)
                 else -> result.notImplemented()
             }
         }

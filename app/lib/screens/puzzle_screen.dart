@@ -164,6 +164,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     if (_puzzle!.fixedMoves && !engine.nextMoves.contains(p)) return;
     _confirmHintLearned();
     final result = engine.play(p);
+    if (result.outcome == PlayOutcome.illegal) {
+      _rejectIllegal();
+      return;
+    }
     setState(() {
       _hintZone = null;
       _lastMove = result.replies.isEmpty ? p : result.replies.last.$1;
@@ -194,10 +198,23 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
             mode: widget.mode,
             durationMs: _clock.stop(),
           );
-        case PlayOutcome.advanced:
+        case PlayOutcome.advanced || PlayOutcome.illegal:
           break;
       }
     });
+  }
+
+  void _rejectIllegal() {
+    HapticFeedback.heavyImpact();
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.suicideForbidden),
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   // the puzzle is over, exploration is free
@@ -212,6 +229,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   void _sandboxPlay(Point<int> p) {
     if (_sandboxHistory.length >= _sandboxLimit) return;
     final engine = _engine!;
+    if (engine.board.isSuicide(p, _sandboxToPlay)) {
+      _rejectIllegal();
+      return;
+    }
     setState(() {
       _sandboxHistory.add(engine.board);
       _noteStack.add(const []);

@@ -64,12 +64,17 @@ void main() {
 
   testWidgets('the result shows the puzzle name', (tester) async {
     await startRanked(tester);
-    expect(find.textContaining('Simple capture'), findsNothing);
+    // the picker serves a random puzzle, its name line is not up yet
+    expect(find.textContaining('  \u00b7  '), findsNothing);
 
     await tester.tap(find.byIcon(Icons.flag_outlined));
     await waitFor(tester, find.textContaining('Wrong'));
-    await waitFor(tester, find.textContaining('Simple capture'));
-    expect(find.textContaining('Simple capture'), findsOneWidget);
+    await waitFor(tester, find.textContaining('  \u00b7  '));
+    final attempts = await tester.runAsync(() => user.allAttempts());
+    final served = await tester.runAsync(
+      () => repo.puzzle(attempts!.single['puzzle_id'] as int),
+    );
+    expect(find.textContaining(served!.name), findsOneWidget);
   });
 
   testWidgets('the recap lists the played puzzles and reopens one in browse', (

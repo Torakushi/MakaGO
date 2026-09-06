@@ -3,7 +3,7 @@ import 'dart:math';
 import '../goban/board.dart';
 import 'move_tree.dart';
 
-enum PlayOutcome { advanced, solved, wrong }
+enum PlayOutcome { advanced, solved, wrong, illegal }
 
 class PlayResult {
   final PlayOutcome outcome;
@@ -74,6 +74,9 @@ class PuzzleEngine {
     if (_finished || board.stones.containsKey(p)) {
       return const PlayResult(PlayOutcome.wrong);
     }
+    if (board.isSuicide(p, _turn)) {
+      return const PlayResult(PlayOutcome.illegal);
+    }
     _history.add((board, _cursor, _turn));
     final node = _cursor.childAt(p);
 
@@ -100,17 +103,33 @@ class PuzzleEngine {
       return PlayResult(PlayOutcome.wrong, replies, notes);
     }
 
+    // OGS rule: a dead end without correct_answer is a failure
     if (node.branches.isEmpty) {
       _finished = true;
-      return PlayResult(PlayOutcome.solved, const [], notes);
+      return PlayResult(PlayOutcome.wrong, const [], notes);
     }
     final reply = node.branches[_rng.nextInt(node.branches.length)];
     board = board.place(reply.point, opponentColor);
     _cursor = reply;
     if (reply.text != null) notes.add(reply.text!);
-    if (reply.correctAnswer || reply.branches.isEmpty) {
+    if (reply.correctAnswer) {
       _finished = true;
       return PlayResult(PlayOutcome.solved, [
+        (reply.point, opponentColor),
+      ], notes);
+    }
+    // authors often flag the refutation reply, not the player's move
+    if (reply.wrongAnswer) {
+      final replies = [
+        (reply.point, opponentColor),
+        ..._playLine(reply, playerColor, notes),
+      ];
+      _finished = true;
+      return PlayResult(PlayOutcome.wrong, replies, notes);
+    }
+    if (reply.branches.isEmpty) {
+      _finished = true;
+      return PlayResult(PlayOutcome.wrong, [
         (reply.point, opponentColor),
       ], notes);
     }
@@ -128,9 +147,13 @@ class PuzzleEngine {
       _finished = true;
       return PlayResult(PlayOutcome.wrong, const [], notes);
     }
-    if (node.correctAnswer || node.branches.isEmpty) {
+    if (node.correctAnswer) {
       _finished = true;
       return PlayResult(PlayOutcome.solved, const [], notes);
+    }
+    if (node.branches.isEmpty) {
+      _finished = true;
+      return PlayResult(PlayOutcome.wrong, const [], notes);
     }
     return PlayResult(PlayOutcome.advanced, const [], notes);
   }

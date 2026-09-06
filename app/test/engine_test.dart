@@ -180,4 +180,117 @@ void main() {
       expect(e.play(const Point(8, 8)).outcome, PlayOutcome.wrong);
     });
   });
+
+  // real OGS trees where the author flags the refutation reply, not the
+  // player's move
+  group('flag on the opponent reply (puzzles 1686 and 91965)', () {
+    test('the flagged refutation fails the player', () {
+      final e = engineFromFixture('puzzle_1686.json');
+      final r = e.play(const Point(3, 1));
+      expect(r.outcome, PlayOutcome.wrong);
+      expect(r.replies, [(const Point(1, 0), Stone.white)]);
+      expect(e.finished, isTrue);
+      expect(r.notes.join(), contains('Incorrect'));
+    });
+
+    test('the correct move still solves', () {
+      final e = engineFromFixture('puzzle_1686.json');
+      expect(e.play(const Point(1, 0)).outcome, PlayOutcome.solved);
+    });
+
+    test('the cut is refused, the connection solves', () {
+      final e = engineFromFixture('puzzle_91965.json');
+      final r = e.play(const Point(5, 11));
+      expect(r.outcome, PlayOutcome.wrong);
+      expect(r.replies, [(const Point(5, 12), Stone.white)]);
+
+      final e2 = engineFromFixture('puzzle_91965.json');
+      expect(e2.play(const Point(5, 12)).outcome, PlayOutcome.solved);
+    });
+  });
+
+  group('dead end without correct_answer', () {
+    MoveNode twoWays(Map<String, dynamic> second) => MoveNode.fromJson({
+      'x': -1,
+      'y': -1,
+      'branches': [
+        {'x': 0, 'y': 0, 'correct_answer': true},
+        second,
+      ],
+    });
+
+    PuzzleEngine engineOn(MoveNode root, {bool autoReply = true}) =>
+        PuzzleEngine(
+          root: root,
+          board: Board.fromOgs(width: 9, height: 9, black: '', white: ''),
+          playerColor: Stone.black,
+          autoReply: autoReply,
+          rng: Random(1),
+        );
+
+    test('a player leaf without flag fails', () {
+      final e = engineOn(twoWays({'x': 1, 'y': 1}));
+      expect(e.play(const Point(1, 1)).outcome, PlayOutcome.wrong);
+      expect(e.finished, isTrue);
+    });
+
+    test('an opponent leaf without flag fails', () {
+      final e = engineOn(
+        twoWays({
+          'x': 1,
+          'y': 1,
+          'branches': [
+            {'x': 2, 'y': 2},
+          ],
+        }),
+      );
+      final r = e.play(const Point(1, 1));
+      expect(r.outcome, PlayOutcome.wrong);
+      expect(r.replies, [(const Point(2, 2), Stone.white)]);
+    });
+
+    test('a leaf without flag fails in manual mode too', () {
+      final e = engineOn(
+        MoveNode.fromJson({
+          'x': -1,
+          'y': -1,
+          'branches': [
+            {
+              'x': 2,
+              'y': 2,
+              'branches': [
+                {'x': 6, 'y': 6},
+              ],
+            },
+          ],
+        }),
+        autoReply: false,
+      );
+      expect(e.play(const Point(2, 2)).outcome, PlayOutcome.advanced);
+      expect(e.play(const Point(6, 6)).outcome, PlayOutcome.wrong);
+    });
+  });
+
+  group('suicide', () {
+    test('a suicide move is refused and burns nothing', () {
+      final e = PuzzleEngine(
+        root: MoveNode.fromJson({
+          'x': -1,
+          'y': -1,
+          'branches': [
+            {'x': 5, 'y': 5, 'correct_answer': true},
+          ],
+        }),
+        board: Board.fromOgs(width: 9, height: 9, black: '', white: 'baab'),
+        playerColor: Stone.black,
+      );
+      final before = e.board.stones;
+      final r = e.play(const Point(0, 0));
+      expect(r.outcome, PlayOutcome.illegal);
+      expect(e.finished, isFalse);
+      expect(e.canUndo, isFalse);
+      expect(e.board.stones, before);
+      expect(e.play(const Point(5, 5)).outcome, PlayOutcome.solved);
+    });
+  });
 }

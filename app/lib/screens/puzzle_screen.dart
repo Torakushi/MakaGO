@@ -64,6 +64,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   int _solutionAt = 0;
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
+  bool _hidden = false;
   List<LexiconEntry> _lexicon = const [];
   final AttemptClock _clock = AttemptClock();
 
@@ -116,9 +117,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       if (puzzle.description != null) puzzle.description!,
       ...puzzle.root.allTexts(),
     });
+    final hidden = (await widget.user.hiddenPuzzles()).contains(_puzzleId);
     if (!mounted) return;
     setState(() {
       _translations = translations;
+      _hidden = hidden;
       _puzzle = puzzle;
       _engine = PuzzleEngine(
         root: puzzle.root,
@@ -355,6 +358,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     Navigator.pop(context);
   }
 
+  Future<void> _toggleHidden() async {
+    await widget.user.setPuzzleHidden(_puzzleId, !_hidden);
+    if (!mounted) return;
+    setState(() => _hidden = !_hidden);
+  }
+
   void _goTo(int index) {
     Navigator.pushReplacement(
       context,
@@ -475,6 +484,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 tooltip: l10n.nextMove,
                 icon: const Icon(Icons.redo),
                 onPressed: _solutionStep,
+              ),
+            if (_phase != _Phase.playing &&
+                puzzle.collectionId < tutorialCollectionsStart)
+              IconButton(
+                tooltip: _hidden ? l10n.unhidePuzzle : l10n.hidePuzzle,
+                icon: const Icon(Icons.block),
+                isSelected: _hidden,
+                onPressed: _toggleHidden,
               ),
             if (hasNext && _phase != _Phase.playing)
               IconButton(

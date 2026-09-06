@@ -181,6 +181,19 @@
       "error": {"type": "String"}
     }
   },
+  "hidePuzzle": "Hide this puzzle",
+  "unhidePuzzle": "Show this puzzle again",
+  "showHiddenPuzzles": "Show the hidden puzzles",
+  "hiddenPuzzles": "Hidden puzzles",
+  "hiddenPuzzlesCount": "{count, plural, =0{None} one{1 puzzle out of Quick Play and the lists} other{{count} puzzles out of Quick Play and the lists}}",
+  "@hiddenPuzzlesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "unhideAll": "Show them again",
+  "unhideAllTitle": "Show all hidden puzzles again?",
+  "unhideAllBody": "Every hidden puzzle comes back in Quick Play and in the lists.",
   "resetStats": "Reset statistics",
   "resetStatsHint": "Clears the attempts history and the rating, then asks your level again. Solved puzzles are kept",
   "resetStatsTitle": "Reset statistics?",

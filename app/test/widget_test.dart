@@ -1224,8 +1224,15 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await tester.tap(find.byType(GobanView).first);
-    await settleReal(tester);
+    // the tile only takes the tap once the daily draw is done
+    for (
+      var i = 0;
+      i < 20 && find.textContaining('1/3').evaluate().isEmpty;
+      i++
+    ) {
+      await tester.tap(find.byType(GobanView).first, warnIfMissed: false);
+      await settleReal(tester);
+    }
 
     await tester.binding.handlePopRoute();
     await settleReal(tester);

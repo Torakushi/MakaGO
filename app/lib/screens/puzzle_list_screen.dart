@@ -35,6 +35,8 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> with RouteAware {
   Map<String, String> _names = const {};
   List<PuzzleSummary>? _puzzles;
   Map<int, ProgressStatus> _status = const {};
+  Set<int> _hidden = const {};
+  bool _showHidden = false;
 
   @override
   void initState() {
@@ -53,13 +55,22 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> with RouteAware {
       for (final p in puzzles) p.name,
     });
     final progress = await widget.user.allProgress();
+    final hidden = await widget.user.hiddenPuzzles();
     if (!mounted) return;
     setState(() {
       _puzzles = puzzles;
       _title = tr[widget.collection.title];
       _names = tr;
       _status = {for (final e in progress.entries) e.key: e.value.status};
+      _hidden = hidden;
     });
+  }
+
+  Future<void> _setHidden(int puzzleId, bool hidden) async {
+    await widget.user.setPuzzleHidden(puzzleId, hidden);
+    final set = await widget.user.hiddenPuzzles();
+    if (!mounted) return;
+    setState(() => _hidden = set);
   }
 
   @override
@@ -94,13 +105,27 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> with RouteAware {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(_title ?? widget.collection.title)),
+      appBar: AppBar(
+        title: Text(_title ?? widget.collection.title),
+        actions: [
+          if (_hidden.isNotEmpty)
+            IconButton(
+              tooltip: l10n.showHiddenPuzzles,
+              isSelected: _showHidden,
+              icon: const Icon(Icons.block),
+              onPressed: () => setState(() => _showHidden = !_showHidden),
+            ),
+        ],
+      ),
       body: Builder(
         builder: (context) {
-          final puzzles = _puzzles;
-          if (puzzles == null) {
+          final all = _puzzles;
+          if (all == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          final puzzles = _showHidden
+              ? all
+              : all.where((p) => !_hidden.contains(p.id)).toList();
           final solved = puzzles
               .where((p) => _status[p.id] == ProgressStatus.solved)
               .length;
@@ -138,10 +163,30 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> with RouteAware {
                               )
                             : null,
                       ),
-                      title: Text(_names[p.name] ?? p.name),
-                      trailing: p.rank == null || tutorial
+                      title: Text(
+                        _names[p.name] ?? p.name,
+                        style: _hidden.contains(p.id)
+                            ? TextStyle(color: Theme.of(context).disabledColor)
+                            : null,
+                      ),
+                      trailing:
+                          (p.rank == null || tutorial) &&
+                              !_hidden.contains(p.id)
                           ? null
-                          : Text(rankLabel(p.rank!)),
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (p.rank != null && !tutorial)
+                                  Text(rankLabel(p.rank!)),
+                                if (_hidden.contains(p.id))
+                                  IconButton(
+                                    tooltip: l10n.unhidePuzzle,
+                                    icon: const Icon(Icons.block),
+                                    isSelected: true,
+                                    onPressed: () => _setHidden(p.id, false),
+                                  ),
+                              ],
+                            ),
                       onTap: () {
                         Navigator.push(
                           context,

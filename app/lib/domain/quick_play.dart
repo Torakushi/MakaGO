@@ -25,6 +25,7 @@ class QuickPlayPicker {
     Set<int> excluded = const {},
   }) async {
     final progress = await user.allProgress();
+    final hidden = await user.hiddenPuzzles();
     final spaced = await user.boolSetting(
       UserRepository.settingSpacedRepetition,
       fallback: true,
@@ -32,7 +33,7 @@ class QuickPlayPicker {
     final now = DateTime.now();
 
     bool eligible(PuzzleSummary p) {
-      if (excluded.contains(p.id)) return false;
+      if (excluded.contains(p.id) || hidden.contains(p.id)) return false;
       final seen = progress[p.id];
       if (seen == null || seen.status != ProgressStatus.solved) return true;
       if (!spaced) return false;

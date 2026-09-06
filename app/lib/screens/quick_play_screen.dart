@@ -95,6 +95,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
   String? _collectionName;
   final List<List<String>> _noteStack = [];
   Map<String, String> _translations = const {};
+  bool _hidden = false;
   List<LexiconEntry> _lexicon = const [];
 
   @override
@@ -252,6 +253,7 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
               rank: puzzle.rank!,
             );
       _firstAttempt = _mode == AttemptMode.ranked && countsForRating;
+      _hidden = false;
       _hintUsed = false;
       _hintZone = null;
       _lastMove = null;
@@ -509,6 +511,14 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
       _phase = _Phase.playing;
     });
     _clock.restart();
+  }
+
+  Future<void> _toggleHidden() async {
+    final puzzle = _puzzle;
+    if (puzzle == null) return;
+    await widget.user.setPuzzleHidden(puzzle.id, !_hidden);
+    if (!mounted) return;
+    setState(() => _hidden = !_hidden);
   }
 
   void _next() {
@@ -806,6 +816,12 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
                   icon: const Icon(Icons.redo),
                   onPressed: _solutionStep,
                 ),
+              IconButton(
+                tooltip: _hidden ? l10n.unhidePuzzle : l10n.hidePuzzle,
+                icon: const Icon(Icons.block),
+                isSelected: _hidden,
+                onPressed: _toggleHidden,
+              ),
               IconButton(
                 tooltip: l10n.next,
                 icon: const Icon(Icons.arrow_forward),

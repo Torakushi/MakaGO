@@ -472,6 +472,40 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get hidePuzzle => 'Masquer ce puzzle';
+
+  @override
+  String get unhidePuzzle => 'Réafficher ce puzzle';
+
+  @override
+  String get showHiddenPuzzles => 'Voir les puzzles masqués';
+
+  @override
+  String get hiddenPuzzles => 'Puzzles masqués';
+
+  @override
+  String hiddenPuzzlesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puzzles retirés du Quick Play et des listes',
+      one: '1 puzzle retiré du Quick Play et des listes',
+      zero: 'Aucun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unhideAll => 'Tout réafficher';
+
+  @override
+  String get unhideAllTitle => 'Réafficher tous les puzzles masqués ?';
+
+  @override
+  String get unhideAllBody =>
+      'Tous les puzzles masqués reviennent dans le Quick Play et dans les listes.';
+
+  @override
   String get resetStats => 'Réinitialiser les statistiques';
 
   @override

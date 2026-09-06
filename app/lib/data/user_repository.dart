@@ -265,7 +265,19 @@ class UserRepository {
 
   Future<void> resetStats() async {
     await db.delete('attempts');
-    await db.delete('kv', where: 'key = ?', whereArgs: ['rating']);
+    // the dailies and their streak restart with the rating
+    await db.delete(
+      'kv',
+      where: 'key IN (?, ?, ?, ?, ?, ?)',
+      whereArgs: [
+        'rating',
+        kvDailyDate,
+        kvDailyIds,
+        kvDailyState,
+        kvDailyStreak,
+        kvDailyLastDone,
+      ],
+    );
   }
 
   Future<Map<int, RatingSample>> puzzleRatings() async {

@@ -61,9 +61,14 @@ void main() {
     await user.setRating(15);
     await user.recordAttempt(9, solved: true, mode: AttemptMode.ranked);
     expect(await user.countsForRating(9), isFalse);
+    await user.setStringSetting(UserRepository.kvDailyStreak, '4');
+    await user.setStringSetting(UserRepository.kvDailyIds, '1,2,3');
 
     await user.resetStats();
     expect(await user.rating(), isNull);
+    // the dailies restart too, a reset profile gets a fresh draw
+    expect(await user.stringSetting(UserRepository.kvDailyStreak), isNull);
+    expect(await user.stringSetting(UserRepository.kvDailyIds), isNull);
     expect((await user.db.query('attempts')).isEmpty, isTrue);
     expect(await user.countsForRating(9), isFalse);
     expect(await user.countsForRating(999), isTrue);

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../engine/move_tree.dart';
 import 'models.dart';
 
 const int tutorialCollectionsStart = 900000001;
@@ -58,6 +59,19 @@ class PuzzleRepository {
       orderBy: 'rating DESC',
     );
     return rows.map(PuzzleCollection.fromRow).toList();
+  }
+
+  Future<String?> collectionName(int id) async {
+    final rows = await db.query(
+      'collections',
+      columns: ['name'],
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (rows.isEmpty) return null;
+    final raw = rows.single['name'] as String;
+    // cleaned like the move texts so the translation hashes match
+    return MoveNode.cleanText(raw) ?? raw;
   }
 
   // easiest first: the id only says when a collection was written

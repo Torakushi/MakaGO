@@ -60,7 +60,7 @@ jobs:
         run: awk '/^SF:lib\/main\.dart$/{skip=1} /^SF:lib\/l10n\/app_localizations/{skip=1} /^SF:lib\/engine\/katago_process\.dart$/{skip=1} skip&&/^end_of_record$/{skip=0;next} !skip' coverage/lcov.info > coverage/lcov.tmp && mv coverage/lcov.tmp coverage/lcov.info
       - name: cache the katago engine
         id: katago
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: app/android/app/src/main/jniLibs
           key: katago-${{ hashFiles('tools/build-katago.sh') }}

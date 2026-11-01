@@ -14,6 +14,7 @@ import 'package:makago/l10n/app_localizations.dart';
 import 'package:makago/screens/settings_screen.dart';
 
 import 'fixtures/test_db.dart';
+import 'fixtures/settle.dart';
 
 // answers every query at once, so the benchmark measures almost nothing
 class AutoTransport implements KatagoTransport {
@@ -60,7 +61,7 @@ void main() {
 
   setUp(() async {
     user = await UserRepository.open(
-      dbFactory: databaseFactoryFfi,
+      dbFactory: databaseFactoryFfiNoIsolate,
       dbPath: inMemoryDatabasePath,
     );
     docs = await Directory.systemTemp.createTemp('makago-docs');
@@ -87,15 +88,6 @@ void main() {
       null,
     );
   });
-
-  Future<void> settleReal(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
 
   Future<void> pump(WidgetTester tester, {KatagoClient? client}) async {
     await tester.pumpWidget(

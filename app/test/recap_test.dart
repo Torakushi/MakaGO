@@ -8,6 +8,7 @@ import 'package:makago/goban/goban_view.dart';
 import 'package:makago/main.dart';
 
 import 'fixtures/test_db.dart';
+import 'fixtures/settle.dart';
 
 // a whole session of ten needs a bigger pool than the other tests
 void main() {
@@ -20,7 +21,7 @@ void main() {
 
   setUp(() async {
     user = await UserRepository.open(
-      dbFactory: databaseFactoryFfi,
+      dbFactory: databaseFactoryFfiNoIsolate,
       dbPath: inMemoryDatabasePath,
     );
   });
@@ -38,15 +39,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(finder, findsWidgets);
-  }
-
-  Future<void> settleReal(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
   }
 
   Future<void> startRanked(WidgetTester tester) async {

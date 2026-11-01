@@ -10,6 +10,7 @@ import 'package:makago/engine/katago_client.dart';
 import 'package:makago/goban/goban_view.dart';
 import 'package:makago/l10n/app_localizations.dart';
 import 'package:makago/screens/free_board_screen.dart';
+import 'fixtures/settle.dart';
 
 // point mode answers every bot query with one free corner point, pass
 // mode only offers pass. Ownership is all black
@@ -100,7 +101,7 @@ void main() {
 
   setUp(() async {
     user = await UserRepository.open(
-      dbFactory: databaseFactoryFfi,
+      dbFactory: databaseFactoryFfiNoIsolate,
       dbPath: inMemoryDatabasePath,
     );
     await user.setBoolSetting(UserRepository.settingTapDirect, true);
@@ -109,15 +110,6 @@ void main() {
   });
 
   tearDown(() => user.db.close());
-
-  Future<void> settleReal(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
 
   Future<void> pumpVsBot(
     WidgetTester tester,

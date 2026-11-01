@@ -13,6 +13,7 @@ import 'package:makago/screens/puzzle_screen.dart';
 import 'package:makago/screens/quick_play_screen.dart';
 
 import 'fixtures/test_db.dart';
+import 'fixtures/settle.dart';
 
 // fixture 555006: black to play, (0,0) is suicide for black and (8,8) for
 // white, the correct move is the centre
@@ -27,7 +28,7 @@ void main() {
 
   setUp(() async {
     user = await UserRepository.open(
-      dbFactory: databaseFactoryFfi,
+      dbFactory: databaseFactoryFfiNoIsolate,
       dbPath: inMemoryDatabasePath,
     );
     await user.setBoolSetting(UserRepository.settingTapDirect, true);
@@ -35,15 +36,6 @@ void main() {
   });
 
   tearDown(() => user.db.close());
-
-  Future<void> settleReal(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
 
   Offset spotAt(WidgetTester tester, {required int col, required int row}) {
     final finder = find.byType(GobanView);

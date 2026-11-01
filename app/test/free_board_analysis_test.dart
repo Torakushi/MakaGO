@@ -12,6 +12,7 @@ import 'package:makago/engine/katago_client.dart';
 import 'package:makago/goban/goban_view.dart';
 import 'package:makago/l10n/app_localizations.dart';
 import 'package:makago/screens/free_board_screen.dart';
+import 'fixtures/settle.dart';
 
 // answers every query at once: black winning, best move C3, whole board
 // owned by black so every white stone reads dead
@@ -79,7 +80,7 @@ void main() {
 
   setUp(() async {
     user = await UserRepository.open(
-      dbFactory: databaseFactoryFfi,
+      dbFactory: databaseFactoryFfiNoIsolate,
       dbPath: inMemoryDatabasePath,
     );
     await user.setBoolSetting(UserRepository.settingTapDirect, true);
@@ -88,15 +89,6 @@ void main() {
   });
 
   tearDown(() => user.db.close());
-
-  Future<void> settleReal(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
 
   Future<void> pumpBoard(WidgetTester tester, {bool withClient = true}) async {
     await tester.pumpWidget(

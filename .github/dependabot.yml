@@ -27,3 +27,7 @@ updates:
       actions-minor:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly

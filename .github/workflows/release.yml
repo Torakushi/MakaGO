@@ -10,12 +10,14 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
     name: verify the release apks
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       # sha-256 of the MakaGO release signing certificate
       EXPECTED_CERT: 1fe2654ae8dcfb0edc9740daf30d1eadfefad9e9c07a606d45bcce4f8bbfb1aa
